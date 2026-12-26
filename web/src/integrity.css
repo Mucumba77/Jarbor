@@ -1,0 +1,126 @@
+/* Integritätsprüfung des Binärspeichers */
+.integrity {
+  --integrity-pad: 22px;
+  padding: 18px var(--integrity-pad);
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.integrity > header, .integrity-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.integrity > header { justify-content: space-between; gap: 14px 20px }
+.integrity > header > div:first-child { flex: 1 1 320px }
+.integrity-actions :is(.primary, .secondary) { max-width: 100%; white-space: normal }
+.integrity > .error { margin-top: 14px }
+.integrity-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 11px 14px;
+  background: var(--subtle);
+  color: var(--muted);
+  border-radius: 8px;
+}
+.integrity-state > svg { width: 18px; height: 18px; margin-top: 1px }
+.integrity-state .hint { margin-top: 2px; color: inherit }
+.integrity-state[data-kind=running] { background: var(--blue-wash); color: var(--blue) }
+.integrity-state[data-kind=done] { background: var(--tint); color: var(--accent) }
+.integrity-state[data-kind=warning] { background: var(--warn-wash); color: var(--warn) }
+.integrity-state[data-kind=error] { background: var(--danger-wash); color: var(--danger) }
+.integrity-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px 12px;
+  margin-top: 16px;
+}
+.integrity-progress span { color: var(--muted) }
+.integrity-progress progress { display: block; width: 100%; height: 8px; accent-color: var(--brand) }
+.integrity-progress progress[value] {
+  appearance: none;
+  border: 0;
+  background: var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.integrity-progress progress[value]::-webkit-progress-bar { background: var(--line) }
+.integrity-progress progress[value]::-webkit-progress-value { background: var(--brand) }
+.integrity-progress progress[value]::-moz-progress-bar { background: var(--brand) }
+.integrity-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0 12px;
+}
+.integrity-summary > div { display: grid; align-content: start; gap: 3px }
+.integrity-summary > div:not(:last-child) { padding-right: 16px }
+.integrity-summary > div + div { border-left: 1px solid var(--line); padding-left: 20px }
+.integrity-summary span { color: var(--muted); font-size: 12.5px; font-weight: 550 }
+.integrity-summary strong { font-size: 17px; line-height: 1.3; letter-spacing: -.015em }
+
+/* Ein Beispielpfad je beschädigtem Objekt. Der aufklappbare Eintrag enthält die Prüfsumme. */
+.integrity-issues { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px }
+.integrity-issues h3 { font-size: 15px }
+.integrity-issues details { border-top: 1px solid var(--line) }
+.integrity-issues details:first-of-type { margin-top: 12px }
+.integrity-issues summary {
+  display: grid;
+  grid-template-columns: 12px minmax(150px, 24%) minmax(0, 1fr) 92px;
+  gap: 8px 14px;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 6px;
+  cursor: pointer;
+  list-style: none;
+  scroll-margin-block: 16px;
+}
+.integrity-issues summary::-webkit-details-marker { display: none }
+.integrity-issues summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--brand);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.integrity-issues details[open] summary::before { transform: rotate(45deg) }
+.integrity-issues summary:hover, .integrity-issues details[open] summary { background: var(--subtle) }
+.integrity-issues summary strong { color: var(--danger) }
+.integrity-issues summary span { color: var(--muted); text-align: right; font-size: 12.5px }
+.integrity-issues details > p { margin: 10px 6px 6px 32px }
+.integrity-issues dl { margin: 10px 6px 16px 32px; align-items: baseline }
+.integrity-issues dd code { user-select: all }
+.integrity-issues > button { margin-top: 10px }
+
+@media (max-width: 1150px) {
+  .integrity { --integrity-pad: 16px }
+}
+@media (max-width: 840px) {
+  .integrity-actions { width: 100% }
+  .integrity-issues summary { grid-template-columns: 12px minmax(0, 1fr) auto; gap: 5px 10px }
+  .integrity-issues summary code { grid-area: 2 / 2 / 3 / -1 }
+  .integrity-issues details > p, .integrity-issues dl { margin-left: 28px }
+}
+@media (max-width: 620px) {
+  .integrity-actions :is(.primary, .secondary) { flex: 1 1 auto }
+  .integrity-summary { grid-template-columns: minmax(0, 1fr); gap: 7px }
+  .integrity-summary > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+  .integrity-summary > div:not(:last-child) { padding-right: 0 }
+  .integrity-summary > div + div { padding-left: 0; border-left: 0 }
+  .integrity-summary span { flex-shrink: 0; max-width: 48% }
+  .integrity-summary strong { text-align: right; font-size: 15px }
+  .integrity-issues details > p, .integrity-issues dl { margin-inline: 6px }
+  .integrity-issues dt:first-child { margin-top: 0 }
+}
+@media (max-width: 440px) {
+  .integrity-actions { flex-direction: column; align-items: stretch }
+  .integrity-state { padding-inline: 10px }
+  .integrity-issues summary { grid-template-columns: 12px minmax(0, 1fr) }
+  .integrity-issues summary span { grid-column: 2; text-align: left }
+  .integrity-issues > button { width: 100% }
+}

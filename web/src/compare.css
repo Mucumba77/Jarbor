@@ -1,0 +1,170 @@
+/* Versionsauswahl im bestehenden Dateidialog. */
+.version-mode { display: grid; gap: 10px; margin-block: 6px 10px }
+.version-mode .segments button { padding: 5px 8px }
+.version-mode .search { max-width: none }
+.version-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 6px;
+}
+.version-choice > div { min-width: 0 }
+.version-choice strong { font-size: 14px }
+.version-choice .hint { margin-top: 2px }
+.version-choice button { padding-inline: 12px }
+.version-area .pagination { flex-wrap: wrap; padding-inline: 8px; border-radius: 0 0 8px 8px }
+.version-area [role=status] { margin-top: 6px; font-weight: 570; color: var(--text) }
+.version-area [role=status]:focus-visible { outline-offset: 2px }
+
+/* Der Vergleich ersetzt den Inhalt des Dialogs. Basis und Ziel behalten
+   dieselbe Position und Kennfarbe in Übersicht und Einzelwerten. */
+dialog.wide:has(.comparison) { width: min(1024px, calc(100vw - 32px)) }
+.comparison {
+  --basis: var(--blue);
+  --ziel: var(--ok);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.comparison :is(.primary, .secondary) { max-width: 100%; white-space: normal }
+.compare-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.compare-actions > button:first-child { margin-right: auto }
+.comparison > :is(.hint, [role=status]:not(.compare-result)), .comparison > .error + button { margin-top: 12px }
+.compare-heading { margin-top: 18px }
+.compare-heading > code { font-size: 15px; font-weight: 620 }
+.compare-heading .hint { margin-top: 3px }
+.compare-sides, .compare-values, .compare-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.compare-sides { margin-top: 12px }
+.compare-sides:has(details[open]) { align-items: start }
+.compare-side, .compare-values > div { --side-color: var(--basis) }
+.compare-side + .compare-side, .compare-values > div + div { --side-color: var(--ziel) }
+.compare-side {
+  background: var(--blue-wash);
+  border-top: 3px solid var(--side-color);
+  border-radius: 9px;
+  padding: 12px 16px 6px;
+}
+.compare-side + .compare-side { background: var(--ok-wash) }
+.compare-side > span, .compare-values > div > span {
+  color: var(--side-color);
+  font-size: 12px;
+  font-weight: 650;
+}
+.compare-side > h3 { margin: 2px 0 7px; font-size: 20px; letter-spacing: -.025em; line-height: 1.24 }
+.compare-side > code { display: block; margin-top: 3px }
+.compare-side .hint { margin-top: 6px }
+.compare-side .hint[data-pom]:not([data-pom=ok]) { color: var(--warn); font-weight: 550 }
+.compare-side details[open] { padding-bottom: 6px }
+.compare-side summary { padding-block: 9px; color: var(--brand); cursor: pointer; font-weight: 600 }
+.compare-side summary:hover { text-decoration: underline; text-underline-offset: 3px }
+.compare-side dl { grid-template-columns: minmax(0, 1fr); gap: 3px }
+.compare-side dt { margin-top: 6px; font-size: 12.5px }
+.compare-side dt:first-child { margin: 0 }
+.compare-side details code { display: block; user-select: all }
+.compare-result {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.compare-result > div { padding: 11px 15px }
+.compare-result > div + div { border-left: 1px solid var(--line) }
+.compare-result span { color: var(--muted); font-size: 12.5px; font-weight: 540; text-wrap: balance }
+.compare-result strong { display: block; font-size: 15px }
+.compare-result[data-same=true] > div:nth-child(2) strong { color: var(--brand) }
+
+/* Die Liste bleibt im Dialog scrollbar, auch bei vielen Änderungen. */
+.compare-diff { margin-top: 20px }
+.compare-diff h3 { font-size: 16px }
+.compare-diff > p { margin-top: 6px }
+.compare-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-block: 16px 10px;
+}
+.compare-filter .search { flex: 1 1 260px; max-width: none }
+.compare-filter select { width: auto; max-width: 100% }
+.compare-filter label:has(input[type=checkbox]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+}
+.compare-filter input[type=checkbox] { width: 18px; height: 18px; margin: 0 }
+.compare-list { list-style: none; margin: 10px 0; padding: 0; border-top: 1px solid var(--line) }
+.compare-list > li { padding: 14px 0; border-bottom: 1px solid var(--line); scroll-margin-block: 16px }
+.compare-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px }
+.compare-key strong { font-size: 14px }
+.compare-key > p { flex-basis: 100% }
+.compare-key span {
+  font-weight: 600;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--subtle);
+}
+[data-change=changed] > .compare-key span { background: var(--warn-wash); color: var(--warn) }
+[data-change=added] > .compare-key span { background: var(--tint); color: var(--accent) }
+[data-change=removed] > .compare-key span { background: var(--danger-wash); color: var(--danger) }
+.compare-values { margin-top: 9px }
+.compare-values > div { padding: 2px 0 2px 12px; border-left: 2px solid var(--rule) }
+.compare-values > div + div { border-color: var(--edge) }
+.compare-values > div > :is(p, code) { display: block; color: var(--text); margin-top: 3px }
+.compare-values code { white-space: pre-wrap }
+
+@media (min-width: 760px) and (min-height: 600px) {
+  dialog:has(.comparison) { scroll-padding-top: 88px }
+  .compare-actions {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-top: -8px;
+    padding-block: 10px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 840px) {
+  .version-mode input, .compare-side summary, .compare-filter :is(label, select, input:not([type=checkbox])) { min-height: 44px }
+  .compare-side summary { padding-block: 12px }
+}
+@media (max-width: 720px) {
+  .compare-sides, .compare-values { grid-template-columns: minmax(0, 1fr); gap: 9px }
+  .compare-side { padding: 10px 12px 3px }
+  .compare-side > h3 { display: inline; margin-left: 9px; font-size: 17px }
+  .compare-side > strong { display: block; margin-top: 5px }
+  .compare-result > div { padding-inline: 10px }
+}
+@media (max-width: 620px) {
+  .compare-actions { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) }
+  .compare-actions > button:first-child { grid-column: 1 / -1; margin-right: 0 }
+  .compare-actions button { padding-inline: 8px }
+  .compare-result { grid-template-columns: minmax(0, 1fr) }
+  .compare-result > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px }
+  .compare-result strong { text-align: right; font-size: 13px }
+  .compare-result > div + div { border-left: 0; border-top: 1px solid var(--line) }
+  .compare-filter { display: grid; grid-template-columns: minmax(0, 1fr) }
+  .compare-filter select { width: 100% }
+  .version-mode .segments { display: grid; grid-template-columns: minmax(0, 1fr) 1.35fr }
+}
+@media (max-width: 440px) {
+  .version-choice { flex-direction: column; align-items: stretch }
+  .version-mode .segments { grid-template-columns: minmax(0, 1fr) }
+  .version-area .pagination { padding-inline: 4px; gap: 4px }
+  .compare-result > div { flex-wrap: wrap; row-gap: 3px }
+}
+@media (max-width: 380px) {
+  .compare-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .compare-result > div { align-items: baseline; flex-wrap: nowrap; gap: 6px }
+  .compare-result strong { flex-shrink: 0; max-width: 50% }
+}

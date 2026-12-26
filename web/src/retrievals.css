@@ -1,0 +1,137 @@
+/* Abrufe verwenden die Filter und die Navigation des Änderungsverlaufs. */
+.retrieval-filters .activity-path { grid-column: 1 / -1 }
+.retrieval-list th:nth-child(2), .retrieval-list th:nth-child(3) { width: 17% }
+.retrieval-list th:nth-child(4) { width: 13% }
+.retrieval-list th:last-child { width: 182px }
+.retrieval-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 12px;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 4px;
+  text-align: left;
+  color: var(--brand);
+}
+.retrieval-open span { font-size: 13.5px; font-weight: 640 }
+.retrieval-open:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: 3px }
+.retrieval-open code { grid-column: 1; color: var(--muted) }
+.retrieval-open svg { grid-column: 2; grid-row: 1 / 3 }
+
+/* Neben dem farbigen HTTP-Code steht immer die Entscheidung in Worten. */
+.retrieval-status, .retrieval-steps li { --result: var(--accent); --result-bg: var(--tint) }
+:is(.retrieval-status, .retrieval-steps li)[data-kind=warn] { --result: var(--warn); --result-bg: var(--warn-wash) }
+:is(.retrieval-status, .retrieval-steps li)[data-kind=error] { --result: var(--danger); --result-bg: var(--danger-wash) }
+.retrieval-status { display: grid; justify-items: start; gap: 4px; font-size: 13px }
+.retrieval-status strong {
+  color: var(--result);
+  background-color: var(--result-bg);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+dialog.wide:has(.retrieval-detail) { width: min(720px, 100vw - 32px) }
+.retrieval-detail { font-size: 13px }
+.retrieval-detail h3 { margin: 22px 0 12px }
+.retrieval-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+}
+.retrieval-overview .retrieval-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.retrieval-overview > :is(.retrieval-status, strong, p) { grid-column: 1 / -1 }
+.retrieval-overview > strong { font-size: 16px }
+.retrieval-overview > code { user-select: all }
+.retrieval-overview + .activity-links { margin-top: 6px }
+.retrieval-steps { margin: 0; padding: 0; list-style: none; counter-reset: step }
+.retrieval-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(43%);
+  align-items: start;
+  gap: 5px 16px;
+  position: relative;
+  padding: 4px 0 14px 43px;
+}
+.retrieval-steps li:last-child { padding-bottom: 0 }
+.retrieval-steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--result);
+  background-color: var(--result-bg);
+  border-radius: 50%;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.retrieval-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 34px;
+  bottom: 4px;
+  width: 2px;
+  background-color: var(--line);
+}
+.retrieval-steps li > div span { display: block; color: var(--muted); font-size: 12.5px }
+.retrieval-steps li > b { color: var(--result); text-align: right }
+.retrieval-steps :is(p, details) { grid-column: 1 / -1 }
+.retrieval-steps summary {
+  color: var(--brand);
+  width: fit-content;
+  padding-block: 4px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.retrieval-steps summary:hover { text-decoration: underline; text-underline-offset: 3px }
+.retrieval-data {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  background: var(--subtle);
+  border-radius: 10px;
+  padding-inline: 16px;
+}
+.retrieval-data > div {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: baseline;
+  padding-block: 9px;
+}
+.retrieval-data > div + div { border-top: 1px solid var(--line) }
+.retrieval-data dd:has(.icon-btn) { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.retrieval-data dd code { min-width: 0 }
+.retrieval-data + .hint { margin-top: 12px }
+.retrieval-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px }
+
+@media (max-width: 840px) {
+  .retrieval-filters select { min-height: 44px }
+  .retrieval-list tr { padding-inline: var(--activity-pad) }
+  .retrieval-list td[data-label] { gap: 12px; align-items: baseline }
+  .retrieval-list .retrieval-status { justify-items: end }
+  .retrieval-steps summary { padding-block: 12px }
+  .retrieval-detail .icon-btn { min-width: 44px; min-height: 44px }
+}
+@media (max-width: 620px) {
+  .retrieval-steps li { grid-template-columns: minmax(0, 1fr); padding-left: 38px }
+  .retrieval-steps li > b { text-align: left }
+  .retrieval-data { padding-inline: 12px }
+  .retrieval-data > div { grid-template-columns: minmax(0, 1fr) }
+  .retrieval-data dt { margin-top: 0 }
+  .retrieval-actions button { flex: 1 0 auto }
+}

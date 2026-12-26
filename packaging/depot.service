@@ -1,0 +1,25 @@
+[Unit]
+Description=Jarbor Maven Repository Manager
+After=network.target
+
+[Service]
+Type=simple
+User=depot
+Group=depot
+ExecStart=/opt/depot/depot
+StateDirectory=depot
+StateDirectoryMode=0700
+Environment=DEPOT_SERVICE=systemd
+Environment=DEPOT_DATA=/var/lib/depot
+WorkingDirectory=/opt/depot
+UMask=0077
+Restart=on-failure
+KillMode=mixed
+TimeoutStopSec=90
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

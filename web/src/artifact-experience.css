@@ -1,0 +1,72 @@
+/* Artefaktsuche, zielgerichtete Uploads und Einbindung. */
+.upload-coordinates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.upload-preview {display:grid;gap:6px;padding:14px;background:var(--tint,var(--tint));border-radius:8px;font-size:13px}
+.upload-preview code {overflow-wrap:anywhere}
+.upload-file .segments button {padding:5px}
+.result-folder {display:flex;align-items:center;gap:5px;margin-top:3px;color:var(--muted);font-size:12px;max-width:100%;text-align:left}
+.result-folder:hover {color:var(--brand);text-decoration:underline}
+.result-folder svg {width:14px;height:14px}
+.result-folder span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artifact-guidance,.uploaded-file,.artifact-source,.artifact-parts,.artifact-use,.build-file-issues {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.artifact-guidance {justify-content:space-between;font-size:12px;color:var(--muted);padding:10px 20px;gap:4px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.artifact-guidance code {font-size:12px}
+.artifact-guidance [role=status] {font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.restore-folder {color:var(--brand);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.search-status .restore-folder {padding:0;text-align:left}
+.restore-folder svg {margin-right:5px}
+.search-status>div {min-width:0}
+.uploaded-file {padding:12px 16px;margin-bottom:16px;border:1px solid var(--rule);border-radius:10px;background:var(--tint,var(--tint))}
+.uploaded-file>svg {color:var(--brand);width:20px}
+.uploaded-file>div {min-width:0;flex:1}
+.uploaded-file code {display:block;overflow-wrap:anywhere;margin-top:3px}
+.upload-file input[type=file] {max-width:100%}
+.artifact-overview {padding:13px 15px;background:var(--subtle,var(--subtle));border:1px solid var(--line);border-radius:10px}
+.artifact-source {gap:6px 10px}
+.artifact-source svg {color:var(--brand);height:18px;width:18px}
+.artifact-source strong {font-size:13px}
+.artifact-source .hint {margin-left:auto}
+.artifact-coordinate {margin-top:8px;gap:5px}
+.artifact-coordinate code {font-weight:590;font-size:14px}
+.artifact-parts {gap:4px 16px;color:var(--muted);font-size:12px}
+.artifact-parts strong {color:var(--text)}
+.artifact-use {margin-top:14px}
+.file-details .dependency-guide {border-radius:9px;background:var(--tint,var(--tint));padding:0 12px}
+.file-details .dependency-guide>summary {min-height:44px;padding-block:11px}
+.dependency-guide>summary svg {width:17px;height:17px;margin:0 7px 0 4px}
+.dependency-guide[open] {padding-bottom:10px}
+.dependency-guide .segments {border:1px solid var(--line);margin:12px 0}
+.dependency-guide p {font-size:13px;color:var(--text)}
+.dependency-guide pre {max-height:225px;overflow:auto}
+.dependency-guide .secondary {margin-top:10px;max-width:100%;white-space:normal}
+.artifact-location-heading {font-size:15px;margin:20px 0 9px}
+.file-details .pair dd .file-digest {font-size:12px}
+.build-file-tools p {max-width:75ch}
+.build-file-issues {justify-content:space-between;padding:10px 20px;background:var(--warn-wash);color:var(--warn);font-size:13px}
+.build-file-issues svg {vertical-align:middle;width:16px;height:16px;margin-right:8px}
+@media(max-width:840px) {
+  .result-folder,.restore-folder {min-height:44px}
+  .artifact-guidance {padding:10px 16px}
+  .build-file-issues {padding:10px 16px}
+}
+@media(max-width:620px){
+  .upload-coordinates {grid-template-columns:minmax(0,1fr)}
+  .upload-file .segments button {font-size:12px}
+  .artifact-use {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .artifact-use button {padding:0 6px;gap:5px}
+  .uploaded-file {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px}
+  .uploaded-file>svg {display:none}
+  .uploaded-file>.secondary {grid-row:2;grid-column:1/-1}
+  .uploaded-file>.icon-btn {grid-row:1;grid-column:2}
+  .artifact-guidance {padding-inline:13px}
+  .artifact-guidance.compact {justify-content:flex-end;padding-block:6px}
+  .artifact-guidance.compact>span:first-child {display:none}
+  .artifact-coordinate code {font-size:13px}
+  .artifact-source .hint {margin-left:0}
+  .artifact-overview {padding:12px}
+  .build-file-issues .secondary {width:100%}
+}
+@media(max-width:380px){
+  .artifact-use {grid-template-columns:minmax(0,1fr)}
+  .file-details .dependency-guide {padding-inline:9px}
+  .upload-file .segments {display:grid;grid-template-columns:minmax(0,1fr)}
+}

@@ -1,0 +1,61 @@
+# Depot 0.8 · Monitoring
+
+[Dashboard](Monitoring.png) · [Meldungen](Meldungen.png) · [Betrieb](../README.md)
+
+## Betriebsbereitschaft
+
+Bei einer lokalen Installation lassen sich beide Prüfungen ohne Anmeldung durchführen.
+
+```sh
+curl -fsS http://127.0.0.1:8181/api/v1/health/live
+curl -fsS http://127.0.0.1:8181/api/v1/health/ready
+```
+
+Der erste Aufruf prüft die HTTP-Erreichbarkeit des Prozesses unabhängig von Datenbank und Binärdaten. Der zweite fragt die Datenbank ab, prüft die gespeicherte Zuordnung des Objektverzeichnisses sowie Lese- und Schreibzugriff und verfügbaren Speicher. Erfolg liefert HTTP 200 und `{"status":"up"}`, eine fehlgeschlagene Bereitschaftsprüfung HTTP 503 und `{"status":"down"}`. Kein vollständiger Integritätstest der Dateien. Die Standardverbindung zur Datenbank kann bei Ausfall auf ein Timeout warten. Ein externer Beobachter sollte auch Zeitüberschreitungen und ausbleibende Antworten als Störung behandeln.
+
+Nur GET über die lokale Adresse und einen lokalen Hostnamen ohne Forwarded oder X-Forwarded-For ist anonym zugänglich. Andere Zugriffe erfordern ein Administratorkonto. Bei Ausfall der Datenbank kann auch dessen Anmeldung scheitern.
+
+## Messwerte
+
+Alle folgenden Pfade beginnen mit `/api/v1/monitoring`. Anmeldung als Administrator per Benutzername und Passwort oder vorhandener Websitzung. Bei Websitzungen für Änderungen zusätzlich `X-Depot-UI: 1` und dieselbe Herkunft nutzen.
+
+| Methode und Pfad | Ergebnis |
+| --- | --- |
+| GET auf dem Basispfad | Messzeit `time`, Version, Startzeit, Laufzeit, Bereitschaft, Ressourcen, Zähler, `series`, `repositories`, `errors`, `alerts` und `settings` |
+| GET /summary | `status` mit ok, warning oder critical und `unread` als Anzahl aktiver, noch unquittierter Meldungen |
+| GET /metrics | Prometheus-Textformat mit Typdeklarationen für Prozess, Speicher, globale Zähler und offene Meldungen |
+| PUT /settings | Alle Grenzwerte ersetzen, bei Erfolg HTTP 204 |
+| POST /alerts/{id}/ack | Aktive Meldung für alle Administratoren quittieren, bei Erfolg HTTP 204 |
+
+Das Dashboard aktualisiert sich alle 15 Sekunden, die Kurzabfrage alle 30 Sekunden. In ausgeblendeten Tabs ruhen die automatischen Abfragen. Hintergrundabfragen erhalten eine inaktive Sitzung nicht dauerhaft aufrecht. Der Server prüft auch ohne Browser etwa alle 30 Sekunden. Jede Messung bewertet den Zustand erneut. Das Dashboard aggregiert den aktiven Dateibestand aus der Datenbank. Die Kurzabfrage und die Prometheus-Ausgabe benötigen diese Summen nur für Repositories mit Quote.
+
+- `started` und `uptimeSeconds` beziehen sich auf die JVM. `cpuPercent` misst den Prozess und kann bei fehlender Messung null sein. `threads` zählt aktive Plattformthreads. `heapBytes` und `heapMaxBytes` beschreiben den Java-Heap.
+- `freeBytes` und `totalBytes` beziehen sich auf das Dateisystem des Objektspeichers. Bei ungültiger Zuordnung können beide null Byte melden. `storeReady` und `ready` beachten. `databaseMs` misst die Abfrage der Speicherzuordnung. `backupAt` ist der Erstellungszeitpunkt des neuesten verfügbaren, nicht als ungültig bekannten Archivs im Katalog oder null. Eine noch ausstehende Integritätsprüfung ist dabei zulässig.
+- `requests`, `errors4xx` und `errors5xx` zählen abgeschlossene HTTP-Anfragen unter `/artifactory/` und `/api/v1/` einschließlich Anmeldung. Monitoring, Zustandsabfragen und statische Dateien bleiben ausgenommen. Unbehandelte Abbrüche können intern als 500 zählen, auch wenn bereits Antwortheader gesendet wurden. `series` liefert 60 Minuten in aufsteigender Reihenfolge inklusive der laufenden Minute. Vor dem Prozessstart gibt es keine Beobachtungen.
+- Die Zähler je Repository umfassen Maven-Dateianfragen ab der Zuordnung zu einem bekannten Repository. Frühe Ablehnungen zählen nur global. Virtuelle Gruppen zählen die angefragte Gruppe einmal. `files` und `bytes` sind aktive logische Bestände, keine Messung der physischen Belegung. Neu angelegte Repositories erhalten eigene Zähler.
+- `downloads` und `uploads` zählen erfolgreiche Maven-Dateiübertragungen einschließlich Metadaten. HEAD, HTTP 304 und separate Prüfsummen zählen nur als Anfragen. `sentBytes` und `receivedBytes` sind Nutzdaten ohne HTTP-Header. Ein erfolgreicher Upload per Prüfsumme zählt mit null empfangenen Bytes.
+- `errors` umfasst die letzten 200 HTTP-Fehler, neueste zuerst. Das Feld `requestId` entspricht dem Antwortheader `X-Request-Id`. Enthalten sind feste Kurztexte, Methode, Bereich, Status, gegebenenfalls Repository, Zeitpunkt und Dauer. Das Protokoll speichert weder vollständige Pfade noch Parameter, Anfrageinhalte oder Zugangsdaten. Die regulären Serverprotokolle sind davon unabhängig.
+- Zähler, Minutenverlauf und Fehlerliste beginnen nach einem Neustart neu. Für Langzeitverläufe die Metriken regelmäßig extern erfassen. `depot_up` bezeichnet die Betriebsbereitschaft. Die sieben Verkehrszähler haben das Präfix `depot_` und enden auf `_total`. Bei fehlender CPU-Messung entfällt `depot_process_cpu_percent`.
+
+## Schwellen und Meldungen
+
+Vor PUT die `settings` aus der aktuellen Antwort lesen und deren Revision unverändert mitsenden. Beispiel mit Standardwerten und einer beispielhaften Revision
+
+```json
+{
+  "revision": "cc9748d5-582e-4e51-9ad5-d81092e64199",
+  "heapPercent": 90,
+  "diskPercent": 90,
+  "quotaPercent": 90,
+  "failures": 3,
+  "backupHours": 0
+}
+```
+
+Ganzzahlige Belegungsgrenzen von 1 bis 100 Prozent gelten ab Erreichen der Grenze. Die Quotenwarnung bezieht sich auf die jeweils konfigurierte [Repository-Quote](Speicher-API.md). `failures` erlaubt 1 bis 10.000 HTTP-5xx-Antworten im gleitenden Zeitfenster von 300 Sekunden. Bei `backupHours` von 1 bis 8.760 Stunden warnt Depot ab dem angegebenen Alter oder bei fehlender Sicherung. Null schaltet diese Prüfung aus. Ungültige Werte führen zu 400, eine überholte Revision zu 409.
+
+Eine vollständig abgeschlossene [Integritätsprüfung](Integritaet-API.md) mit Befund erzeugt eine kritische Meldung `integrity`. Quittieren, Abbruch, Fehllauf oder Einzelreparatur heben sie nicht auf. Erst eine vollständige Prüfung ohne Fehler löst sie. Ein fehlgeschlagener Lauf oder verpasster Termin meldet `integrity_job` als Warnung, bis eine Prüfung vollständig abschließt. Der Zustand bleibt unabhängig von der Länge des Prüfverlaufs gespeichert.
+
+Eine gestörte Speicherzuordnung oder das Erreichen der Fehlergrenze führt zu critical. Die übrigen Schwellen, der zuletzt abgeschlossene fehlgeschlagene Sicherungsauftrag und Fehler der letzten aktiven automatischen Bereinigung führen zu warning. Die höchste aktive Stufe gilt auch nach Quittierung. Der Wert ok bezeichnet einen Zustand ohne aktive Meldungen.
+
+Quittieren erfasst Konto und Zeitpunkt. Ein zweiter Versuch oder ein inzwischen behobener Vorfall ergibt 409, eine unbekannte ID 404. Sobald die Ursache entfällt, setzt Depot `resolved`. Bei erneutem Auftreten entsteht eine neue ID. Grenzwerte, aktive Meldungen und die letzten 50 behobenen Vorfälle bleiben innerhalb der Instanz gespeichert. Ein [Wiederherstellungsziel](Sicherungs-API.md) startet mit eigener Überwachung. Die Aktivitäten enthalten `MONITOR_SETTINGS` und `ACK_ALERT`. Die Meldungen erscheinen in Depot. Für die Benachrichtigung bei einem vollständigen Dienstausfall ist eine unabhängige Überwachung erforderlich.

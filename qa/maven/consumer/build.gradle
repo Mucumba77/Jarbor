@@ -1,0 +1,26 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    maven {
+        url = uri(System.getenv('DEPOT_URL') + '/artifactory/maven-public')
+        allowInsecureProtocol = url.scheme == 'http' // Runner restricts HTTP to loopback.
+        credentials {
+            username = 'admin'
+            password = System.getenv('DEPOT_TOKEN')
+        }
+        authentication {
+            basic(BasicAuthentication)
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.firma.qa:depot-probe-@RUN@:@VERSION@'
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+}
+
+application {
+    mainClass = 'Consumer'
+}

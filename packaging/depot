@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+umask 077
+cd "$(dirname "$0")"
+if [ "$(id -u)" -eq 0 ]; then
+  echo 'Jarbor unter einem eigenen Benutzerkonto ohne Root-Rechte starten.' >&2
+  exit 1
+fi
+export DEPOT_DATA="${DEPOT_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/depot/data}"
+export DEPOT_PG_HOME="${DEPOT_PG_HOME:-$PWD/postgres}"
+exec "$PWD/runtime/bin/java" -jar "$PWD/depot.jar"

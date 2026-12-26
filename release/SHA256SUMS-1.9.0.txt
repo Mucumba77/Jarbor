@@ -1,0 +1,2 @@
+777e7631355922da05bedc2a42254d74603c0e1d2595b1df21c18d752660cf4c  Depot-1.9.0-windows-x64.zip
+351f5e10e7b2fe3cb708bb502ed67cedc23def0e779e8b3c7bac6cff2245f860  Depot-1.9.0-linux-x64.tar.gz

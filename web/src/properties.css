@@ -1,0 +1,47 @@
+.property-filter {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:14px;padding:14px 20px;align-items:start;border-bottom:1px solid var(--line);background:var(--hover)}
+.property-filter .primary {margin-top:26px;min-height:42px}
+.property-help {font-size:13px;display:block;margin-top:6px;color:var(--danger)}
+.property-edit [aria-invalid=true],.property-filter [aria-invalid=true] {border-color:var(--danger)}
+.property-applied {display:flex;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line)}
+.property-applied button {display:flex;align-items:center;gap:8px;max-width:100%;padding:7px 10px;background:var(--ok-wash);color:var(--accent);border-radius:7px;font-size:13px;font-weight:560;text-align:left}
+.property-applied span,.property-list li span {white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.property-list {margin-top:12px;border-top:1px solid var(--line);padding-top:16px;scroll-margin-block:14px}
+.property-list h3,.property-list header,.property-list li,.property-field,.property-edit .add-value {display:flex;align-items:center;gap:8px}
+.property-list header,.property-list li {justify-content:space-between}
+.property-list header {flex-wrap:wrap}
+.property-list h3 svg {height:17px;width:17px;color:var(--brand)}
+.property-list .secondary {padding-inline:11px}
+.property-values {margin-top:12px;max-height:clamp(300px,46dvh,380px);overflow-y:auto;padding:4px}
+.property-values>div {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;font-size:13px}
+.property-values>div+div {border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.property-list strong {padding-top:7px}
+.property-list ul {padding:0;margin:0;list-style:none}
+.property-list .hint {margin-top:10px}
+.property-edit .hint {margin-top:10px}
+.property-edit section {padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+.property-field {align-items:flex-start}
+.property-field>div {min-width:0;flex:1}
+.property-field .icon-btn {margin-top:25px;min-height:42px;min-width:38px}
+.property-field+.property-field {margin-top:10px}
+.property-field input {margin-top:5px}
+.property-field input[readonly] {background:var(--wash)}
+.property-edit .add-value {color:var(--brand);min-height:38px;font-size:13px;font-weight:590}
+.property-edit .property-add {margin-top:12px}
+.property-edit footer {padding-top:16px;border-top:1px solid var(--line)}
+.property-edit footer button {white-space:normal}
+.property-edit .access-warning {margin-top:14px}
+@media(max-width:840px){
+  .property-edit .add-value,.property-field .icon-btn,.property-applied button {min-height:44px}
+  .property-field .icon-btn {min-width:44px}
+  .property-filter,.property-applied {padding:14px 16px}
+}
+@media(max-width:680px){
+  .property-filter {grid-template-columns:minmax(0,1fr)}
+  .property-filter .primary {margin-top:0}
+  .property-values>div {grid-template-columns:minmax(0,1fr);gap:0}
+  .property-edit footer {display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:375px){
+  .property-list .secondary,.property-edit .property-add {width:100%}
+  .property-filter,.property-applied {padding-inline:12px}
+}

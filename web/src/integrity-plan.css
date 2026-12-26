@@ -1,0 +1,79 @@
+/* Zeitplan und frühere Berichte gehören zum bestehenden Prüfbereich. */
+.integrity-schedule,
+.integrity-runs > article {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 18px;
+  border-top: 1px solid var(--line);
+}
+.integrity-schedule { margin-top: 15px; padding-top: 14px }
+.integrity-schedule .hint, .integrity-runs .hint { margin-top: 3px }
+.schedule-actions, .history-actions { display: flex; align-items: center; gap: 8px }
+.schedule-actions { flex-shrink: 0 }
+.history-actions { justify-content: space-between; gap: 10px 18px }
+.history-actions .hint { margin-top: 0 }
+.history-actions + [role=status] { margin-top: 12px }
+.schedule-due { color: var(--warn); margin-top: 5px; font-weight: 560 }
+.schedule-actions button, .integrity-history button {
+  max-width: 100%;
+  white-space: normal;
+}
+.integrity-history {
+  margin: 15px 0 -7px;
+  border-top: 1px solid var(--line);
+}
+.integrity-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  text-align: left;
+  color: var(--brand);
+  font-weight: 620;
+}
+.integrity-toggle:hover { background: var(--subtle) }
+.integrity-toggle svg:last-child { margin-left: auto }
+.integrity-toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg) }
+.integrity-history > div { padding-block: 6px 7px }
+.integrity-history .error { margin-block: 10px }
+.integrity-runs { margin-top: 12px }
+.integrity-runs > article { padding: 12px 0; scroll-margin-block: 14px }
+.integrity-runs > article:last-child { padding-bottom: 0 }
+.integrity-runs + button { margin-top: 14px }
+.integrity-runs [data-kind=done] strong { color: var(--accent) }
+.integrity-runs [data-kind=warning] strong { color: var(--warn) }
+.integrity-runs [data-kind=error] strong { color: var(--danger) }
+
+/* Die längste Auswahl „Wöchentlich“ braucht auch bei 320 px Platz. */
+.stack.integrity-plan { gap: 15px; font-size: 13px; overflow-wrap: anywhere }
+.integrity-plan .segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.plan-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.plan-fields > div:only-child { grid-column: 1 / -1 }
+.plan-fields :is(select, input) { margin-top: 6px }
+.plan-preview {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  background: var(--tint);
+  border-radius: 8px;
+  padding: 11px 13px;
+}
+.integrity-plan .error, .integrity-plan footer, .integrity-plan .hint { margin-top: 0 }
+@media (max-width: 840px) {
+  .integrity-plan :is(select, input, button) { min-height: 44px }
+}
+@media (max-width: 620px) {
+  .integrity-schedule, .history-actions, .integrity-runs > article {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .schedule-actions .secondary { flex: 1 1 auto; padding-inline: 8px }
+  .integrity-runs + button { width: 100% }
+}
+@media (max-width: 440px) {
+  .integrity-plan .segments { grid-template-columns: 0.75fr 1fr 1.45fr }
+  .integrity-plan footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .integrity-plan footer button { white-space: normal; padding-inline: 8px }
+  .plan-fields { grid-template-columns: minmax(0, 1fr) }
+}

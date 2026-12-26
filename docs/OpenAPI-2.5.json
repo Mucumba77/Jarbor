@@ -1,0 +1,4730 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Depot · Maven-Auflösung, Verwendungsanalyse, POM-Quelltext, Maven-Moduldateien, Versionsvergleich, Abhängigkeiten, Aktivitäten, Abrufe, Vorschau und Speicherbetrieb",
+    "version": "2.5.0",
+    "description": "Teilbeschreibung der Depot-API. Die Speicherverwaltung ist für Administratorkonten verfügbar. Die Weboberfläche nutzt eine Sitzung mit X-Depot-UI: 1 für Änderungen."
+  },
+  "security": [
+    {
+      "basic": []
+    },
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/api/v1/activities": {
+      "get": {
+        "operationId": "listActivities",
+        "summary": "Sichtbare Änderungen nach absteigender ID",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Teilstring in Akteur, Ziel, Repository, Aktionscode oder Bezeichnung",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 511
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "description": "Teil des Akteurs",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "Exakter Repository-Schlüssel",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 63,
+              "pattern": "^([a-z][a-z0-9-]*)?$"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Exaktes Ziel",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Aktionscode aus actions",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Untere Grenze inklusive",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Obere Grenze exklusiv, muss nach from liegen",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Einträge je Seite",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "next der vorherigen Seite, exklusiv, höchstens 9223372036854775807",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gefilterte Seite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige, doppelte oder unbekannte Filter"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Keine Berechtigung"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      }
+    },
+    "/api/v1/activities/export.csv": {
+      "get": {
+        "operationId": "exportActivities",
+        "summary": "Alle gefilterten Änderungen als CSV für Administratoren",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Teilstring in Akteur, Ziel, Repository, Aktionscode oder Bezeichnung",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 511
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "description": "Teil des Akteurs",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "Exakter Repository-Schlüssel",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 63,
+              "pattern": "^([a-z][a-z0-9-]*)?$"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Exaktes Ziel",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Aktionscode aus actions",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Untere Grenze inklusive",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Obere Grenze exklusiv, muss nach from liegen",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "UTF-8 mit BOM, Semikolon als Trennzeichen und Zeitstempeln in UTC",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige, doppelte oder unbekannte Filter"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Keine Berechtigung"
+          },
+          "413": {
+            "description": "Mehr als 10.000 Treffer"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "security": [
+          {
+            "basic": []
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts/dependencies": {
+      "get": {
+        "operationId": "pomDependencies",
+        "summary": "Direkte Deklarationen einer lokal gespeicherten POM",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "Physisches Repository",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 63
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Pfad zur POM oder zu ihrer Maven-Datei",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Modell aus einer gespeicherten POM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Module"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder nicht lesbares Modell"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Keine Berechtigung"
+          },
+          "404": {
+            "description": "Datei oder POM fehlt oder ist nicht sichtbar"
+          },
+          "413": {
+            "description": "POM über den Größen- oder Strukturgrenzen"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Quelle deaktiviert oder POM derzeit nicht lesbar"
+          }
+        }
+      }
+    },
+    "/api/v1/retrievals": {
+      "get": {
+        "operationId": "listRetrievals",
+        "summary": "Historische Abrufe nach absteigender ID",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Teil von Pfad, Name, Repository oder Anfrage-ID",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 511
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "description": "Teil des Akteurs",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "repo",
+            "in": "query",
+            "description": "Angefragtes Repository",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 63,
+              "pattern": "^([a-z][a-z0-9-]*)?$"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "description": "Genauer Pfad ohne Prüfsummen-Endung",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Untere Grenze inklusive",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Obere Grenze exklusiv, muss nach from liegen",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "maxLength": 48
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Einträge je Seite",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 30
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "next der vorherigen Seite, exklusiv, höchstens 9223372036854775807",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "requestId",
+            "in": "query",
+            "description": "Anfrage-ID aus X-Request-Id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "description": "HTTP-Methode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "GET",
+                "HEAD"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "HTTP-Status",
+            "schema": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "description": "Physische Quelle inklusive Beiträgen zu einem Merge",
+            "schema": {
+              "type": "string",
+              "maxLength": 63,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "description": "Ergebnis der Auflösung",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "LOCAL",
+                "CACHE",
+                "OFFLINE",
+                "REMOTE",
+                "STALE",
+                "MERGED",
+                "MISS",
+                "DENIED",
+                "ERROR"
+              ]
+            }
+          }
+        ],
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historische Abrufe nach absteigender ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Administration erforderlich"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      }
+    },
+    "/api/v1/retrievals/{requestId}/export.json": {
+      "get": {
+        "operationId": "exportRetrieval",
+        "summary": "JSON-Bericht eines gespeicherten Abrufs",
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "description": "Anfrage-ID aus X-Request-Id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON-Bericht eines gespeicherten Abrufs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Retrieval"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "Dateianhang mit Anfrage-ID im Namen",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Administration erforderlich"
+          },
+          "404": {
+            "description": "Abruf unbekannt oder nicht mehr verfügbar"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      }
+    },
+    "/api/v1/repositories/preview": {
+      "post": {
+        "operationId": "previewRepository",
+        "summary": "Auswirkungen eines Entwurfs auf die Quellenauswahl prüfen",
+        "description": "Reine Katalogabfrage für Administratoren, ohne Netzwerkprobe oder Schreibvorgang. Verglichen werden Aktivierung, Reihenfolge, Filter und Nur-Cache-Status. Bei fehlendem oder abgelaufenem Remote-Cache kann ein Abruf abweichen. Keine URL-Parameter zulässig.",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewRequest"
+              },
+              "example": {
+                "path": "org/example/app/1.0/app-1.0.jar",
+                "repository": {
+                  "key": "maven-public",
+                  "type": "virtual",
+                  "revision": 1,
+                  "enabled": true,
+                  "offline": false,
+                  "includes": [],
+                  "excludes": [],
+                  "members": [
+                    "libs-snapshot-local",
+                    "libs-release-local",
+                    "central-proxy"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Einstieg und bei physischen Quellen die zugehörigen virtuellen Gruppen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültiges Feld, ungültiger Pfad oder ungültige Mitglieder"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Repository mit angegebener Revision nicht vorhanden"
+          },
+          "409": {
+            "description": "Revision veraltet oder Schlüssel bereits vergeben"
+          },
+          "413": {
+            "description": "Mehr als 2 MiB"
+          },
+          "415": {
+            "description": "JSON erforderlich"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      }
+    },
+    "/api/v1/storage": {
+      "get": {
+        "operationId": "getStorage",
+        "summary": "Belegung, Fristen und fällige Objekte anzeigen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis der Abfrage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageStatus"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      }
+    },
+    "/api/v1/storage/quota": {
+      "put": {
+        "operationId": "setStorageQuota",
+        "summary": "Quota eines lokalen Repositorys ändern",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ausgeführt"
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Repository nicht gefunden"
+          },
+          "409": {
+            "description": "Revision geändert oder Quotenlimit unter der aktuellen Belegung"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorageQuota"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/retention": {
+      "put": {
+        "operationId": "setStoragePolicy",
+        "summary": "Papierkorbautomatik und Haltefrist ändern",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ausgeführt"
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "409": {
+            "description": "Revision oder Auswahl geändert, laufende Anfrage oder fehlende Speicherbindung"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoragePolicy"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/observe": {
+      "post": {
+        "operationId": "observeOrphans",
+        "summary": "Unbekannte verwaiste Objekte erfassen, ohne etwas zu löschen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ausgeführt"
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "409": {
+            "description": "Revision oder Auswahl geändert, laufende Anfrage oder fehlende Speicherbindung"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/preview": {
+      "post": {
+        "operationId": "previewCleanup",
+        "summary": "Löschbare und geschützte Inhalte vergleichen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis der Abfrage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Repository nicht gefunden"
+          },
+          "409": {
+            "description": "Revision oder Auswahl geändert, laufende Anfrage oder fehlende Speicherbindung"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupSelection"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/apply": {
+      "post": {
+        "operationId": "applyCleanup",
+        "summary": "Geprüfte Auswahl nach erneuter Referenzprüfung bereinigen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ergebnis der Abfrage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleanupResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Repository nicht gefunden"
+          },
+          "409": {
+            "description": "Revision oder Auswahl geändert, laufende Anfrage oder fehlende Speicherbindung"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CleanupRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/integrity": {
+      "get": {
+        "operationId": "integrityStatus",
+        "summary": "Letzten Lauf oder laufenden Fortschritt abfragen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prüfstatus oder Bericht",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      },
+      "post": {
+        "operationId": "startIntegrity",
+        "summary": "Referenzierte Binärobjekte einmalig prüfen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Auftrag angenommen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "409": {
+            "description": "Aktueller Prüfstatus lässt diese Aktion nicht zu"
+          },
+          "413": {
+            "description": "JSON zu groß"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Server wird beendet"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/integrity/{id}/cancel": {
+      "post": {
+        "operationId": "cancelIntegrity",
+        "summary": "Abbruch der laufenden Prüfung anfordern",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Auftrag angenommen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Unbekannte oder ersetzte Laufkennung"
+          },
+          "409": {
+            "description": "Aktueller Prüfstatus lässt diese Aktion nicht zu"
+          },
+          "413": {
+            "description": "JSON zu groß"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/storage/integrity/{id}/export.json": {
+      "get": {
+        "operationId": "exportIntegrity",
+        "summary": "Abgeschlossenen oder unvollständigen Prüfbericht herunterladen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prüfstatus oder Bericht",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "JSON-Datei zum Herunterladen"
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Unbekannte oder ersetzte Laufkennung"
+          },
+          "409": {
+            "description": "Aktueller Prüfstatus lässt diese Aktion nicht zu"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/storage/integrity/{id}/repair/preview": {
+      "post": {
+        "operationId": "previewRepair",
+        "summary": "Sicherung und Verweise für eine Einzelreparatur prüfen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID des letzten vollständig abgeschlossenen Prüfberichts",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairSelection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Geprüfte Vorschau, höchstens 15 Minuten gültig",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Prüfbericht ersetzt oder Objekt nicht im Bericht"
+          },
+          "409": {
+            "description": "Befund, Freigabe, Archiv oder Speicherzustand erlauben keine Reparatur"
+          },
+          "413": {
+            "description": "JSON zu groß"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      }
+    },
+    "/api/v1/storage/integrity/{id}/repair/apply": {
+      "post": {
+        "operationId": "repairObject",
+        "summary": "Ein Binärobjekt aus geprüfter Sicherung wiederherstellen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "UUID des letzten vollständig abgeschlossenen Prüfberichts",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepairRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Binärobjekt atomar ersetzt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepairResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Prüfbericht ersetzt oder Objekt nicht im Bericht"
+          },
+          "409": {
+            "description": "Befund, Freigabe, Archiv oder Speicherzustand erlauben keine Reparatur"
+          },
+          "413": {
+            "description": "JSON zu groß"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Datei ersetzt, Protokollierung nicht bestätigt. Integrität erneut prüfen."
+          }
+        }
+      }
+    },
+    "/api/v1/storage/integrity/schedule": {
+      "get": {
+        "operationId": "getIntegrityPlan",
+        "summary": "Zeitplan und nächsten Termin lesen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Zeitplan und nächsten Termin lesen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateIntegrityPlan",
+        "summary": "Prüfplan mit aktueller Revision speichern",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prüfplan mit aktueller Revision speichern",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "409": {
+            "description": "Überholte Revision"
+          },
+          "413": {
+            "description": "Anfrage größer als 2 MiB"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityPlanRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/storage/integrity/history": {
+      "get": {
+        "operationId": "getIntegrityHistory",
+        "summary": "Bis zu 30 beendete Prüfungen, neueste zuerst",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bis zu 30 beendete Prüfungen, neueste zuerst",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        }
+      }
+    },
+    "/api/v1/storage/integrity/history/{id}/export.json": {
+      "get": {
+        "operationId": "exportIntegrityHistory",
+        "summary": "Prüfbericht aus dem schreibgeschützten Verlauf herunterladen",
+        "security": [
+          {
+            "basic": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prüfstatus oder Bericht",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "JSON-Datei zum Herunterladen"
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter oder Bestätigung"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Adminrechte erforderlich oder ungültiger Sitzungsaufruf"
+          },
+          "404": {
+            "description": "Kennung nicht im Verlauf"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/artifacts/variants": {
+      "get": {
+        "operationId": "listMavenVariants",
+        "summary": "Vergleichbare Maven-Dateien finden",
+        "description": "Gleiche groupId, artifactId, Dateiendung und gleicher Classifier. Alle lesbaren physischen Speicherorte und Snapshot-Dateien außer der Basis. q filtert Repository, Version oder Dateiname.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 511
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Katalogstand für diese Abfrage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MavenVariants"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "404": {
+            "description": "Ausgewählte Datei nicht sichtbar oder nicht vorhanden"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Repository deaktiviert"
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/compare": {
+      "get": {
+        "operationId": "compareMavenVersions",
+        "summary": "Zwei Maven-Dateien vergleichen",
+        "description": "Vergleicht Katalogprüfsummen, Eigenschaften und direkte POM-Abhängigkeiten. Keine externe Auflösung.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "otherRepo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "otherPath",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "otherSha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Katalogstand für diese Abfrage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MavenComparison"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "404": {
+            "description": "Ausgewählte Datei nicht sichtbar oder nicht vorhanden"
+          },
+          "409": {
+            "description": "Geänderte Prüfsumme einer ausgewählten Datei"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Repository deaktiviert"
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/compare.json": {
+      "get": {
+        "operationId": "exportMavenComparison",
+        "summary": "Maven-Vergleich als JSON herunterladen",
+        "description": "Berechnet den Vergleich erneut mit aktuellen Rechten. POM und Eigenschaften können sich unabhängig von der JAR ändern.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "otherRepo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "otherPath",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "otherSha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Katalogstand für diese Abfrage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MavenComparison"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "description": "JSON-Datei zum Herunterladen",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "404": {
+            "description": "Ausgewählte Datei nicht sichtbar oder nicht vorhanden"
+          },
+          "409": {
+            "description": "Geänderte Prüfsumme einer ausgewählten Datei"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Repository deaktiviert"
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/module-files": {
+      "get": {
+        "operationId": "listMavenModuleFiles",
+        "summary": "Dateien eines Maven-Moduls auflisten",
+        "description": "Die Ausgangsdatei und weitere sichtbare Dateien gleicher groupId, artifactId und Version im Katalog. build beschränkt auf denselben Pfadstamm im selben physischen Repository einschließlich eines eventuellen Snapshot-Zeitstempels. all umfasst alle lesbaren physischen Quellen einschließlich anderer Snapshot-Builds. q durchsucht Repository und Dateiname. Reihenfolge zuerst Ausgangsrepository, dann Repository und Pfad.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "build",
+                "all"
+              ],
+              "default": "build"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 511
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Katalogstand für diese Abfrage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MavenModuleFiles"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "404": {
+            "description": "Ausgewählte Datei nicht sichtbar oder nicht vorhanden"
+          },
+          "409": {
+            "description": "Die Prüfsumme der Ausgangsdatei hat sich geändert."
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Repository deaktiviert"
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/pom-source": {
+      "get": {
+        "operationId": "getPomSource",
+        "summary": "Quelltext einer gespeicherten POM lesen",
+        "description": "Erfordert den physischen POM-Pfad und die passende SHA-256 aus der Suche, dem Abhängigkeitsgraphen oder pomPath und pomSha256 der Dateidetails. Die Ansicht entfernt die Byte Order Mark und erhält die Zeilenenden. Keine XML-Auswertung und keine externen Abrufe.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Geprüfter Inhalt als Text",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PomSource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "404": {
+            "description": "Ausgewählte Datei nicht sichtbar oder nicht vorhanden"
+          },
+          "409": {
+            "description": "Die Prüfsumme der Ausgangsdatei hat sich geändert."
+          },
+          "413": {
+            "description": "POM größer als 2 MiB"
+          },
+          "415": {
+            "description": "Unbekannte oder widersprüchliche Kodierung, ungültige Textdaten oder Steuerzeichen"
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Repository deaktiviert oder gespeichertes Objekt nicht lesbar oder inkonsistent"
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/usage": {
+      "get": {
+        "operationId": "getArtifactUsage",
+        "summary": "Build-Eingaben, direkte Verweise und transitive POM-Pfade ermitteln",
+        "description": "Eine physische Datei anhand ihrer SHA-256 auswählen. Build-Eingaben stimmen in Repository-Instanz, Pfad, Größe und SHA-256 überein. Direkte POM-Verweise stimmen nach Maven-Koordinaten, Classifier und Dateiendung überein. Die Trefferzahlen berücksichtigen den Filter. Nur die aktive Liste enthält Einträge. Die Abdeckung umfasst alle sichtbaren Haupt-POMs unabhängig vom Filter. Auch bei null Treffern können weitere Verwendungen bestehen. Transitive Pfade verbinden sichtbare POMs über exakte GAV. Jede indirekt verwendende POM erscheint einmal mit einem kürzesten gefundenen Pfad. Die Treffer sind mögliche Verwendungen ohne Versionsmediation.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 1500,
+              "minLength": 1
+            }
+          },
+          {
+            "name": "sha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "builds",
+                "poms",
+                "transitive"
+              ],
+              "default": "builds"
+            }
+          },
+          {
+            "name": "transitive",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "true liefert auch bei builds und poms die transitive Trefferzahl und truncated. Bei view=transitive automatisch true, false ist dann unzulässig. Ohne Erweiterung bleibt die Antwort von 2.3 erhalten."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 511
+            },
+            "description": "Wörtlicher Teiltext in Buildname oder Nummer bzw. Repository, Pfad oder groupId:artifactId:version der verwendenden POM. Keine Steuerzeichen. Bei transitiven Treffern wird die Ausgangs-POM gefiltert."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Momentaufnahme der sichtbaren Verwendungen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "404": {
+            "description": "Ausgewählte Datei nicht sichtbar oder nicht vorhanden"
+          },
+          "409": {
+            "description": "Die Prüfsumme der Ausgangsdatei hat sich geändert."
+          },
+          "429": {
+            "description": "Zu viele Anmeldeversuche"
+          },
+          "503": {
+            "description": "Repository deaktiviert"
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/resolution": {
+      "post": {
+        "operationId": "resolveMavenUsage",
+        "summary": "Wirksame Maven-Projektabhängigkeiten prüfen",
+        "description": "Liest gespeicherte POMs unter den aktuellen Leserechten. Projekt und Ziel je mit physischem Repository, Pfad und SHA-256. Die Anfrage führt keinen Build und keine externen Downloads aus.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MavenResolutionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Effektiver Projektgraph und Befund für die Zielkoordinaten. Auch bei unvollständiger Auflösung den Status prüfen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MavenResolution"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "404": {
+            "description": "Ausgewählte Datei nicht sichtbar oder nicht vorhanden"
+          },
+          "409": {
+            "description": "Projekt oder Zieldatei wurde ersetzt."
+          },
+          "429": {
+            "description": "Beide Maven-Prüfplätze sind belegt."
+          },
+          "503": {
+            "description": "Repository deaktiviert"
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts": {
+      "get": {
+        "operationId": "searchArtifacts",
+        "summary": "Dateien oder Haupt-POMs suchen",
+        "description": "mainPom=true beschränkt die Suche vor Zählung und Seitenwahl auf Haupt-POMs ohne Classifier.",
+        "parameters": [
+          {
+            "name": "repo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "artifactId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "extension",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "classifier",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "property",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "contains",
+                "exact"
+              ]
+            }
+          },
+          {
+            "name": "mainPom",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sichtbare Dateien",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactSearch"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Parameter, virtuelle Quelle oder unpassende Auswahl"
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "basic": {
+        "type": "http",
+        "scheme": "basic"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Page": {
+        "type": "object",
+        "required": [
+          "items",
+          "next",
+          "actions"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "next": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          },
+          "actions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": [
+          "id",
+          "time",
+          "actor",
+          "action",
+          "repo",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
+      "Module": {
+        "type": "object",
+        "required": [
+          "repo",
+          "path",
+          "sha256",
+          "groupId",
+          "artifactId",
+          "version",
+          "dependencies",
+          "notes"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dependency"
+            },
+            "maxItems": 250
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Dependency": {
+        "type": "object",
+        "required": [
+          "groupId",
+          "artifactId",
+          "version",
+          "scope",
+          "type",
+          "classifier",
+          "optional",
+          "managed",
+          "exclusions",
+          "locations",
+          "more"
+        ],
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "classifier": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "managed": {
+            "type": "boolean"
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Location"
+            },
+            "maxItems": 8
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "required": [
+          "repo",
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "RetrievalPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Retrieval"
+            },
+            "maxItems": 100
+          },
+          "next": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          },
+          "retentionDays": {
+            "type": "integer"
+          },
+          "maxEntries": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "next",
+          "retentionDays",
+          "maxEntries"
+        ]
+      },
+      "Retrieval": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "string",
+            "enum": [
+              "account",
+              "token"
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "HEAD"
+            ]
+          },
+          "repo": {
+            "type": "string"
+          },
+          "virtual": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string"
+          },
+          "checksum": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "durationMs": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "source": {
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "LOCAL",
+              "CACHE",
+              "OFFLINE",
+              "REMOTE",
+              "STALE",
+              "MERGED",
+              "MISS",
+              "DENIED",
+              "ERROR"
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "DIRECT",
+              "FIRST",
+              "SNAPSHOT",
+              "METADATA",
+              "MERGE"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^([a-f0-9]{64})?$"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResolutionStep"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "requestId",
+          "time",
+          "actor",
+          "identity",
+          "method",
+          "repo",
+          "virtual",
+          "path",
+          "checksum",
+          "status",
+          "durationMs",
+          "source",
+          "outcome",
+          "rule",
+          "sha256",
+          "stale",
+          "steps"
+        ]
+      },
+      "ResolutionStep": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "local",
+              "remote",
+              "virtual"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "instanceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metadata": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "LOCAL",
+              "CACHE",
+              "OFFLINE",
+              "REMOTE",
+              "STALE",
+              "MISS",
+              "NEGATIVE",
+              "OFFLINE_MISS",
+              "DENIED",
+              "DISABLED",
+              "FILTERED",
+              "PRIVATE",
+              "ERROR",
+              "ACCEPTED"
+            ]
+          },
+          "access": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "type",
+          "revision",
+          "instanceId",
+          "metadata",
+          "result",
+          "access"
+        ]
+      },
+      "RoutingDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "type",
+          "enabled",
+          "offline",
+          "members",
+          "includes",
+          "excludes"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "local",
+              "remote",
+              "virtual"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Immer bei Bearbeitung senden, bei Neuanlage weglassen."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "offline": {
+            "type": "boolean",
+            "description": "Nur bei Remote-Quellen darf dieser Wert true sein."
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$"
+            },
+            "uniqueItems": true,
+            "maxItems": 32,
+            "description": "Für virtuelle Gruppen mindestens ein physisches Mitglied, sonst leer."
+          },
+          "includes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+([.][A-Za-z0-9_-]+)*$"
+            },
+            "maxItems": 32
+          },
+          "excludes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9_-]+([.][A-Za-z0-9_-]+)*$"
+            },
+            "maxItems": 32
+          }
+        }
+      },
+      "PreviewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "repository"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1507,
+            "description": "Relativer Maven-Dateipfad bis 1.500 Zeichen plus optionaler Prüfsummenendung."
+          },
+          "repository": {
+            "$ref": "#/components/schemas/RoutingDraft"
+          }
+        }
+      },
+      "PreviewStep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo",
+          "metadata",
+          "result"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "metadata": {
+            "type": "boolean"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "LOCAL",
+              "CACHE",
+              "OFFLINE",
+              "MISS",
+              "OFFLINE_MISS",
+              "DISABLED",
+              "FILTERED",
+              "PRIVATE",
+              "REMOTE_UNKNOWN",
+              "EXPIRED"
+            ]
+          }
+        }
+      },
+      "PreviewResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "sources",
+          "sha256",
+          "uncertain",
+          "steps"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "HIT",
+              "MERGED",
+              "MISS",
+              "DISABLED",
+              "FILTERED",
+              "PRIVATE"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$"
+            }
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^([a-f0-9]{64})?$"
+          },
+          "uncertain": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewStep"
+            }
+          }
+        }
+      },
+      "PreviewComparison": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo",
+          "virtual",
+          "before",
+          "after",
+          "change"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "virtual": {
+            "type": "boolean"
+          },
+          "before": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "state",
+              "sources",
+              "sha256",
+              "uncertain",
+              "steps"
+            ],
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "HIT",
+                  "MERGED",
+                  "MISS",
+                  "DISABLED",
+                  "FILTERED",
+                  "PRIVATE"
+                ]
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}$"
+                }
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^([a-f0-9]{64})?$"
+              },
+              "uncertain": {
+                "type": "boolean"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PreviewStep"
+                }
+              }
+            },
+            "nullable": true,
+            "description": "Bei Neuanlage null."
+          },
+          "after": {
+            "$ref": "#/components/schemas/PreviewResult"
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "UNCHANGED",
+              "ROUTE",
+              "CONTENT",
+              "LOST",
+              "FOUND",
+              "SOURCES"
+            ]
+          }
+        }
+      },
+      "PreviewReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "checksum",
+          "items"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          },
+          "checksum": {
+            "type": "string",
+            "enum": [
+              "",
+              "md5",
+              "sha1",
+              "sha256",
+              "sha512"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewComparison"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "RepositoryUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "type",
+          "activeBytes",
+          "trashBytes",
+          "trashCount",
+          "quotaBytes",
+          "revision"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "local",
+              "remote"
+            ]
+          },
+          "activeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "trashBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "trashCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "quotaBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "string"
+          }
+        }
+      },
+      "StorageStatus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activeBytes",
+          "trashBytes",
+          "objectBytes",
+          "orphanBytes",
+          "freeBytes",
+          "orphanCount",
+          "trashCount",
+          "days",
+          "revision",
+          "lastRun",
+          "lastResult",
+          "repositories",
+          "heldCount",
+          "heldBytes",
+          "orphanDays",
+          "untrackedCount",
+          "nextEligibleAt",
+          "eligibleCount",
+          "eligibleBytes"
+        ],
+        "properties": {
+          "activeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "trashBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "objectBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "orphanBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "freeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "orphanCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "trashCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          },
+          "revision": {
+            "type": "string"
+          },
+          "lastRun": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastResult": {
+            "type": "string"
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepositoryUsage"
+            }
+          },
+          "heldCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "heldBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "orphanDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "untrackedCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "nextEligibleAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "eligibleCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "eligibleBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "StoragePolicy": {
+        "type": "object",
+        "required": [
+          "days",
+          "revision"
+        ],
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650
+          },
+          "orphanDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "revision": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "string",
+            "enum": [
+              "AKTIVIEREN"
+            ],
+            "description": "Bei aktiver Automatik oder Änderung der Haltefrist erforderlich."
+          }
+        }
+      },
+      "StorageQuota": {
+        "type": "object",
+        "required": [
+          "repo",
+          "revision",
+          "quotaBytes"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "quotaBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1125899906842624
+          }
+        }
+      },
+      "CleanupSelection": {
+        "type": "object",
+        "required": [
+          "mode",
+          "repo",
+          "days"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "trash",
+              "orphans"
+            ]
+          },
+          "repo": {
+            "type": "string",
+            "description": "Leerer String für alle Repositories. Bei orphans zwingend leer."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650,
+            "description": "Mindestalter der Papierkorbeinträge. Bei orphans zwingend 0, die globale Haltefrist bleibt wirksam."
+          }
+        }
+      },
+      "CleanupRequest": {
+        "type": "object",
+        "required": [
+          "mode",
+          "repo",
+          "days",
+          "revision",
+          "confirm"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "trash",
+              "orphans"
+            ]
+          },
+          "repo": {
+            "type": "string",
+            "description": "Leerer String für alle Repositories. Bei orphans zwingend leer."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3650,
+            "description": "Mindestalter der Papierkorbeinträge. Bei orphans zwingend 0, die globale Haltefrist bleibt wirksam."
+          },
+          "revision": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "string",
+            "enum": [
+              "LÖSCHEN"
+            ]
+          }
+        }
+      },
+      "CleanupPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "count",
+          "objects",
+          "freeBytes",
+          "files",
+          "bytes",
+          "items",
+          "heldCount",
+          "heldBytes",
+          "orphanDays",
+          "untrackedCount",
+          "nextEligibleAt"
+        ],
+        "properties": {
+          "revision": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "objects": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "freeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "files": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "repo",
+                "path",
+                "deleted",
+                "bytes"
+              ],
+              "properties": {
+                "repo": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "deleted": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "format": "int64",
+                  "minimum": 0
+                }
+              }
+            },
+            "maxItems": 100
+          },
+          "heldCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "heldBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "orphanDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3650
+          },
+          "untrackedCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "nextEligibleAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "CleanupResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "count",
+          "objects",
+          "freeBytes",
+          "failed",
+          "heldCount",
+          "heldBytes"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "objects": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "freeBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "heldCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "heldBytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "IntegrityIssue": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "repo",
+          "path",
+          "trash",
+          "references",
+          "reason"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "trash": {
+            "type": "boolean"
+          },
+          "references": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "size",
+              "checksum",
+              "unreadable",
+              "metadata"
+            ]
+          }
+        }
+      },
+      "IntegrityReport": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "started",
+          "finished",
+          "total",
+          "checked",
+          "bytesRead",
+          "errors",
+          "issues",
+          "message"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "cancelling",
+              "completed",
+              "cancelled",
+              "failed"
+            ]
+          },
+          "started": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "checked": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "bytesRead": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrityIssue"
+            },
+            "maxItems": 100
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "IntegrityStatus": {
+        "type": "object",
+        "required": [
+          "job"
+        ],
+        "properties": {
+          "job": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IntegrityReport"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "RepairSelection": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "backupId"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "backupId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RepairRequest": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "backupId",
+          "revision",
+          "confirm"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "backupId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+          },
+          "revision": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+          },
+          "confirm": {
+            "type": "string",
+            "enum": [
+              "REPARIEREN"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "RepairExample": {
+        "type": "object",
+        "required": [
+          "repo",
+          "path",
+          "trash"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "trash": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RepairPreview": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "bytes",
+          "active",
+          "trash",
+          "revision",
+          "backupId",
+          "backupSha256",
+          "reason",
+          "paths"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1073741824
+          },
+          "active": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "trash": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+          },
+          "backupId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+          },
+          "backupSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "missing",
+              "size",
+              "checksum"
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepairExample"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          }
+        },
+        "additionalProperties": false
+      },
+      "RepairResult": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "bytes",
+          "active",
+          "trash"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1073741824
+          },
+          "active": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "trash": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntegrityPlanRequest": {
+        "type": "object",
+        "required": [
+          "revision",
+          "enabled",
+          "time",
+          "weekday"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Lokale Serverzeit"
+          },
+          "weekday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7,
+            "description": "0 täglich, 1 Montag bis 7 Sonntag"
+          }
+        }
+      },
+      "IntegrityPlan": {
+        "type": "object",
+        "required": [
+          "revision",
+          "enabled",
+          "time",
+          "weekday",
+          "zone",
+          "next"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Lokale Serverzeit"
+          },
+          "weekday": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7,
+            "description": "0 täglich, 1 Montag bis 7 Sonntag"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "next": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "IntegrityHistoryEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "started",
+          "finished",
+          "total",
+          "checked",
+          "bytesRead",
+          "errors",
+          "message",
+          "scheduled"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "cancelled",
+              "failed"
+            ]
+          },
+          "started": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "checked": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "bytesRead": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "errors": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          },
+          "scheduled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IntegrityHistory": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/IntegrityHistoryEntry"
+            }
+          }
+        }
+      },
+      "MavenVariant": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "version": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "repo",
+          "path",
+          "sha256",
+          "version",
+          "created"
+        ],
+        "additionalProperties": false
+      },
+      "MavenVariants": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MavenVariant"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ComparisonPom": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable",
+              "unreadable",
+              "invalid",
+              "tooLarge"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "nullable": true
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "path",
+          "sha256",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "ComparisonSide": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "version": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "classifier": {
+            "type": "string"
+          },
+          "extension": {
+            "type": "string"
+          },
+          "pom": {
+            "$ref": "#/components/schemas/ComparisonPom"
+          }
+        },
+        "required": [
+          "repo",
+          "path",
+          "sha256",
+          "version",
+          "created",
+          "size",
+          "groupId",
+          "artifactId",
+          "classifier",
+          "extension",
+          "pom"
+        ],
+        "additionalProperties": false
+      },
+      "PropertyChange": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16
+          }
+        },
+        "required": [
+          "key",
+          "before",
+          "after"
+        ],
+        "additionalProperties": false
+      },
+      "ComparisonEdge": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "artifactId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "classifier": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "managed": {
+            "type": "boolean"
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "groupId",
+          "artifactId",
+          "version",
+          "scope",
+          "type",
+          "classifier",
+          "optional",
+          "managed",
+          "exclusions"
+        ],
+        "additionalProperties": false,
+        "nullable": true
+      },
+      "DependencyChange": {
+        "type": "object",
+        "properties": {
+          "change": {
+            "type": "string",
+            "enum": [
+              "changed",
+              "unchanged",
+              "added",
+              "removed"
+            ]
+          },
+          "before": {
+            "$ref": "#/components/schemas/ComparisonEdge"
+          },
+          "after": {
+            "$ref": "#/components/schemas/ComparisonEdge"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "version",
+                "scope",
+                "optional",
+                "managed",
+                "exclusions"
+              ]
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "change",
+          "before",
+          "after",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "MavenComparison": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/ComparisonSide"
+          },
+          "target": {
+            "$ref": "#/components/schemas/ComparisonSide"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "higher",
+              "lower",
+              "equal"
+            ],
+            "description": "Reihenfolge der Zielversion relativ zur Basis nach Maven ComparableVersion."
+          },
+          "sameContent": {
+            "type": "boolean",
+            "description": "Gleiche SHA-256 im Katalog."
+          },
+          "sizeDelta": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Zielgröße minus Basisgröße in Bytes."
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyChange"
+            },
+            "maxItems": 64
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DependencyChange"
+            },
+            "maxItems": 500,
+            "nullable": true,
+            "description": "Null bei fehlender oder nicht auswertbarer POM. Enthält sonst auch unveränderte Deklarationen."
+          }
+        },
+        "required": [
+          "base",
+          "target",
+          "order",
+          "sameContent",
+          "sizeDelta",
+          "properties",
+          "dependencies"
+        ],
+        "additionalProperties": false
+      },
+      "MavenModuleFile": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "classifier": {
+            "type": "string"
+          },
+          "extension": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "repo",
+          "path",
+          "sha256",
+          "created",
+          "size",
+          "classifier",
+          "extension"
+        ],
+        "additionalProperties": false
+      },
+      "MavenModuleFiles": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MavenModuleFile"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "PomSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repo",
+          "path",
+          "sha256",
+          "size",
+          "encoding",
+          "text"
+        ],
+        "properties": {
+          "repo": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 1500,
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2097152,
+            "description": "Größe der Originaldatei in Bytes"
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "UTF-8",
+              "UTF-16LE",
+              "UTF-16BE",
+              "US-ASCII",
+              "ISO-8859-1",
+              "windows-1252"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2097152
+          }
+        }
+      },
+      "ArtifactUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "buildCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "pomCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "total": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "pending": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "failed": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              },
+              "partial": {
+                "type": "integer",
+                "format": "int64",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "total",
+              "pending",
+              "failed",
+              "partial"
+            ]
+          },
+          "builds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "actor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "number",
+                "created",
+                "actor"
+              ]
+            },
+            "maxItems": 100
+          },
+          "poms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 1500,
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "groupId": {
+                  "type": "string"
+                },
+                "artifactId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "scopes": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "repo",
+                "path",
+                "sha256",
+                "groupId",
+                "artifactId",
+                "version",
+                "scopes"
+              ]
+            },
+            "maxItems": 100
+          },
+          "transitiveCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Anzahl indirekter POMs nach Filter, bei truncated eine Untergrenze."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "Ein Suchlimit wurde erreicht. Unabhängig von der Indexabdeckung."
+          },
+          "transitive": {
+            "type": "array",
+            "maxItems": 100,
+            "description": "Nur bei view=transitive befüllt. Von der Ausgangs-POM bis zur direkt verweisenden POM, ohne die ausgewählte Datei selbst.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "steps"
+              ],
+              "properties": {
+                "steps": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "repo": {
+                        "type": "string"
+                      },
+                      "path": {
+                        "type": "string",
+                        "maxLength": 1500,
+                        "minLength": 1
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "groupId": {
+                        "type": "string"
+                      },
+                      "artifactId": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      },
+                      "scope": {
+                        "type": "string",
+                        "description": "Deklarierter Scope des ausgehenden Verweises."
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      },
+                      "extension": {
+                        "type": "string"
+                      },
+                      "classifier": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "repo",
+                      "path",
+                      "sha256",
+                      "groupId",
+                      "artifactId",
+                      "version",
+                      "scope",
+                      "optional",
+                      "extension",
+                      "classifier"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "buildCount",
+          "pomCount",
+          "coverage",
+          "builds",
+          "poms"
+        ],
+        "oneOf": [
+          {
+            "type": "object",
+            "maxProperties": 5
+          },
+          {
+            "type": "object",
+            "required": [
+              "transitiveCount",
+              "truncated",
+              "transitive"
+            ],
+            "properties": {
+              "transitiveCount": {},
+              "truncated": {},
+              "transitive": {}
+            }
+          }
+        ]
+      },
+      "MavenResolutionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 1500,
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "repo",
+              "path",
+              "sha256"
+            ]
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 1500,
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "repo",
+              "path",
+              "sha256"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "all",
+              "compile",
+              "runtime",
+              "test"
+            ],
+            "default": "all"
+          },
+          "profiles": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^!?[a-zA-Z0-9_.-]{1,100}$"
+            },
+            "description": "Profil-IDs, mit ! deaktivieren. Pro ID nur eine Angabe."
+          },
+          "properties": {
+            "type": "object",
+            "maxProperties": 20,
+            "description": "Namen aus Buchstaben (ASCII), Ziffern, Punkt, Bindestrich und Unterstrich mit 1–100 Zeichen. Keine Steuerzeichen oder Geheimnisse.",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        },
+        "required": [
+          "project",
+          "target"
+        ]
+      },
+      "MavenResolution": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "selected",
+              "different",
+              "absent",
+              "incomplete"
+            ]
+          },
+          "selectedVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "scope": {
+            "type": "string",
+            "nullable": true
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 1500,
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "groupId": {
+                  "type": "string"
+                },
+                "artifactId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "description": "Wirksamer Scope des ausgehenden Verweises im aufgelösten Maven-Graphen."
+                },
+                "optional": {
+                  "type": "boolean"
+                },
+                "extension": {
+                  "type": "string"
+                },
+                "classifier": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "repo",
+                "path",
+                "sha256",
+                "groupId",
+                "artifactId",
+                "version",
+                "scope",
+                "optional",
+                "extension",
+                "classifier"
+              ]
+            }
+          },
+          "activeProfiles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dependencyCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "omittedVersions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 1500,
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "groupId": {
+                  "type": "string"
+                },
+                "artifactId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "repo",
+                "path",
+                "sha256",
+                "groupId",
+                "artifactId",
+                "version"
+              ]
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "groupId": {
+                  "type": "string"
+                },
+                "artifactId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "extension": {
+                  "type": "string"
+                },
+                "classifier": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "optional": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "groupId",
+                "artifactId",
+                "version",
+                "extension",
+                "classifier",
+                "scope",
+                "optional"
+              ]
+            }
+          }
+        },
+        "required": [
+          "status",
+          "selectedVersion",
+          "scope",
+          "steps",
+          "activeProfiles",
+          "issues",
+          "dependencyCount",
+          "omittedVersions",
+          "sources",
+          "dependencies"
+        ]
+      },
+      "ArtifactSearch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "repo": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 1500,
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "sha1": {
+                  "type": "string"
+                },
+                "md5": {
+                  "type": "string"
+                },
+                "sha512": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "repo",
+                "path",
+                "sha256",
+                "size",
+                "sha1",
+                "md5",
+                "sha512",
+                "created"
+              ]
+            }
+          }
+        },
+        "required": [
+          "total",
+          "items"
+        ]
+      }
+    }
+  }
+}

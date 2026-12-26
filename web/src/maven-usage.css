@@ -1,0 +1,110 @@
+/* Projektbezogene Auflösung neben den Nachweisen aus dem Katalog. */
+.usage-head:has(> div:last-child) {grid-template-columns:auto minmax(0,1fr)}
+.usage-maven {margin-top:16px}
+.usage-maven h3 {font-size:15px}
+.usage-maven h3 + .hint {margin-top:5px}
+.usage-maven > h3[tabindex] {width:fit-content;margin-bottom:9px}
+.usage-maven > h3[tabindex]:focus,.resolver-dependencies strong:focus {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-radius:3px;
+}
+.usage-maven > .hint:last-child {margin-top:12px}
+.usage-maven :is(.primary,select,input) {min-height:44px}
+.usage-maven textarea {scroll-margin-block:12px}
+.usage-maven .primary {white-space:normal;max-width:100%}
+.usage-maven .search {max-width:none;min-width:0}
+.resolver-search {margin-top:12px}
+.usage-maven .resolver-project {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px 16px;
+  padding:12px 14px;
+  background:var(--subtle);
+  border:1px solid var(--line);
+  border-radius:7px;
+}
+.resolver-project > div > :is(strong,span,code) {display:block}
+.resolver-project > div > span {color:var(--muted);font-size:12.5px;margin-top:3px}
+.resolver-project code {margin-top:4px;white-space:normal}
+.resolver-tools {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(185px,.5fr);
+  align-items:end;
+  gap:10px 12px;
+  margin-block:14px;
+}
+.resolver-tools > label {min-width:0}
+.resolver-tools > .primary {grid-column:-2/-1}
+.resolver-tools > :is(.hint,.error) {grid-column:1/-1}
+.resolver-properties {grid-column:1/-2}
+.resolver-properties[open] {grid-column:1/-1}
+.resolver-properties textarea {
+  min-height:90px;
+  resize:vertical;
+  font:430 13px/1.5 ui-monospace,Consolas,monospace;
+}
+.resolver-properties > .hint {margin-top:6px}
+.usage-maven :is(.resolver-properties,.resolver-sources,.resolver-dependencies) > summary {
+  color:var(--accent);
+  font-size:13px;
+  font-weight:565;
+  padding:12px 0;
+  min-height:44px;
+  cursor:pointer;
+  border-radius:4px;
+}
+.usage-maven :is(.resolver-properties,.resolver-sources,.resolver-dependencies) > summary:is(:hover,:focus-visible) {
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+/* Der Text benennt den Befund, die Farbe ergänzt ihn. */
+.usage-maven .resolver-result {
+  --result-tone:var(--blue);
+  --result-bg:var(--blue-wash);
+  margin-top:16px;
+  padding:12px 14px;
+  border-left:3px solid var(--result-tone);
+  border-radius:4px 7px 7px 4px;
+  background:var(--result-bg);
+}
+.resolver-result[data-kind=match] {
+  --result-tone:var(--ok);
+  --result-bg:var(--ok-wash);
+}
+.resolver-result[data-kind=conflict] {
+  --result-tone:var(--violet);
+  --result-bg:var(--violet-wash);
+}
+.resolver-result[data-kind=partial] {
+  --result-tone:var(--warn);
+  --result-bg:var(--warn-wash);
+}
+.resolver-result > h3 {width:fit-content;margin-bottom:8px;color:var(--result-tone)}
+.resolver-result > h3:focus {border-radius:3px;outline:2px solid currentColor;outline-offset:2px}
+.resolver-result > p {font-size:13px;font-weight:430;color:var(--text);margin-top:5px}
+.resolver-result > .hint {font-size:12.5px}
+.usage-maven .resolver-issues {padding-left:19px;margin-top:8px;list-style:disc}
+.usage-maven .resolver-issues > li {display:list-item;padding:3px 0;border:none;font-size:13px}
+.usage-maven .resolver-issues > li::marker {color:var(--warn)}
+.usage-maven .usage-path {margin-top:12px}
+.resolver-sources,.resolver-dependencies {margin-top:8px;border-top:1px solid var(--line)}
+.resolver-dependencies .search {margin-bottom:10px}
+.usage-maven .resolver-dependencies li {grid-template-columns:minmax(0,1fr);padding-block:9px}
+.resolver-dependencies strong {width:fit-content;margin-bottom:5px}
+.usage-maven :is(.resolver-sources,.resolver-dependencies) > button {margin-block:5px}
+.resolver-sources .pom-open {justify-self:start}
+@media(max-width:620px) {
+  .usage-head:has(> div:last-child) > div {grid-row:auto;grid-column:auto}
+  .usage-head:has(> div:last-child) > button {padding-inline:10px;justify-self:start}
+  .usage-maven {margin-top:12px}
+  .usage-maven .resolver-project,.usage-maven .resolver-result {padding:10px}
+  .usage-maven .resolver-project {grid-template-columns:minmax(0,1fr)}
+  .resolver-tools {grid-template-columns:minmax(0,1.2fr) minmax(118px,.8fr);gap:8px}
+  .resolver-tools > .primary,.resolver-properties {grid-column:1/-1}
+}
+@media(max-width:380px) {
+  .resolver-tools {grid-template-columns:minmax(0,1fr)}
+}

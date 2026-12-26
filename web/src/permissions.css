@@ -1,0 +1,49 @@
+.sidebar .nav-heading:not(:first-child) {margin-top:24px}
+table.users th:last-child {width:213px}
+.groups th:first-child {width:40%}
+.groups th:last-child {width:174px}
+.permissions th:last-child {width:156px}
+.permissions td,.groups td,.users td,.tokens td {overflow-wrap:anywhere}
+.groups .hint:not(:empty) {margin-top:4px;padding-left:31px}
+.groups td,.permissions td {padding-block:11px}
+.access-actions {display:flex;flex-wrap:wrap;gap:10px;flex-shrink:0}
+.access-actions .secondary {min-height:42px}
+.access-warning {background:var(--warn-wash);color:var(--warn);font-size:13px;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.access-help {margin-bottom:20px}
+.access-help a {color:inherit;font-weight:600}
+.access-form fieldset {margin:0;padding:0;border:0;min-width:0}
+.access-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.access-form label+select,.access-form label+input,.access-form .hint,#owner {margin-top:6px}
+.access-form .field-invalid {color:var(--danger)}
+.group-picker .search {margin:12px 0 8px;max-width:none}
+.member-list {max-height:215px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.member-list label {display:grid;align-items:center;grid-template-columns:18px minmax(0,1fr) max-content;gap:10px;padding:7px 12px;min-height:44px}
+.member-list label:hover,.member-list label:focus-within {background:var(--subtle)}
+.member-list label:has(:checked) {background:var(--tint)}
+.member-list input[type=checkbox] {width:18px;height:18px;margin:0;accent-color:var(--brand)}
+.member-list small {font-size:12px;font-weight:450;color:var(--muted)}
+.member-list p {padding:8px 12px}
+.access-result {font-size:13px;border-block:1px solid var(--line);padding-block:10px}
+.access-result .row {padding-block:4px}
+.access-result .row span:last-child {display:flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+.access-result .allowed {color:var(--accent)}
+.access-result .denied {color:var(--danger)}
+.access-result svg {width:16px;height:16px}
+.access-result .reasons {border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.access-result p {font-size:13px;margin-top:3px}
+@media(max-width:840px) {
+  .permissions .actions,.groups .actions {margin-top:12px}
+  .permissions td,.groups td {padding-block:0}
+  .page-heading:has(.access-actions) {display:grid}
+  .access-actions .secondary,.access-actions .primary {min-height:44px}
+}
+@media(max-width:620px) {
+  .access-fields {grid-template-columns:minmax(0,1fr)}
+  .access-actions .secondary,.access-actions .primary {padding-inline:10px}
+}
+@media(max-width:360px) {
+  .access-actions {display:grid}
+  .page-heading .access-actions .primary {justify-self:stretch}
+  .member-list label {grid-template-columns:18px minmax(0,1fr);row-gap:0}
+  .member-list small {grid-column:2}
+}

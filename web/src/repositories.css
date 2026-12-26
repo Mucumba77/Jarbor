@@ -1,0 +1,103 @@
+/* Repository-Einstellungen */
+.repo-detail-tools,.saved-secret,.probe-row,.delete-region {display:flex;align-items:center;gap:12px}
+.repo-detail-tools {flex-wrap:wrap}
+.repo-detail-tools .tag {margin-right:auto}
+.repos.manageable th:last-child {width:136px}
+.repos.manageable th:first-child {width:31%}
+.repos.manageable th:nth-child(2) {width:11%}
+.repos.manageable th:nth-child(3) {width:16%}
+dialog:has(.repo-editor) {width:min(720px,calc(100vw - 32px));overscroll-behavior:contain}
+.dialog-inner:has(.repo-editor) {padding:0}
+.dialog-inner:has(.repo-editor)>header {
+  margin:0;padding:16px 24px;background:var(--surface);position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)
+}
+.repo-editor fieldset {border:none;margin:0;padding:20px 24px 24px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.repo-editor .hint {margin-top:5px}
+.repo-editor :is(input,textarea,select,button,summary) {scroll-margin-block:94px 166px}
+.repo-editor .hint code {font-size:12px}
+.repo-editor .segments {max-width:100%}
+.repo-editor :is(select,input,textarea):not([type=checkbox]) {margin-top:6px}
+.repo-editor :is(input,select):disabled {background:var(--wash);opacity:1;color:var(--muted)}
+.repo-editor .editor-identity {font-size:15px}
+.repo-editor .editor-identity .hint,.repo-editor .source-key .hint {margin-top:1px}
+.repo-editor h3 {display:flex;align-items:center;gap:8px}
+.repo-editor h3 svg {color:var(--brand)}
+.repo-editor .connection {border-top:1px solid var(--line);padding-top:18px}
+.repo-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.repo-pair>* {min-width:0}
+.repo-times {grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
+.repo-times>div {grid-column:span 2}
+.repo-times>div:nth-last-child(-n+2) {grid-column:span 3}
+.repo-option {position:relative;display:flex;align-items:flex-start;gap:12px;cursor:pointer;padding:4px 0}
+.repo-option>span {order:1;flex:1}
+.repo-option input[type=checkbox] {
+  appearance:none;border:1px solid var(--edge);border-radius:20px;margin:2px 0 0;padding:2px;
+  height:22px;width:40px;order:2;display:block;background:var(--subtle);cursor:pointer
+}
+.repo-option input[type=checkbox]::before {content:'';display:block;border-radius:50%;width:16px;height:16px;background:var(--muted)}
+.repo-option input[type=checkbox]:checked {background:var(--brand);border-color:var(--brand)}
+.repo-option input[type=checkbox]:checked::before {background:var(--surface);transform:translateX(18px)}
+.repo-option .hint {margin-top:3px}
+.repo-editor .saved-secret {font-size:13px;font-weight:540;color:var(--brand);justify-content:space-between}
+.repo-editor .repo-sources {margin:12px 0 8px;padding:0;list-style:none}
+.repo-editor .repo-sources li {display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.repo-editor .repo-sources .position {color:var(--muted);font-size:12px;width:22px}
+.repo-editor .source-key {min-width:0;flex:1;padding-left:4px;font-size:13px}
+.repo-editor .test-area {background:var(--wash);border-radius:8px;padding:14px}
+.repo-editor .probe-row {margin-top:12px}
+.repo-editor .probe-row .hint,.delete-region .hint {margin:0}
+.repo-editor .probe-result {display:flex;align-items:flex-start;gap:8px;font-size:13px;overflow-wrap:anywhere;padding:10px 12px;border-radius:6px}
+.repo-editor .probe-result svg {margin-top:1px}
+.probe-result.success {background:var(--ok-wash);color:var(--ok);margin-top:12px}
+.repo-editor .repo-section {border-top:1px solid var(--line)}
+.repo-section summary {display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:16px 0 2px}
+.repo-section summary::-webkit-details-marker {display:none}
+.repo-section summary:hover strong {color:var(--brand)}
+.repo-section summary svg {width:18px;height:18px;color:var(--brand)}
+.repo-section summary span {margin-left:auto;font-size:12px;color:var(--muted)}
+.repo-section[open] summary svg:last-child {transform:rotate(180deg)}
+.repo-section>.stack {margin-top:16px}
+.repo-editor .delete-region {padding-top:19px;border-top:1px solid var(--line)}
+.editor-actions {border-top:1px solid var(--line);padding:16px 24px 18px;background:var(--surface);position:sticky;bottom:0}
+.editor-actions .error {margin:0 0 12px;max-height:90px;overflow-y:auto}
+.editor-actions footer {margin-top:0}
+@media(max-width:1050px){
+  .repos.manageable th:first-child {width:28%}
+}
+@media(max-width:840px) {
+  .repos.manageable td:first-child {padding-right:128px}
+  .repo-option {min-height:44px}
+}
+@media(max-width:620px){
+  .repos.manageable td:first-child {padding-right:86px}
+  .repos.manageable .repo-detail {display:none}
+  .repos .name-btn {white-space:normal;overflow-wrap:anywhere}
+  dialog:has(.repo-editor) {width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+  .dialog-inner:has(.repo-editor)>header {padding:8px 10px 8px 16px}
+  .repo-editor fieldset {padding:16px}
+  .repo-editor .repo-pair {grid-template-columns:minmax(0,1fr);gap:14px}
+  .repo-editor .repo-times>div {grid-column:1}
+  .repo-section summary {display:grid;grid-template-columns:18px 1fr 18px;gap:3px 8px}
+  .repo-section summary span {grid-column:2;grid-row:2;margin:0}
+  .repo-section summary svg:last-child {grid-column:3;grid-row:1}
+  .editor-actions {padding:12px 16px}
+  .editor-actions footer {gap:6px}
+  .editor-actions footer button {padding:0 10px}
+  .repo-editor .test-area {padding:12px}
+  .repo-editor .probe-row,.repo-editor .delete-region {align-items:stretch;flex-direction:column}
+  .repo-editor .repo-sources li {gap:0}
+  .repo-editor .repo-sources .mark {display:none}
+  .repo-editor .repo-sources .position {width:17px}
+  .repo-editor .repo-sources .source-key {padding:0}
+  .repo-detail-tools {gap:8px}
+  .repo-detail-tools .tag {flex-basis:100%}
+  .repo-detail-tools button {flex-grow:1;padding:0 8px}
+}
+@media(max-width:375px){
+  .editor-actions footer .primary,.editor-actions footer .secondary {font-size:12px;padding:0 7px}
+  .repos.manageable .identity {gap:5px}
+  .repos.manageable .identity .mark {width:26px;height:26px}
+}
+@media(max-height:500px){
+  .dialog-inner:has(.repo-editor)>header,.editor-actions {position:static}
+}

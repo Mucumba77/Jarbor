@@ -1,0 +1,92 @@
+package dev.depot;
+
+import java.io.*;
+import java.nio.file.*;
+import java.time.*;
+import java.util.*;
+import java.util.zip.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
+
+class BackupTest {
+    private final ZoneId berlin=ZoneId.of("Europe/Berlin");
+    @TempDir Path temp;
+
+    @Test void dailyNeverImmediatelyRepeats(){
+        Instant due=Instant.parse("2026-01-15T01:00:00Z");
+        assertEquals(due,Backups.next("02:00",due.minusSeconds(1),berlin));
+        assertEquals(due.plusSeconds(86400),Backups.next("02:00",due,berlin));
+        assertEquals(due.plusSeconds(86400),Backups.next("02:00",due.plusSeconds(3600),berlin));
+    }
+    @Test void clockChange(){
+        assertEquals(Instant.parse("2026-03-29T01:30:00Z"),
+                Backups.next("02:30",Instant.parse("2026-03-28T15:00:00Z"),berlin));
+        assertEquals(Instant.parse("2026-10-26T01:30:00Z"),
+                Backups.next("02:30",Instant.parse("2026-10-25T00:31:00Z"),berlin));
+    }
+    @Test void onlyKnownEntries(){
+        assertTrue(BackupArchive.permitted("certificates/team.pem"));
+        assertTrue(BackupArchive.permitted("db/trash_files.copy"));
+        for(String bad:List.of("db/exec.sql","certificates/../../a.pem","../connections.key","postgres.secret",
+                "db/backup_jobs.copy","db/backup_policy.copy","/absolute","C:\\data","objects/../../key"))
+            assertFalse(BackupArchive.permitted(bad));
+    }
+
+    private void write(ZipOutputStream zip,String name,byte[] content) throws IOException {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(content);
+        zip.closeEntry();
+    }
+    private void check(String extra,boolean corrupt) throws IOException {
+        check(extra,corrupt,1,1);
+    }
+    private void check(String extra,boolean corrupt,int format,int contents) throws IOException {
+        var id=UUID.randomUUID();
+        var index=new BackupArchive.Index(id,"2026-01-01T00:00:00Z",false,100,0,0,"");
+        Path archive=temp.resolve(id+".zip");
+        var entries=new LinkedHashMap<String,String>();
+        for(var table:BackupData.tables(contents)) entries.put(BackupData.entry(table),"");
+        entries.put("connections.key","");
+        entries.put("objects/.depot-store","");
+        if(extra!=null) entries.put(extra,"");
+        try(var zip=new ZipOutputStream(Files.newOutputStream(archive))){
+            for(var key:entries.keySet()){
+                write(zip,key,new byte[0]);
+                entries.put(key,HexFormat.of().formatHex(Storage.hash("sha256").digest()));
+            }
+            if(corrupt) entries.put("db/accounts.copy","0".repeat(64));
+            var manifest=new BackupArchive.Manifest(format,id,0,0,1,entries);
+            write(zip,"manifest.json",Catalog.json.writeValueAsBytes(manifest));
+        }
+        try(var zip=new ZipFile(archive.toFile())){BackupArchive.check(zip,index,null);}
+    }
+    @Test void buildsRequireFormatTwo(){
+        assertDoesNotThrow(()->check(null,false,2,2));
+        assertThrows(IOException.class,()->check(null,false,1,2));
+        assertThrows(IOException.class,()->check(null,false,2,1));
+        assertThrows(IOException.class,()->check(null,false,3,2));
+    }
+    @Test void propertiesRequireFormatThree(){
+        assertDoesNotThrow(()->check(null,false,3,3));
+        assertThrows(IOException.class,()->check(null,false,2,3));
+        assertThrows(IOException.class,()->check(null,false,4,3));
+    }
+    @Test void orphanPolicyUsesFormatFourWithoutObservations(){
+        assertDoesNotThrow(()->check(null,false,4,4));
+        assertThrows(IOException.class,()->check(null,false,3,4));
+        assertThrows(IOException.class,()->check(null,false,5,4));
+        assertThrows(IOException.class,()->check("db/orphan_observations.copy",false,4,4));
+        assertTrue(BackupData.tables(4).stream().anyMatch(t->t.contains("orphan_days")));
+        assertTrue(BackupArchive.permitted("db/storage_policy-v4.copy"));
+        assertTrue(BackupArchive.permitted("db/storage_policy.copy"));
+    }
+    @Test void alteredEntryDigest(){
+        assertThrows(IOException.class,()->check(null,true));
+        assertDoesNotThrow(()->check(null,false));
+    }
+    @Test void extraEntryEvenWithValidDigest(){
+        assertThrows(IOException.class,()->check("../escape",false));
+        assertThrows(IOException.class,()->check("db/untrusted.copy",false));
+    }
+}

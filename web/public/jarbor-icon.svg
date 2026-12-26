@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <title>Jarbor</title>
+  <rect width="16" height="16" rx="3.5" fill="#141619"/>
+  <path fill="#FF995E" d="M1 4 3.5 1.5H14.5V8.5C14.5 12.5 11.9 15 8 15 4.2 15 1.8 12.8 1.5 9.5H5C5.4 10.9 6.4 11.7 8 11.7 9.9 11.7 11 10.5 11 8.5V5H1Z"/>
+  <path fill="#FFCC96" d="M5.5 6H9V9.5H5.5Z"/>
+</svg>

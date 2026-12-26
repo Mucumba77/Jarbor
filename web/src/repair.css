@@ -1,0 +1,103 @@
+/* Die Reparatur gehört zum einzelnen Befund im Prüfbericht. */
+.repair-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin: 0 6px 16px 32px;
+}
+.repair-entry .hint { margin: 0 }
+.repair-entry button { max-width: 100%; white-space: normal }
+
+/* Beide Prüfsummen passen auf großen Bildschirmen jeweils in eine Zeile. */
+dialog.wide:has(.repair) { width: min(680px, calc(100vw - 32px)) }
+.stack.repair {
+  gap: 14px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.repair-step {
+  color: var(--brand);
+  font-size: 15px;
+  scroll-margin-block: 16px;
+}
+.repair-step[data-kind=done] {
+  background: var(--tint);
+  color: var(--accent);
+  padding: 11px 14px;
+  border-radius: 8px;
+}
+.repair-target {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--subtle);
+}
+.repair-target > span { color: var(--muted) }
+.repair-summary {
+  margin: 0;
+  align-items: baseline;
+  row-gap: 7px;
+}
+.repair-summary code { user-select: all }
+.repair-summary dd:first-of-type code { display: block }
+.repair-paths { border-block: 1px solid var(--line) }
+.repair-paths summary {
+  padding: 12px 4px;
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 600;
+}
+.repair-paths summary:hover { background: var(--subtle) }
+.repair-paths ul { list-style: none; margin: 0 0 4px; padding: 0 }
+.repair-paths li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 3px 12px;
+  padding: 8px 4px;
+  border-top: 1px solid var(--line);
+}
+.repair-paths span { color: var(--muted); font-size: 12.5px }
+.repair label + select, .repair .hint + input { margin-top: 6px }
+.repair select { text-overflow: ellipsis }
+.repair .error { margin: 0 }
+.repair footer {
+  margin-block: 0 calc(-1 * var(--dialog-pad));
+  padding-block: 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.repair footer button { white-space: normal; max-width: 100% }
+
+/* Bei kleiner Höhe bleibt die verfügbare Fläche vollständig scrollbar. */
+@media (min-height: 500px) {
+  dialog:has(.repair) { scroll-padding-bottom: 80px }
+  .repair footer { position: sticky; bottom: 0 }
+}
+@media (max-width: 840px) {
+  .repair-entry { margin-left: 28px }
+  .repair :is(select, input) { min-height: 44px }
+}
+@media (max-width: 620px) {
+  .repair-entry { margin-inline: 6px; flex-direction: column; align-items: stretch }
+  .stack.repair { gap: 12px }
+  .repair-summary { row-gap: 2px }
+  .repair-summary dt:first-child { margin-top: 0 }
+  .repair footer { gap: 8px }
+}
+@media (max-width: 500px) {
+  .repair-paths li { grid-template-columns: minmax(0, 1fr) }
+  .repair footer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .repair footer:has(:nth-child(2):last-child) { grid-template-columns: auto minmax(0, 1fr) }
+  .repair footer button:only-child, .repair footer .primary:nth-child(3) { grid-column: 1 / -1 }
+}
+@media (max-width: 500px) and (min-height: 500px) {
+  dialog:has(.repair) { scroll-padding-bottom: 132px }
+}

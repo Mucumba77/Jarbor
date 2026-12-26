@@ -1,0 +1,21 @@
+.brand.jarbor-brand {gap:8px;line-height:1;white-space:nowrap}
+.brand.jarbor-brand > img {width:32px;height:32px}
+.jarbor-word {position:relative}
+.jarbor-word svg {display:block;width:82px;height:auto}
+.jarbor-word > span {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+.jarbor-scene {object-fit:contain;user-select:none;pointer-events:none}
+@media(min-width:841px) {
+  .illustration .jarbor-brand > img {width:44px;height:44px}
+  .illustration .jarbor-word svg {width:111px}
+  .illustration img.jarbor-scene {height:auto;width:106%;max-height:min(72vh,calc(100% - 180px))}
+}
+@media(forced-colors:active) {
+  .jarbor-word > span {position:static;width:auto;height:auto;clip-path:none}
+  .jarbor-word svg {display:none}
+}

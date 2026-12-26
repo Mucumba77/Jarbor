@@ -1,0 +1,51 @@
+.maven-filter {padding:18px 20px;background:var(--hover);border-bottom:1px solid var(--line)}
+.maven-filter header,.maven-filter footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.maven-filter header p {font-size:13px;margin-top:3px}
+.maven-filter .segments {flex:none;min-width:190px}
+.maven-filter footer {margin-top:16px}
+.maven-filter footer code {font-size:12px;overflow-wrap:anywhere}
+.maven-fields {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 16px;margin-top:16px}
+.maven-fields>div {grid-column:span 2}
+.maven-fields>div:nth-child(-n+2) {grid-column:span 3}
+.maven-fields input {margin-top:5px}
+.maven-fields input[aria-invalid=true] {border-color:var(--danger)}
+.maven-applied {flex-wrap:wrap;gap:8px}
+.maven-applied strong {font-size:13px}
+.maven-applied .remove-maven {color:var(--brand);background:transparent;text-decoration:underline;text-underline-offset:3px}
+.file-details a {overflow-wrap:anywhere}
+.file-details .pair a {font-size:12.5px}
+.file-related {font-size:13px}
+.file-related .pom-link {gap:10px;margin-top:10px}
+.file-related .pom-link code {display:block;margin-top:3px}
+.file-related .maven-snippet .segments {margin-top:12px}
+.file-related .maven-snippet .secondary {margin-top:8px}
+.file-related .maven-snippet pre {max-height:230px;overflow:auto}
+.file-related details+details {margin-top:4px}
+.file-related ul {margin:8px 0 0;padding:0 12px;max-height:clamp(280px,44dvh,420px);overflow-y:auto;list-style:none;border:1px solid var(--line);border-radius:8px}
+.file-related li {padding:12px 0}
+.file-related li+li {border-top:1px solid var(--line)}
+.file-related .row {gap:8px}
+.file-related a {display:flex;align-items:center;gap:6px;min-height:34px}
+.file-related a svg {height:16px;width:16px}
+.file-related a code {min-width:0}
+.file-related .location-repo,.build-links li {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.file-related .location-repo .tag {white-space:normal}
+.file-related .location-warning {color:var(--danger);margin-top:4px}
+.build-folder:is(button) {color:var(--brand);text-align:left}
+.build-folder:is(button):hover {text-decoration:underline}
+@media(max-width:840px) {
+  .maven-filter {padding:16px}
+  .maven-filter button,.file-related a,.file-details .pair a {min-height:44px}
+  .file-details .pair a {display:flex;align-items:center}
+  .build-folder:is(button) {width:100%;text-align:right}
+}
+@media(max-width:620px) {
+  .maven-filter header,.maven-filter footer {display:grid;grid-template-columns:minmax(0,1fr)}
+  .maven-fields {grid-template-columns:minmax(0,1fr)}
+  .maven-fields>div:nth-child(n) {grid-column:1}
+  .file-related .maven-snippet .secondary {width:100%;white-space:normal}
+  .file-related ul {padding:0 8px}
+  .file-related .location-repo {gap:4px}
+  .file-related li .row {align-items:flex-start}
+  .file-related a code {font-size:12px}
+}

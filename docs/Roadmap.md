@@ -1,0 +1,41 @@
+# Jarbor · Produktroadmap
+
+**Stand 2.6.0** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 2.6](QS-2.6.0.md)
+
+Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
+
+## Bereits ausgeliefert
+
+| Version | Was Teams damit tun können |
+| --- | --- |
+| 0.2–0.5 | Lokale, entfernte und virtuelle Repositories einrichten, Dateien veröffentlichen und abrufen, Benutzer, Gruppen und Pfadrechte verwalten. |
+| 0.6–0.9 | Speicher begrenzen, Daten sichern und wiederherstellen, den Betrieb überwachen, Builds und Freigaben nachvollziehen. |
+| 1.0–1.2 | Installieren und aktualisieren, [Eigenschaften](Eigenschaften-API.md) pflegen, nach [Maven-Fragmenten](Maven-Suche-API.md) suchen und Fundorte vergleichen. |
+| 1.3–1.5 | [Änderungen](Aktivitaeten-API.md) filtern und exportieren, [frühere Abrufe](Abrufdiagnose-API.md) erklären und die [Wirkung geplanter Repository-Änderungen](Repository-Vorschau-API.md) prüfen. |
+| 1.6–1.9 | Haltefristen setzen, [Integrität prüfen](Integritaet-API.md), [einzelne Dateien reparieren](Reparatur-API.md) und Prüfläufe planen und vergleichen. |
+| 2.0–2.2 | [Versionen vergleichen](Versionsvergleich-API.md), [Moduldateien](Moduldateien-API.md) öffnen und [POM-Quelltext](POM-Quelltext-API.md) durchsuchen. Ab 2.1 gehört das dunkle Design zur regulären Ausgabe. |
+| 2.3–2.5 | [Builds, direkte und transitive Verweise](Verwendungsanalyse-API.md) finden. Für ein ausgewähltes Projekt die [wirksame Maven-Version](Maven-Aufloesung-API.md) mit Profilen, Properties und Scope bestimmen. |
+
+Die Auflösung in 2.5 nutzt lesbare POMs einschließlich bereits gespeicherter Remote-Inhalte. Ein früherer Download, eine Deklaration und eine für ein Projekt errechnete Version sind unterschiedliche Belege. Ein fehlender Beleg ist keine Freigabe zum Löschen.
+
+## Stand der Abnahme und Reihenfolge ab 2.7
+
+Die folgenden Versionsnummern sind ein Planungsvorschlag. Das ursprüngliche Konzept legt keine Termine oder Versionsnummern für diese Arbeiten fest.
+
+| Ziel | Nutzen | Wann der Schritt abgeschlossen ist |
+| --- | --- | --- |
+| **2.6 · Jarbor und Betriebsabnahme** | Die Pakete heißen Jarbor. Die neue Oberfläche und der kompatible Wechsel von Depot sind umgesetzt. Die vollständige [Betriebsabnahme](QS-2.6.0.md) bleibt offen. | [Dienstabnahme](Serverbetrieb-API.md) auf Windows und Linux mit systemd samt Rechnerneustart, Update, Rücksicherung und Testbuild mit eingeschränkten Rechten. Wiederanlaufzeit und möglichen Datenverlust messen und mit den Betriebszielen vergleichen. Signaturen und Herkunft der Pakete vor externer Verteilung prüfen. |
+| **2.7 · Große Bestände** | Suche, Import und Abrufe bleiben beim Wachstum des Katalogs benutzbar. | Indizierung unterbrechen und fortsetzen. Suchzeiten für GAV, Fragmente und Rechtefilter am repräsentativen Bestand dokumentieren. Bei 50 gleichzeitigen Anfragen auf dieselbe neue Release-Datei nur einen Abruf an der gesunden Quelle messen. Abbrüche dürfen keine Teildateien hinterlassen. |
+| **2.8 · Auswirkungen einer Änderung** | Vor dem Ersetzen, Verschieben oder Löschen sehen, welche Projekte betroffen sein könnten. | Mehrere ausgewählte Projekt-POMs mit Profilen prüfen. Berechnete Treffer, Build-Nachweise und offene Fälle getrennt ausweisen. Bei fehlenden POMs, beschränkten Rechten oder abgebrochenen Prüfungen keine Entwarnung geben. |
+| **2.9 · Schnittstellen und Automatisierung** | Vorhandene CI-Pipelines gezielt anbinden. | Pflichtaufrufe und Referenzversion für Artifactory festlegen. Status, Header, Nutzdaten und Auswirkungen vergleichen. [OpenAPI](OpenAPI-2.6.json) für die benötigten Routen ergänzen. Signierte Webhooks mit Ereignis-ID und wiederholbarer Zustellung testen. |
+| **3.0 · Freigabe für den Teambetrieb** | Releases mit nachvollziehbaren Regeln und Identitäten freigeben. | Firmenanmeldung über OIDC, Zuordnung von Gruppen und Rechteentzug prüfen. Scannerbefunde zu Schwachstellen und Lizenzen an Prüfsummen binden. Freigabe und Sperre derselben Binärdatei ohne Neubau mit Testprojekten nachweisen. Die Betriebsabnahme aus 2.6 und 2.7 muss bestanden sein. |
+
+Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Änderungen der Oberfläche kommen Design, UI/UX, Tastaturbedienung und Tests bei kleinen Fensterbreiten hinzu. Eine manuelle Kontrast- und Screenreaderprüfung bleibt offen.
+
+## Name und Kompatibilität
+
+**Jarbor** ist seit 2.6 der Produktname. Repository-URLs, API-Pfade, Dienstkennungen, Datenverzeichnisse und `DEPOT_*`-Variablen bleiben erhalten. Die früheren Abnahmeberichte beziehen sich weiterhin auf Depot. Die Umstellung enthält keine Marken- oder Domainprüfung.
+
+## Später nach Bedarf
+
+Generische Repositories, npm, OCI, NuGet, Objektspeicher, Replikation und Hochverfügbarkeit sind separate Ausbauentscheidungen. Die vollständige Abdeckung aller Artifactory-, AQL- und CLI-Funktionen ist nicht zugesagt. Die Altinstallation, ihre TLS-Diagnose und eine Bestandsübernahme bleiben außerhalb dieser Planung.

@@ -1,0 +1,123 @@
+/* Pfadprüfung im Repository-Editor */
+.repo-preview {
+  --preview-pad: 14px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.repo-preview > summary {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 2px;
+  cursor: pointer;
+  list-style: none;
+}
+.repo-preview > summary::-webkit-details-marker { display: none }
+.repo-preview > summary:hover strong { color: var(--brand) }
+.repo-preview > summary svg { color: var(--brand); width: 18px; height: 18px }
+.repo-preview[open] > summary svg:last-child { transform: rotate(180deg) }
+.repo-preview > summary small { display: block; color: var(--muted); font-size: 12.5px }
+.preview-body, .preview-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px }
+.preview-body { margin-top: 14px; font-size: 13px }
+.repo-preview .preview-body > :is(.hint, .error) { margin-top: 0 }
+.preview-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+.preview-controls label { min-width: 0 }
+.preview-controls button { min-height: 42px }
+.preview-body .preview-copy { justify-self: start; min-height: 44px }
+.preview-summary {
+  color: var(--text);
+  font-weight: 560;
+  scroll-margin-block: 81px 166px;
+  border-radius: 4px;
+}
+.preview-summary:focus { outline: 2px solid var(--brand); outline-offset: 4px }
+.preview-summary code { display: block; margin-top: 4px; font-weight: 430; color: var(--muted) }
+
+/* Ein Vergleich je betroffenem Zugriffspfad. Status steht immer im Text. */
+.preview-result {
+  --change-bg: var(--hover);
+  --change-text: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.preview-result[data-kind=change] { --change-bg: var(--ok-wash); --change-text: var(--accent) }
+.preview-result[data-kind=warn] { --change-bg: var(--warn-wash); --change-text: var(--danger) }
+.preview-result > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px var(--preview-pad);
+}
+.preview-result > header strong { font-size: 14px }
+.preview-change {
+  background: var(--change-bg);
+  color: var(--change-text);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 620;
+}
+.preview-note { padding: 0 var(--preview-pad) 12px; margin-top: -5px }
+.preview-result[data-kind=warn] .preview-note { color: var(--change-text) }
+.preview-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+}
+.preview-state { padding: 12px var(--preview-pad) 8px }
+.preview-state + .preview-state {
+  border-left: 1px solid var(--line);
+  border-bottom-right-radius: 10px;
+  background: var(--subtle);
+}
+.preview-state h4 {
+  font-size: 12.5px;
+  font-weight: 580;
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+.preview-state + .preview-state h4 { color: var(--brand) }
+.preview-state p { margin-top: 3px }
+.preview-state .preview-warning { color: var(--warn); margin-top: 7px; font-size: 12.5px }
+.preview-state details { margin-top: 4px }
+.preview-state summary {
+  width: fit-content;
+  padding-block: 6px;
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 560;
+}
+.preview-state summary:hover { text-decoration: underline; text-underline-offset: 3px }
+.preview-state ol { margin: 0; padding-left: 25px }
+.preview-state li { padding-block: 5px }
+.preview-state li::marker { color: var(--muted); font-variant-numeric: tabular-nums }
+.preview-state li span { display: block; color: var(--muted) }
+.preview-state details code { display: block; margin: 3px 0 6px; user-select: all; color: var(--text) }
+
+@media (max-width: 840px) {
+  .preview-controls :is(input, button) { min-height: 44px }
+  .preview-state summary { padding-block: 12px }
+  .preview-summary { scroll-margin-block-start: 91px }
+}
+@media (max-width: 620px) {
+  .repo-preview { --preview-pad: 12px }
+  .preview-summary { scroll-margin-block-start: 75px }
+  .preview-comparison, .preview-controls { grid-template-columns: minmax(0, 1fr) }
+  .preview-state + .preview-state {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-bottom-left-radius: 10px;
+  }
+}
+@media (max-height: 500px) {
+  .repo-preview :is(button, input, summary, .preview-summary) { scroll-margin-block: 12px }
+}

@@ -1,0 +1,240 @@
+/* Einstieg und Auswirkung im Dateidialog. */
+.file-details .artifact-use:has(> .usage-open) > :is(button,a) {
+  min-height:44px;
+  white-space:normal;
+}
+@media(min-width:541px) {
+  .file-details .artifact-use:has(> .usage-open) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .file-details .artifact-use:has(> .usage-open) > .pom-open {grid-column:auto}
+  .file-details .artifact-use > .usage-open:nth-child(odd) {grid-column:1/-1}
+}
+@media(max-width:540px) {
+  .artifact-use .usage-open {grid-column:1/-1}
+}
+.usage-advice,.usage .usage-coverage {
+  padding:10px 13px;
+  border-left:3px solid var(--blue);
+  border-radius:4px 7px 7px 4px;
+  background:var(--blue-wash);
+  color:var(--text);
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.usage-advice[data-kind=warning],.usage .usage-coverage[data-kind=warning] {
+  border-left-color:var(--warn);
+  background:var(--warn-wash);
+  color:var(--warn);
+}
+.usage-advice {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 16px;
+}
+.usage-advice > p {flex:1 1 270px;color:inherit}
+.usage-advice button,.usage .secondary {min-height:44px;max-width:100%;white-space:normal}
+
+/* Referenz und Umfang bleiben beim Wechsel zwischen den Nachweisen sichtbar. */
+dialog:has(> .dialog-inner > div:not([hidden]) > .usage) {width:min(780px,calc(100vw - 32px))}
+.usage {min-width:0;overflow-wrap:anywhere}
+.usage :is(a,button,summary,input,select,[tabindex]) {scroll-margin-block:12px}
+.usage-head {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px 16px;
+}
+.usage-head strong,.usage-head > div > span,.usage li :is(strong,span,code) {display:block}
+.usage-head > div > span,.usage li > div > span {color:var(--muted);font-size:12.5px;margin-top:3px}
+.usage-meta summary,.usage-path summary {
+  cursor:pointer;
+  min-height:44px;
+  padding:12px 0;
+  width:fit-content;
+  color:var(--accent);
+  font-size:13px;
+  font-weight:565;
+  border-radius:4px;
+}
+.usage :is(.usage-meta,.usage-path) summary:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+.usage-meta code {display:block;margin-bottom:8px;white-space:normal}
+.usage-coverage + .usage-tabs {margin-top:10px}
+.usage-tools {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:16px 0 10px;
+}
+.usage-tools .search {max-width:none;flex:1 1 215px}
+.usage-tools input {height:44px}
+.usage-tabs.segments {
+  display:grid;
+  grid-template-columns:1fr 1.28fr .88fr .68fr;
+}
+.usage-tabs.segments button {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px 9px;
+  padding:5px 8px;
+  min-height:44px;
+}
+.usage-tabs span {
+  padding:1px 6px;
+  border-radius:5px;
+  font-size:12px;
+  line-height:1.55;
+  font-variant-numeric:tabular-nums;
+  background:var(--raised);
+}
+.usage-tabs [aria-pressed=true] span {color:var(--accent);background:var(--tint)}
+
+/* Gemeldete Build-Eingaben und mögliche Verweise in POMs. */
+.usage-builds,.usage-poms,.usage-transitive {margin-top:12px}
+.usage section > [role=status] {
+  display:block;
+  padding-block:8px;
+  border-radius:4px;
+  font-weight:600;
+  font-size:13px;
+  font-variant-numeric:tabular-nums;
+}
+.usage section > [role=status]:focus {outline:2px solid var(--accent);outline-offset:0}
+.usage ul {list-style:none;padding:0;margin:0}
+.usage ul > li,.usage-path ol > li {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:9px 16px;
+}
+.usage ul > li {
+  border-top:1px solid var(--line);
+  padding:13px 0;
+}
+.usage li code {margin-top:4px;white-space:normal}
+.usage li a.secondary {text-decoration:none}
+.usage li a.secondary svg {width:17px;height:17px}
+.usage-pom-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.usage-pom-actions .secondary {padding-inline:10px;gap:6px}
+.usage-pom-actions .resolve-open {color:var(--accent)}
+.usage .pagination {padding:6px 0 0;background:none;gap:6px}
+.usage .pagination span {margin-right:auto;min-width:0;font-variant-numeric:tabular-nums}
+.usage .icon-btn {min-width:44px;min-height:44px}
+
+/* Ein nummerierter Schritt pro ausgehendem Verweis. Das Ziel hat keine Schrittnummer. */
+.usage-path {
+  grid-column:1/-1;
+  padding-inline:13px;
+  background:var(--subtle);
+  border:1px solid var(--line);
+  border-radius:7px;
+}
+.usage-path summary {width:auto}
+.usage-path ol {
+  list-style:none;
+  counter-reset:usage-step;
+  padding:12px 0 15px;
+  margin:0;
+  border-top:1px solid var(--line);
+}
+.usage-path ol > li {
+  position:relative;
+  padding-left:36px;
+  row-gap:6px;
+}
+.usage-path ol > li:not(.usage-target) {
+  counter-increment:usage-step;
+  padding-bottom:18px;
+}
+.usage-path li::before {
+  content:counter(usage-step) / "";
+  position:absolute;
+  left:0;
+  top:0;
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  font-variant-numeric:tabular-nums;
+  font-size:12px;
+  font-weight:645;
+  background:var(--blue-wash);
+  color:var(--blue);
+}
+.usage-path li:not(.usage-target)::after {
+  content:"";
+  position:absolute;
+  left:11px;
+  top:28px;
+  bottom:4px;
+  border-left:2px solid var(--edge);
+}
+.usage-path .usage-edge {
+  position:relative;
+  grid-column:1/-1;
+  font-size:12.5px;
+  color:var(--blue);
+}
+.usage-path .usage-edge::before {
+  content:"";
+  position:absolute;
+  z-index:1;
+  top:4px;
+  left:-29px;
+  width:8px;
+  height:8px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+.usage-path .usage-target {grid-template-columns:minmax(0,1fr)}
+.usage-path .usage-target strong {color:var(--accent)}
+.usage-path .usage-target::before {
+  content:"";
+  box-sizing:border-box;
+  top:1px;
+  left:2px;
+  width:20px;
+  height:20px;
+  border:2px solid var(--accent);
+  padding:3px;
+  background:var(--accent) content-box;
+}
+@media(min-width:621px) and (max-width:760px) {
+  .usage-pom-actions {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px) {
+  .file-action:has(.usage-advice) {gap:14px}
+  .file-action:has(.usage-advice) footer:has(:nth-child(3)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .file-action:has(.usage-advice) footer .primary {grid-column:1/-1}
+  .usage-head {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 7px}
+  .usage-head > div {grid-row:2;grid-column:1/-1}
+  .usage-head .secondary {padding-inline:5px;gap:5px}
+  .usage-tabs.segments {gap:3px}
+  .usage-tabs.segments button {padding-inline:2px;font-size:12.5px;gap:3px;flex-direction:column}
+  .usage-tools {margin-top:12px}
+  .usage ul > li,.usage-path ol > li {grid-template-columns:minmax(0,1fr)}
+  .usage li > .secondary {justify-self:start}
+  .usage-pom-actions .secondary {padding-inline:4px;font-size:12.5px}
+  .usage-path {padding-inline:10px}
+  .usage-path ol > li {padding-left:32px;row-gap:9px}
+  .usage-path .usage-edge::before {left:-25px}
+  .usage-advice,.usage .usage-coverage {padding:9px 10px}
+}
+@media(max-width:490px) {
+  .usage-tabs.segments {grid-template-columns:.9fr 1.1fr}
+  .usage-tabs.segments button {flex-direction:row;gap:4px}
+}
+@media(max-width:460px) {
+  .usage-advice button,.usage-tools .secondary,.usage li .secondary {width:100%}
+}
+@media(max-width:370px) {
+  .usage-tabs.segments button {flex-direction:column;gap:2px}
+  .usage-pom-actions {grid-template-columns:minmax(0,1fr)}
+}

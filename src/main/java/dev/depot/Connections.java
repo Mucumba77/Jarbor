@@ -1,0 +1,147 @@
+package dev.depot;
+
+import java.io.*;
+import java.net.*;
+import java.nio.ByteBuffer;
+import java.nio.file.*;
+import java.security.*;
+import java.net.Proxy;
+import java.security.cert.CertificateFactory;
+import java.util.*;
+import javax.crypto.Cipher;
+import javax.crypto.spec.*;
+import javax.net.ssl.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
+import static dev.depot.Catalog.require;
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.springframework.http.HttpStatus.*;
+
+@Component
+@org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization
+class Connections {
+    final List<String> proxies;
+    private final Set<String> privateHosts;
+    private final Path certificates;
+    private final SecretKeySpec key;
+    private final SecureRandom rng=new SecureRandom();
+
+    Connections(@Value("${depot.data}") Path data,@Value("${depot.proxies}") List<String> proxies,
+                @Value("${depot.private-hosts}") List<String> privateHosts,
+                org.springframework.jdbc.core.JdbcTemplate db) throws IOException {
+        this.proxies=proxies.stream().filter(s->!s.isBlank()).map(s->{
+            URI u=URI.create(s);
+            if(!"http".equals(u.getScheme()) || u.getHost()==null || u.getPort()<1 || u.getPort()>65535 ||
+                    u.getUserInfo()!=null || u.getQuery()!=null || u.getFragment()!=null || !u.getPath().isEmpty())
+                throw new IllegalArgumentException("DEPOT_PROXIES erwartet http://host:port ohne Anmeldedaten");
+            return s;
+        }).toList();
+        this.privateHosts=Set.copyOf(privateHosts);
+        certificates=Files.createDirectories(data.resolve("certificates"));
+        Path keyFile=data.resolve("connections.key");
+        if(!Files.exists(keyFile,LinkOption.NOFOLLOW_LINKS) &&
+                db.queryForObject("select exists(select 1 from repos where credential<>'')",Boolean.class))
+            throw new IOException("connections.key fehlt. Den zur Datenbank gehörenden Schlüssel wiederherstellen.");
+        byte[] decoded=Base64.getUrlDecoder().decode(Depot.secret(keyFile));
+        if(decoded.length!=32) throw new IOException("Ungültige connections.key");
+        key=new SecretKeySpec(decoded,"AES");
+    }
+
+    boolean matchesKey(byte[] encoded){
+        return MessageDigest.isEqual(key.getEncoded(),Base64.getUrlDecoder().decode(new String(encoded,UTF_8).strip()));
+    }
+
+    List<String> certificates(){
+        try(var list=Files.list(certificates)){
+            return list.filter(f->Files.isRegularFile(f,LinkOption.NOFOLLOW_LINKS))
+                    .map(f->f.getFileName().toString()).filter(n->n.matches("[a-zA-Z0-9._-]+[.]pem")).sorted().toList();
+        } catch(IOException e){throw new ResponseStatusException(INTERNAL_SERVER_ERROR,"Zertifikatsordner nicht lesbar");}
+    }
+    void validate(RepoOptions opts){
+        require(opts.proxy().isEmpty() || proxies.contains(opts.proxy()),"Proxy ist nicht freigegeben");
+        require(opts.certificate().isEmpty() || certificates().contains(opts.certificate()),"Zertifikatsprofil nicht verfügbar");
+    }
+
+    // Only the encrypted value is persisted in PostgreSQL. Bind it to one origin and account.
+    String seal(String secret,String context){
+        try {
+            byte[] nonce=new byte[12];
+            rng.nextBytes(nonce);
+            Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE,key,new GCMParameterSpec(128,nonce));
+            cipher.updateAAD(context.getBytes(UTF_8));
+            byte[] ciphertext=cipher.doFinal(secret.getBytes(UTF_8));
+            return Base64.getEncoder().encodeToString(ByteBuffer.allocate(nonce.length+ciphertext.length)
+                    .put(nonce).put(ciphertext).array());
+        } catch(GeneralSecurityException ex){throw new IllegalStateException("Zugangsdaten nicht speicherbar",ex);}
+    }
+    private String openSecret(Catalog.Repo repo){
+        try {
+            byte[] value=Base64.getDecoder().decode(repo.credential());
+            Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE,key,new GCMParameterSpec(128,value,0,12));
+            cipher.updateAAD(repo.context().getBytes(UTF_8));
+            return new String(cipher.doFinal(value,12,value.length-12),UTF_8);
+        } catch(GeneralSecurityException|IllegalArgumentException ex){
+            throw new ResponseStatusException(BAD_GATEWAY,"Schlüssel oder Zugangsdaten der Quelle prüfen");
+        }
+    }
+
+    private SSLSocketFactory trust(String profile) throws IOException {
+        try(var in=Files.newInputStream(certificates.resolve(profile),LinkOption.NOFOLLOW_LINKS)){
+            var store=KeyStore.getInstance(KeyStore.getDefaultType());
+            store.load(null,null);
+            int i=0;
+            for(var cert:CertificateFactory.getInstance("X.509").generateCertificates(in))
+                store.setCertificateEntry("depot-"+i++,cert);
+            if(i==0) throw new IOException("Leeres Zertifikatsprofil");
+            var manager=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+            manager.init(store);
+            var context=SSLContext.getInstance("TLS");
+            context.init(null,manager.getTrustManagers(),null);
+            return context.getSocketFactory();
+        } catch(GeneralSecurityException ex){throw new SSLException("Ungültiges Zertifikatsprofil",ex);}
+    }
+
+    private void checkAddress(URI uri) throws IOException {
+        if(privateHosts.contains(uri.getAuthority())) return;
+        for(var ip:InetAddress.getAllByName(uri.getHost())){
+            byte[] b=ip.getAddress();
+            boolean privateV6=b.length==16 && (b[0]&0xfe)==0xfc;
+            boolean shared=b.length==4 && b[0]==100 && (b[1]&0xc0)==64;
+            if(ip.isLoopbackAddress() || ip.isSiteLocalAddress() || ip.isLinkLocalAddress() ||
+                    ip.isAnyLocalAddress() || ip.isMulticastAddress() || privateV6 || shared)
+                throw new ResponseStatusException(FORBIDDEN,"Internes Ziel erfordert eine ausdrückliche Freigabe.");
+        }
+    }
+
+    HttpsURLConnection connect(URI uri,Catalog.Repo repo) throws IOException {
+        RepoOptions opts=repo.options();
+        validate(opts);
+        checkAddress(uri);
+        Proxy proxy=Proxy.NO_PROXY;
+        if(!opts.proxy().isEmpty()){
+            URI p=URI.create(opts.proxy());
+            proxy=new Proxy(Proxy.Type.HTTP,new InetSocketAddress(p.getHost(),p.getPort()));
+        }
+        var conn=(HttpsURLConnection)uri.toURL().openConnection(proxy);
+        conn.setInstanceFollowRedirects(false);
+        conn.setUseCaches(false);
+        conn.setConnectTimeout(Math.min(10000,opts.timeoutSeconds()*1000));
+        conn.setReadTimeout(opts.timeoutSeconds()*1000);
+        conn.setRequestProperty("User-Agent","Jarbor/2.6 (Maven repository)");
+        if(!opts.certificate().isEmpty()){
+            try {conn.setSSLSocketFactory(trust(opts.certificate()));}
+            catch(IOException e){throw new SSLException("Zertifikatsprofil nicht lesbar",e);}
+        }
+        if(repo.hasSecret()){
+            String secret=openSecret(repo);
+            String header=opts.auth().equals("basic")
+                    ?"Basic "+Base64.getEncoder().encodeToString((opts.username()+":"+secret).getBytes(UTF_8))
+                    :"Bearer "+secret;
+            conn.setRequestProperty("Authorization",header);
+        }
+        return conn;
+    }
+}

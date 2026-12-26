@@ -1,0 +1,2 @@
+c54086de784f71c3e06b6b9b8ef5faad379c3ddb6003f6a1e0de6debe10fd806  Depot-1.2.0-windows-x64.zip
+ec6e90b06a93e4fda6d36b3f225d1d44777e27b4dfdf23107603f37fae704a1c  Depot-1.2.0-linux-x64.tar.gz

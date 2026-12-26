@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-labelledby="name">
+  <title id="name">Jarbor</title>
+  <path fill="#FF995E" d="M3 9 9 3H37V21C37 31.6 30 38 20 38S3.7 32.4 3 23H12C12.8 27.1 15.4 29.5 20 29.5 25 29.5 28 26.6 28 21V11H3Z"/>
+  <path fill="#FFB67E" d="M3 9 9 3H37L28 11H3Z"/>
+  <path fill="#EF6636" d="M3 23H12C12.8 27.1 15.4 29.5 20 29.5L29.2 35.8C26.6 37.2 23.5 38 20 38 10 38 3.7 32.4 3 23Z"/>
+  <path fill="#FFCC96" d="m11 16.5 6-3 6 3-6 3Z"/>
+  <path fill="#FFAB73" d="m11 16.5 6 3V26l-6-3Z"/>
+  <path fill="#F57D41" d="m23 16.5-6 3V26l6-3Z"/>
+</svg>

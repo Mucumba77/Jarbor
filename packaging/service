@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+unit=/etc/systemd/system/depot.service
+if [ "$root" != /opt/depot ]; then
+  echo 'Zuerst mit ./setup install /opt/depot installieren.' >&2
+  exit 1
+fi
+if [ "$(id -u)" != 0 ]; then
+  echo 'Administratorrechte erforderlich.' >&2
+  exit 1
+fi
+case "${1:-}" in
+  install)
+    "$root/setup" verify
+    if [ -e "$unit" ] || [ -L "$unit" ] || systemctl cat depot.service >/dev/null 2>&1; then
+      echo 'Dienst bereits vorhanden. Für Updates den Setup-Assistenten verwenden.' >&2
+      exit 1
+    fi
+    if [ -e /var/lib/depot ] || [ -L /var/lib/depot ]; then
+      echo 'Datenordner bereits vorhanden. Vorhandene Instanz prüfen.' >&2
+      exit 1
+    fi
+    if getent passwd depot >/dev/null || getent group depot >/dev/null; then
+      echo 'Konto oder Gruppe depot bereits vorhanden. Manuelle Installation gemäß README erforderlich.' >&2
+      exit 1
+    fi
+    useradd --system --user-group --home-dir /var/lib/depot --no-create-home --shell "$(command -v nologin)" depot
+    install -o root -g root -m 0644 "$root/depot.service" "$unit"
+    systemctl daemon-reload
+    systemctl enable --now depot.service
+    echo 'Start angefordert. Status mit systemctl status depot.service prüfen.'
+    ;;
+  remove)
+    # 2.5 used the same unit with the former display name.
+    if [ -L "$unit" ] || [ ! -f "$unit" ] ||
+       ! { cmp -s "$root/depot.service" "$unit" ||
+           sed 's/^Description=Jarbor Maven Repository Manager$/Description=Depot Maven Repository/' "$root/depot.service" | cmp -s - "$unit"; }; then
+      echo 'Dienstdatei fehlt oder wurde angepasst. Manuell prüfen.' >&2
+      exit 1
+    fi
+    systemctl disable --now depot.service
+    rm -- "$unit"
+    systemctl daemon-reload
+    echo 'Dienst entfernt. Daten, Dienstkonto und Programm bleiben erhalten.'
+    ;;
+  *) echo 'Aufruf: sudo ./service install | remove' >&2; exit 2 ;;
+esac

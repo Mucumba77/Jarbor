@@ -1,0 +1,121 @@
+.monitor-bell {display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-left:auto;min-width:44px;min-height:36px;color:var(--muted);font-size:12px;font-weight:650;text-decoration:none;padding:0 10px;border-radius:8px}
+.topline .monitor-bell+button:last-child {margin-left:0}
+.monitor-bell:hover {background:var(--hover)}
+.monitor-bell.warning,.monitor .warning {background:var(--warn-wash);color:var(--warn)}
+.monitor-bell.critical,.monitor .critical {background:var(--danger-wash);color:var(--danger)}
+.monitor-bell.unknown {background:var(--subtle)}
+.monitor-bell.warning span,.monitor-bell.critical span {background:var(--danger);color:var(--text);border-radius:5px;padding:1px 5px}
+.monitor {overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.monitor h2 {font-size:17px}
+.monitor header {padding:17px 20px}
+.monitor header .hint {margin-top:5px}
+.monitor-status,.monitor-retry,.monitor-alert,.monitor-clear,.traffic-history header,.repository-stats header,.monitor-service,.failure-id,.chart-caption,.monitor-vitals h3 {display:flex;align-items:center;gap:12px}
+.monitor-status {flex-wrap:wrap;border-radius:9px;padding:13px 20px;color:var(--ok);background:var(--ok-wash);font-size:13px;gap:5px 10px}
+.monitor-status.stale {background:var(--hover);color:var(--muted)}
+.monitor-status svg,.monitor-clear svg,.monitor-alert svg,.monitor-vitals svg {width:18px;height:18px}
+.monitor-status span {margin-left:auto}
+.monitor-retry {flex-wrap:wrap}
+.monitor-alerts ul {margin:0;padding:0}
+.monitor-alerts li,.monitor-clear {padding:14px 20px;border-top:1px solid var(--line);font-size:13px}
+.monitor-alerts li {background:var(--surface);align-items:flex-start}
+.monitor-alert>svg {margin-top:2px}
+.monitor-alert>div {flex:1}
+.monitor-alert p {color:var(--text);margin-top:3px}
+.monitor-alert .hint {color:var(--muted);font-size:12px}
+.monitor-clear,.monitor-alert.resolved {color:var(--accent)}
+.monitor summary {font-weight:550;font-size:13px;cursor:pointer;color:var(--brand);border-top:1px solid var(--line);padding:13px 20px}
+.monitor summary:hover {background:var(--subtle)}
+.monitor-vitals,.monitor-totals {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding:18px 0}
+.monitor-vitals>div,.monitor-totals>div {padding:0 20px;min-width:0}
+.monitor-vitals>div+div,.monitor-totals>div+div {border-left:1px solid var(--line)}
+.monitor-vitals h3,.monitor-totals span {font-size:13px;color:var(--muted);font-weight:530;gap:8px}
+.monitor-vitals svg {color:var(--brand)}
+.monitor-vitals strong,.monitor-totals strong {display:block;font-size:21px;letter-spacing:-.03em;margin-top:8px}
+.monitor-vitals .hint,.monitor-totals small {display:block;margin-top:5px;font-size:12px;color:var(--muted)}
+.monitor-vitals progress {display:block;width:100%;height:6px;appearance:none;border:0;border-radius:5px;overflow:hidden;background:var(--line);--fill:var(--brand);margin:7px 0}
+.monitor-vitals progress.threshold {--fill:var(--warn)}
+.monitor-vitals ::-webkit-progress-bar {background:var(--line)}
+.monitor-vitals ::-webkit-progress-value {background:var(--fill)}
+.monitor-vitals ::-moz-progress-bar {background:var(--fill)}
+.monitor-service {font-size:12px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--hover);padding:13px 20px;color:var(--muted)}
+.monitor-service strong {color:var(--text)}
+.traffic-history header,.repository-stats header,.chart-caption {justify-content:space-between;flex-wrap:wrap}
+.traffic-history .segments button {padding:0 12px;white-space:nowrap}
+.monitor-chart {padding:12px 20px 20px;--series-color:var(--accent)}
+.monitor-chart.errors4xx {--series-color:var(--warn)}
+.monitor-chart.errors5xx {--series-color:var(--danger)}
+.chart-caption {font-size:13px;margin-bottom:20px;gap:6px}
+.chart-area {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px;font-size:11.5px;color:var(--muted)}
+.chart-values {display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;height:182px;margin-top:-8px}
+.chart-columns {position:relative;display:flex;gap:clamp(1px,.18vw,3px);height:166px;border-block:1px solid var(--line);background:linear-gradient(transparent calc(50% - .5px),var(--line) 50%,transparent calc(50% + .5px))}
+.chart-columns:focus-within {outline:2px solid var(--accent);outline-offset:3px}
+.chart-columns input {position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%;opacity:0;cursor:crosshair}
+.chart-column {display:flex;flex-direction:column;justify-content:flex-end;flex:1}
+.chart-column.unknown {background:repeating-linear-gradient(45deg,var(--subtle),var(--subtle) 4px,var(--hover) 4px,var(--hover) 6px)}
+.chart-column.selected {background-color:var(--hover);outline:1px solid var(--edge)}
+.chart-column>div {background:var(--series-color);border-radius:2px 2px 0 0;min-height:1px}
+.chart-times {display:flex;justify-content:space-between;gap:5px;margin-top:9px}
+.chart-data,.error-scroll {max-height:420px;overflow:auto}
+.chart-data table {display:table}
+.chart-data thead {display:table-header-group;position:static;clip-path:none}
+.chart-data tbody {display:table-row-group}
+.chart-data tr {display:table-row}
+.chart-data td,.chart-data th {display:table-cell;padding:8px 18px;font-size:12.5px;height:auto;border-top:1px solid var(--line)}
+.chart-data th,.failure-table th {position:sticky;top:0;background:var(--subtle);z-index:1}
+.monitor-totals {grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat-help {padding:0 20px 18px}
+.traffic-table,.error-scroll {border-top:1px solid var(--line)}
+.traffic-table th:first-child {width:23%}
+.traffic-table th:nth-child(2) {width:19%}
+.traffic-table .hint,.failure-table .hint {font-size:12px}
+.error-log .tools {padding-top:0;justify-content:flex-start}
+.error-log .search {max-width:none}
+.failure-table th:first-child {width:90px}
+.failure-table th:nth-child(2) {width:19%}
+.failure-table th:nth-child(3) {width:18%}
+.failure-table th:last-child {width:12%}
+.failure-id {gap:5px;justify-content:space-between;color:var(--muted)}
+.failure-id code {font-size:11.5px;min-width:0}
+.retrieval-jump {display:inline-flex;align-items:center;gap:5px;min-height:28px;font-weight:580;font-size:13px}
+.threshold-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.threshold-fields>div:last-child {grid-column:1/-1}
+.threshold-fields input,.threshold-fields .hint {margin-top:6px}
+@media(max-width:840px) {
+  .retrieval-jump {min-height:44px}
+  .monitor-vitals {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:20px}
+  .monitor-vitals>div:nth-child(3) {border-left:none}
+  .monitor header,.monitor-status,.monitor-service,.monitor-alerts li,.monitor-clear,.monitor summary,.monitor-chart,.stat-help {padding-inline:16px}
+  .monitor-vitals>div,.monitor-totals>div {padding-inline:16px}
+  .failure-table td:nth-child(4) {margin-top:10px}
+  .monitor-bell {min-height:44px}
+}
+@media(max-width:620px) {
+  .monitor-status span {margin-left:28px;flex-basis:100%}
+  .monitor-alert {display:grid;grid-template-columns:18px minmax(0,1fr)}
+  .monitor-alert .secondary {grid-column:2;justify-self:start}
+  .monitor-vitals>div {padding-inline:12px}
+  .monitor-vitals strong,.monitor-totals strong {font-size:19px}
+  .monitor-service {display:grid;gap:7px}
+  .traffic-history .segments {width:100%;gap:3px}
+  .traffic-history .segments button {padding:0 4px;font-size:12px}
+  .chart-data td,.chart-data th {padding:8px 6px;font-size:11.5px}
+  .monitor-totals {grid-template-columns:minmax(0,1fr);padding-block:6px 12px}
+  .monitor-totals>div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 8px;padding:10px 16px}
+  .monitor-totals>div+div {border-left:none;border-top:1px solid var(--line)}
+  .monitor-totals small {flex-basis:100%;margin:0}
+  .monitor-totals strong {margin:0}
+  .threshold-fields,.threshold-form footer {display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:445px) {
+  .topline:has(.monitor-bell)>span {display:none}
+  .topline:has(.monitor-bell) {gap:5px}
+  .monitor-bell {padding-inline:5px}
+  .topline:has(.monitor-bell)>strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .monitor-vitals h3 {font-size:12px;gap:5px}
+  .monitor-vitals svg {width:15px;height:15px}
+  .monitor-chart {padding-inline:12px}
+}
+@media(max-width:365px) {
+  .monitor-vitals h3 svg {display:none}
+  .chart-area {gap:5px}
+}

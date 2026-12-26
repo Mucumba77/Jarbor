@@ -1,0 +1,2 @@
+7f903a1f190cc4c94794c99e7b920ed2b76cbf34b95a7052da205cccc8c846dd  Depot-2.3.0-windows-x64.zip
+f0398027ea2a07b9cc0c4dbfedbbdb53052ee86bbea3366355302443cf153b69  Depot-2.3.0-linux-x64.tar.gz

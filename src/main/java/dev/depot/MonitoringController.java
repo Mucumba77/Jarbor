@@ -1,0 +1,102 @@
+package dev.depot;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import static dev.depot.Catalog.require;
+import static dev.depot.StorageAdmin.*;
+import static org.springframework.http.HttpStatus.*;
+
+@RestController
+@RequestMapping("/api/v1")
+class MonitoringController {
+    private final Monitoring monitor;
+    private final Catalog c;
+    MonitoringController(Monitoring monitor,Catalog c){this.monitor=monitor;this.c=c;}
+
+    @GetMapping({"/health/live","/health/ready"})
+    ResponseEntity<Map<String,String>> health(HttpServletRequest request,@RequestAttribute(required=false) Access.User user){
+        if(!AuthController.local(request)){
+            if(user==null) throw new ResponseStatusException(FORBIDDEN);
+            user.admin();
+        }
+        boolean up=request.getRequestURI().equals("/api/v1/health/live") || monitor.probe().ready();
+        return ResponseEntity.status(up?OK:SERVICE_UNAVAILABLE).body(Map.of("status",up?"up":"down"));
+    }
+
+    @GetMapping("/monitoring")
+    Map<String,Object> dashboard(@RequestAttribute Access.User user){
+        user.admin();
+        return monitor.dashboard(true);
+    }
+    @GetMapping("/monitoring/summary")
+    Monitoring.Summary summary(@RequestAttribute Access.User user){
+        user.admin();
+        return monitor.summary();
+    }
+    @GetMapping(value="/monitoring/metrics",produces="text/plain;version=0.0.4;charset=UTF-8")
+    String metrics(@RequestAttribute Access.User user){
+        user.admin();
+        var data=monitor.dashboard(false);
+        var out=new StringBuilder();
+        metric(out,"up","gauge",Boolean.TRUE.equals(data.get("ready"))?1:0);
+        metric(out,"uptime_seconds","gauge",data.get("uptimeSeconds"));
+        metric(out,"heap_bytes","gauge",data.get("heapBytes"));
+        metric(out,"heap_max_bytes","gauge",data.get("heapMaxBytes"));
+        metric(out,"process_cpu_percent","gauge",data.get("cpuPercent"));
+        metric(out,"threads","gauge",data.get("threads"));
+        metric(out,"disk_free_bytes","gauge",data.get("freeBytes"));
+        metric(out,"disk_total_bytes","gauge",data.get("totalBytes"));
+        metric(out,"alerts_unread","gauge",data.get("unread"));
+        metric(out,"http_requests_total","counter",data.get("requests"));
+        metric(out,"http_errors_4xx_total","counter",data.get("errors4xx"));
+        metric(out,"http_errors_5xx_total","counter",data.get("errors5xx"));
+        metric(out,"downloads_total","counter",data.get("downloads"));
+        metric(out,"uploads_total","counter",data.get("uploads"));
+        metric(out,"sent_bytes_total","counter",data.get("sentBytes"));
+        metric(out,"received_bytes_total","counter",data.get("receivedBytes"));
+        return out.toString();
+    }
+    private static void metric(StringBuilder out,String name,String type,Object value){
+        if(value!=null) out.append("# TYPE depot_").append(name).append(' ').append(type)
+                .append("\ndepot_").append(name).append(' ').append(value).append('\n');
+    }
+
+    private static int positive(JsonNode body,String field,int max){
+        int value=(int)number(body,field,max);
+        require(value>0,"Wert muss positiv sein.");
+        return value;
+    }
+    @PutMapping("/monitoring/settings")
+    @ResponseStatus(NO_CONTENT)
+    @Transactional
+    void settings(@RequestAttribute Access.User user,@RequestBody JsonNode body){
+        user.lockAdmin(c.db);
+        changed(c.db.update("""
+                update monitor_policy set revision=gen_random_uuid(),heap_percent=?,disk_percent=?,quota_percent=?,
+                failures=?,backup_hours=? where revision::text=?
+                """,positive(body,"heapPercent",100),positive(body,"diskPercent",100),positive(body,"quotaPercent",100),
+                positive(body,"failures",10000),number(body,"backupHours",8760),text(body,"revision"))==0);
+        c.log(user.name(),"MONITOR_SETTINGS","","");
+    }
+
+    @PostMapping("/monitoring/alerts/{id}/ack")
+    @ResponseStatus(NO_CONTENT)
+    @Transactional
+    void acknowledge(@RequestAttribute Access.User user,@PathVariable UUID id){
+        user.lockAdmin(c.db);
+        if(c.db.update("""
+                update monitor_alerts set acknowledged=now(),acknowledged_by=?
+                where id=? and acknowledged is null and resolved is null
+                """,user.name(),id)==0){
+            if(c.db.queryForList("select id from monitor_alerts where id=?",UUID.class,id).isEmpty())
+                throw new ResponseStatusException(NOT_FOUND,"Meldung nicht gefunden.");
+            throw new ResponseStatusException(CONFLICT,"Meldung bereits bestätigt oder behoben.");
+        }
+        c.log(user.name(),"ACK_ALERT","",id.toString());
+    }
+}

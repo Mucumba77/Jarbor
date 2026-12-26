@@ -1,0 +1,27 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+  <localRepository>${env.DEPOT_M2}</localRepository>
+  <servers>
+    <server>
+      <id>releases</id>
+      <username>admin</username>
+      <password>${env.DEPOT_TOKEN}</password>
+    </server>
+    <server>
+      <id>snapshots</id>
+      <username>admin</username>
+      <password>${env.DEPOT_TOKEN}</password>
+    </server>
+    <server>
+      <id>public</id>
+      <username>admin</username>
+      <password>${env.DEPOT_TOKEN}</password>
+    </server>
+  </servers>
+  <mirrors>
+    <mirror>
+      <id>public</id>
+      <mirrorOf>*</mirrorOf>
+      <url>${env.DEPOT_URL}/artifactory/maven-public</url>
+    </mirror>
+  </mirrors>
+</settings>

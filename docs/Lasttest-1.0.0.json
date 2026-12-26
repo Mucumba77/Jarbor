@@ -1,0 +1,112 @@
+{
+  "version": "1.0.0",
+  "transport": "https",
+  "seconds": 120,
+  "workers": 32,
+  "peak": 32,
+  "capPerSecond": 1000,
+  "limited": true,
+  "requests": 119546,
+  "errors": 0,
+  "requestsPerSecond": 996.19,
+  "payloadMiB": 6529.17,
+  "payloadMiBPerSecond": 54.41,
+  "latencyMs": {
+    "n": 119546,
+    "p50": 14.65,
+    "p95": 29.65,
+    "p99": 43.73,
+    "max": 123.39
+  },
+  "byOperationMs": {
+    "HEAD": {
+      "n": 11950,
+      "p50": 13.51,
+      "p95": 28.86,
+      "p99": 44.2,
+      "max": 100.74
+    },
+    "GET-64KiB": {
+      "n": 53812,
+      "p50": 14.41,
+      "p95": 28.5,
+      "p99": 42.35,
+      "max": 111.38
+    },
+    "GET-SHA256": {
+      "n": 5974,
+      "p50": 12.99,
+      "p95": 26.99,
+      "p99": 39.36,
+      "max": 89.19
+    },
+    "GET-POM": {
+      "n": 11956,
+      "p50": 14.35,
+      "p95": 29.75,
+      "p99": 44.06,
+      "max": 90.99
+    },
+    "GET-304": {
+      "n": 5973,
+      "p50": 13.24,
+      "p95": 27.11,
+      "p99": 42.86,
+      "max": 97.59
+    },
+    "GET-Snapshot": {
+      "n": 11951,
+      "p50": 14.34,
+      "p95": 28.2,
+      "p99": 41.12,
+      "max": 92.82
+    },
+    "PUT": {
+      "n": 5975,
+      "p50": 20.11,
+      "p95": 35.57,
+      "p99": 51.73,
+      "max": 88.99
+    },
+    "Detail": {
+      "n": 5977,
+      "p50": 16.99,
+      "p95": 33.1,
+      "p99": 48.29,
+      "max": 95.87
+    },
+    "GET-512KiB": {
+      "n": 5978,
+      "p50": 16.33,
+      "p95": 33.19,
+      "p99": 47.7,
+      "max": 123.39
+    }
+  },
+  "local": {
+    "requests": 59763,
+    "downloads": 41843,
+    "uploads": 5975,
+    "sentBytes": 3393544440,
+    "receivedBytes": 61222912,
+    "errors4xx": 0,
+    "errors5xx": 0
+  },
+  "virtual": {
+    "requests": 53806,
+    "downloads": 41854,
+    "uploads": 0,
+    "sentBytes": 3391566700,
+    "receivedBytes": 0,
+    "errors4xx": 0,
+    "errors5xx": 0
+  },
+  "samples": 25,
+  "heapMiB": {
+    "before": 31.55,
+    "maxSample": 79.36,
+    "after": 53.17
+  },
+  "maxDbMs": 0.43,
+  "readyAfter": true
+}
