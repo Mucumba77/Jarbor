@@ -53,6 +53,17 @@ try{
     times.sort((a,b)=>a-b)
     console.log(query,'first/median/p95 ms',first.toFixed(2),((times[14]+times[15])/2).toFixed(2),times[28].toFixed(2))
   }
+  for(const [query,total,rows] of [
+    ['artifactId=mod_1234',0,0],['q=mod_1234',0,0],['q=%25',0,0],
+    ['q=MOD-1234',1,1],['q=MOD-1234&offset=1',1,0],
+    ['artifactId=mod-&offset='+(count-4),count,4],
+    ['artifactId=mod-&offset='+(count+1),count,0]
+  ]){
+    const page=await request(api+'artifacts?repo='+repo+'&limit=10&'+query)
+    assert.equal(page.total,total,query)
+    assert.equal(page.items.length,rows,query)
+  }
+  console.log('Wörtliche Suche sowie unvollständige und leere Folgeseiten OK')
   if(process.env.DEPOT_QA_PREVIEW_CATALOG==='1'){
     const groups=Array.from({length:12},(_,i)=>repo+'-group-'+i)
     for(const key of groups)await request(api+'repositories','POST',201,{key,type:'virtual',members:[repo]})

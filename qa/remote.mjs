@@ -1,15 +1,16 @@
 // Node 24 + JDK keytool. Nur für eine isolierte, lokal eingerichtete QA-Instanz.
 // DEPOT_QA_FIXTURE=1, DEPOT_URL, DEPOT_DATA, DEPOT_USERNAME und DEPOT_PASSWORD setzen.
-// Depot: localhost:18444 in DEPOT_HOSTS und DEPOT_PRIVATE_HOSTS freigeben.
-// Optional DEPOT_PROXIES=http://127.0.0.1:18445 in Depot und im Testprozess.
+// Jarbor: localhost:18444 in DEPOT_HOSTS und DEPOT_PRIVATE_HOSTS freigeben.
+// Optional DEPOT_PROXIES=http://127.0.0.1:18445 in Jarbor und im Testprozess.
+// Ohne weitere Clients starten. Die Abbruchprüfung kontrolliert den temporären Objektspeicher.
 // Die Test-Repositories verbleiben offline in der Instanz. Das temporäre Zertifikat wird entfernt.
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createHash, randomUUID, X509Certificate } from 'node:crypto'
 import { once } from 'node:events'
-import { lstat, mkdtemp, readFile, rmdir, unlink, writeFile } from 'node:fs/promises'
-import { createServer as httpServer } from 'node:http'
-import { createServer as httpsServer } from 'node:https'
+import { lstat, mkdtemp, readdir, readFile, realpath, rmdir, unlink, writeFile } from 'node:fs/promises'
+import { createServer as httpServer, get as httpGet } from 'node:http'
+import { createServer as httpsServer, get as httpsGet } from 'node:https'
 import { connect } from 'node:net'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
@@ -18,6 +19,8 @@ import { promisify } from 'node:util'
 
 const env = process.env
 assert(env.DEPOT_QA_FIXTURE === '1', 'Nur mit DEPOT_QA_FIXTURE=1 auf einer isolierten QA-Instanz ausführen.')
+assert(env.NODE_TLS_REJECT_UNAUTHORIZED !== '0' && env.NODE_USE_ENV_PROXY !== '1' &&
+    ![...process.execArgv,env.NODE_OPTIONS || ''].some(arg => arg.includes('--use-env-proxy')))
 assert(env.DEPOT_DATA && isAbsolute(env.DEPOT_DATA), 'Den absoluten Datenpfad der QA-Instanz angeben.')
 assert(env.DEPOT_USERNAME && env.DEPOT_PASSWORD && env.DEPOT_URL, 'Zugang zur lokalen QA-Instanz fehlt.')
 const depot = new URL(env.DEPOT_URL)
@@ -54,6 +57,14 @@ const xml = '<metadata><groupId>org.example</groupId><artifactId>sample</artifac
 const pom = name => '<project><modelVersion>4.0.0</modelVersion><groupId>org.example</groupId>' +
     '<artifactId>' + name + '</artifactId><version>1</version></project>'
 const sha256 = value => createHash('sha256').update(value).digest('hex')
+const cold = 'cold-' + run
+const cut = 'cut-' + run
+const complete = pom(cut) + '<!--' + 'x'.repeat(131072) + '-->'
+const partial = complete.slice(0, 65536)
+const coldArrived = Promise.withResolvers()
+const coldRelease = Promise.withResolvers()
+const chunkSent = Promise.withResolvers()
+const disconnect = Promise.withResolvers()
 const servers = []
 const sockets = new Set()
 const seen = new Map()
@@ -98,12 +109,28 @@ function fixture(req, res) {
     if (name === 'later') return status(429, { 'Retry-After': '20' })
     if (name === 'sample' && calls.length > 1) return status(503)
     if (name === 'restricted' && calls.length > 1) return status(401)
-    const body = name === 'sample' || name === 'restricted' ? xml.replace('sample', name) : pom(name)
+    if (name === cut && calls.length <= 1 + basic.retries) {
+        // Announce the full length without supplying a checksum. The client must
+        // reject premature EOF, including when a second attempt is interrupted.
+        res.writeHead(200, {
+            'Content-Length': Buffer.byteLength(complete), 'Content-Type': 'application/xml', Connection: 'close'
+        })
+        res.write(partial, () => {
+            chunkSent.resolve(true)
+            disconnect.promise.then(() => res.destroy())
+        })
+        return
+    }
+    const body = name === cut ? complete :
+        name === 'sample' || name === 'restricted' ? xml.replace('sample', name) : pom(name)
     const send = () => res.writeHead(200, {
         'Content-Type': 'application/xml', 'Content-Length': Buffer.byteLength(body),
         'X-Checksum-Sha256': sha256(body)
     }).end(body)
-    if (name === 'race') {
+    if (name === cold) {
+        coldArrived.resolve(true)
+        coldRelease.promise.then(send)
+    } else if (name === 'race') {
         arrived.resolve(true)
         release.promise.then(send)
     } else send()
@@ -158,6 +185,99 @@ async function changeDuringFetch() {
     await request('GET', '/artifactory/api/storage/' + bearer.key + '/' + path, 404)
     await request('GET', url, 404)
     assert.equal(requests(bearer, path).length, 1, 'Veralteter Abruf darf nicht wiederholt werden.')
+    const cached = await request('GET', '/artifactory/' + bearer.key + '/' + file('probe'), 200)
+    assert.equal(cached.body, pom('probe'))
+    assert.equal(requests(bearer, file('probe')).length, 2, 'Offline keine weitere Anfrage an die Quelle.')
+}
+
+async function coldReleaseBurst() {
+    const path = file(cold)
+    const storage = '/artifactory/api/storage/' + basic.key + '/' + path
+    await request('GET', storage, 404)
+    assert.equal(requests(basic, path).length, 0)
+    const url = new URL('/artifactory/' + basic.key + '/' + path, depot)
+    const get = depot.protocol === 'https:' ? httpsGet : httpGet
+    const started = performance.now()
+    // One socket per client. Keep the upstream response pending until all
+    // 50 HTTP requests have been written and the first upstream GET has arrived.
+    const sent = Array.from({ length: 50 }, () => Promise.withResolvers())
+    const replies = sent.map(ready => new Promise((resolve, reject) => {
+        const client = get(url, {
+            agent: false, headers: { Cookie: cookie }, signal: AbortSignal.timeout(20000)
+        }, res => {
+            const chunks = []
+            res.on('data', chunk => chunks.push(chunk))
+            res.once('error', reject)
+            res.once('end', () => resolve({
+                body: Buffer.concat(chunks).toString('utf8'), status: res.statusCode,
+                headers: res.headers, ms: performance.now() - started
+            }))
+        })
+        client.once('finish', () => ready.resolve())
+        client.once('error', reject)
+    }))
+    const all = Promise.all(replies)
+    try {
+        const barrier = Promise.all([...sent.map(s => s.promise), coldArrived.promise]).then(() => true)
+        assert.equal(await Promise.race([barrier, all.then(() => false)]), true, 'Keine kalte Quelle erreicht.')
+        await request('GET', storage, 404)
+        assert.equal(requests(basic, path).length, 1)
+    } finally {
+        coldRelease.resolve()
+        await Promise.allSettled(replies)
+    }
+    const results = await all
+    const expected = sha256(pom(cold))
+    for (const result of results) {
+        assert.equal(result.status, 200)
+        assert.equal(result.body, pom(cold))
+        assert.equal(result.headers['x-checksum-sha256'], expected)
+        assert.equal(result.headers['x-depot-source'], basic.key)
+        checks++
+    }
+    const info = JSON.parse((await request('GET', storage, 200)).body)
+    assert.equal(info.checksums.sha256, expected)
+    assert.equal(requests(basic, path).length, 1, 'Bei 50 kalten GETs genau ein Abruf an der Quelle.')
+    const ms = results.map(r => Math.round(r.ms)).sort((a,b) => a-b)
+    console.log('50 gleichzeitige GETs, einmaliger HTTPS-Abruf, 50 korrekte Antworten. ' +
+        'Ab gemeinsamem Start in ms · p50 ' + ms[24] + ', p95 ' + ms[47] + ', Maximum ' + ms[49])
+}
+
+async function interruptedRelease() {
+    const path = file(cut)
+    const storage = '/artifactory/api/storage/' + basic.key + '/' + path
+    const url = '/artifactory/' + basic.key + '/' + path
+    const root = join(env.DEPOT_DATA, 'objects')
+    const parts = async () => (await readdir(root)).filter(name => /^upload-.*\.part$/.test(name)).sort()
+    const before = await parts()
+    const missing = async body => {
+        const hash = sha256(body)
+        await assert.rejects(lstat(join(root, hash.slice(0,2), hash)), { code: 'ENOENT' })
+    }
+    await request('GET', storage, 404)
+    await missing(complete)
+    await missing(partial)
+    const transfer = request('GET', url, 502)
+    try {
+        assert.equal(await Promise.race([chunkSent.promise, transfer.then(() => false)]), true)
+        await request('GET', storage, 404)
+    } finally {
+        disconnect.resolve()
+        await transfer
+    }
+    assert.equal(requests(basic, path).length, 1 + basic.retries)
+    await request('GET', storage, 404)
+    assert.deepEqual(await parts(), before)
+    await missing(complete)
+    await missing(partial)
+    const recovered = await request('GET', url, 200)
+    assert.equal(sha256(recovered.body), sha256(complete))
+    assert.equal(recovered.headers.get('X-Checksum-Sha256'), sha256(complete))
+    assert.equal(JSON.parse((await request('GET', storage, 200)).body).checksums.sha256, sha256(complete))
+    assert.equal(requests(basic, path).length, 2 + basic.retries)
+    await missing(partial)
+    assert.deepEqual(await parts(), before)
+    console.log('Abbruch nach 64 KiB, kein Teilergebnis, keine temporären Reste, erneuter Download OK.')
 }
 
 async function exercise() {
@@ -189,6 +309,8 @@ async function exercise() {
     await request('GET', '/api/v1/overview', 200)
     console.log('Basic, Bearer, Zertifikatsprofil und Probe ohne Caching OK. CONNECT: ' +
         (useProxy ? tunnels + ' Verbindungen' : 'nicht konfiguriert'))
+    await coldReleaseBurst()
+    await interruptedRelease()
 
     const get = (path, status) => request('GET', '/artifactory/' + basic.key + '/' + path, status)
     for (const name of ['busy', 'rate']) {
@@ -241,6 +363,9 @@ try {
         { username: env.DEPOT_USERNAME, password: env.DEPOT_PASSWORD })
     cookie = login.headers.getSetCookie().find(s => /^DEPOT_SESSION_\d+=/.test(s))?.split(';')[0]
     assert(cookie, 'QA-Anmeldung ohne Sitzungscookie.')
+    const ops = JSON.parse((await request('GET', '/api/v1/operations', 200)).body)
+    assert(ops.ready && isAbsolute(ops.dataPath) &&
+        await realpath(ops.dataPath) === await realpath(env.DEPOT_DATA), 'Falscher Datenordner für die QA-Instanz.')
     const overview = JSON.parse((await request('GET', '/api/v1/overview', 200)).body)
     assert.equal(overview.role, 'admin')
     assert(overview.allowedHosts.includes('localhost:18444'), 'Fixture muss in DEPOT_HOSTS stehen.')

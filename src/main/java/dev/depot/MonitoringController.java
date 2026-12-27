@@ -31,7 +31,20 @@ class MonitoringController {
     @GetMapping("/monitoring")
     Map<String,Object> dashboard(@RequestAttribute Access.User user){
         user.admin();
-        return monitor.dashboard(true);
+        var data=monitor.dashboard(true);
+        data.put("performance",monitor.performance());
+        return data;
+    }
+
+    @PostMapping("/monitoring/index")
+    @ResponseStatus(NO_CONTENT)
+    @Transactional
+    void index(@RequestAttribute Access.User user,@RequestBody JsonNode body){
+        user.lockAdmin(c.db);
+        require(body.isObject() && body.size()==1 && body.path("paused").isBoolean(),"Pause als Wahrheitswert angeben.");
+        boolean paused=body.get("paused").booleanValue();
+        if(c.db.update("update pom_worker set paused=? where paused<>?",paused,paused)>0)
+            c.log(user.name(),paused?"PAUSE_INDEX":"RESUME_INDEX","","");
     }
     @GetMapping("/monitoring/summary")
     Monitoring.Summary summary(@RequestAttribute Access.User user){

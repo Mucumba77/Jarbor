@@ -105,14 +105,26 @@ class Api {
             where+=MavenCoordinates.condition(MavenCoordinates.fragments(q),exact,args);
         }else if(!q.isBlank()){
             String term=q.strip().toLowerCase(Locale.ROOT);
-            where+=" and (strpos(lower(path),?)>0 or strpos(lower(maven->>'groupId'),?)>0"+
-                    " or sha256=? or sha1=? or md5=? or sha512=?)";
-            args.addAll(List.of(term,term,term,term,term,term));
+            String pattern=MavenCoordinates.contains(term);
+            where+=" and (lower(path) like ? escape '!' or lower(maven->>'groupId') like ? escape '!'";
+            args.addAll(List.of(pattern,pattern));
+            if(term.matches("[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64}|[0-9a-f]{128}")){
+                String hash=switch(term.length()){case 32->"md5";case 40->"sha1";case 64->"sha256";default->"sha512";};
+                where+=" or "+hash+"=?";
+                args.add(term);
+            }
+            where+=")";
         }
-        Long total=c.db.queryForObject("select count(*) from artifacts"+where,Long.class,args.toArray());
-        args.add(limit);args.add(offset);
-        return Map.of("total",total,"items",c.db.query("select "+Storage.SUMMARY+" from artifacts"+where+
-                " order by created desc,repo,path limit ? offset ?",Storage::row,args.toArray()));
+        // A generic plan cannot distinguish a rare trigram from a fragment matching the entire catalog.
+        if(!exact && (!fields.isEmpty() || !q.isBlank()))c.db.execute("set local plan_cache_mode=force_custom_plan");
+        var page=new ArrayList<>(args);
+        page.add(limit+1);page.add(offset);
+        var items=c.db.query("select "+Storage.SUMMARY+" from artifacts"+where+
+                " order by created desc,repo,path limit ? offset ?",Storage::row,page.toArray());
+        // The last non-empty page already gives the exact count in this snapshot.
+        long total=items.size()<=limit && (offset==0 || !items.isEmpty()) ? (long)offset+items.size()
+                : c.db.queryForObject("select count(*) from artifacts"+where,Long.class,args.toArray());
+        return Map.of("total",total,"items",items.size()>limit?items.subList(0,limit):items);
     }
 
     @GetMapping("/artifactory/api/system/ping")

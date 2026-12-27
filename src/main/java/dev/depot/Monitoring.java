@@ -12,6 +12,8 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class Monitoring {
@@ -213,6 +215,8 @@ class Monitoring {
         finally{sampling.unlock();}
     }
     Summary summary(){return sample(null,false);}
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public Performance performance(){return Performance.snapshot(c.db);}
     Map<String,Object> dashboard(boolean full){
         var data=new LinkedHashMap<String,Object>();
         sample(data,full);

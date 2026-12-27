@@ -1,0 +1,117 @@
+name: Jarbor QA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Build web UI
+        working-directory: web
+        run: npm run build
+      - name: Test and package Jarbor
+        run: mvn --batch-mode --no-transfer-progress verify
+
+      - name: Verify local publishing, search, HTTPS caching and index restart
+        shell: bash
+        env:
+          DEPOT_QA_FIXTURE: '1'
+          DEPOT_HOSTS: localhost:18444
+          DEPOT_PRIVATE_HOSTS: localhost:18444
+          DEPOT_BIND: 127.0.0.1
+          DEPOT_PORT: '18181'
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { spawn } from 'node:child_process'
+          import { randomUUID } from 'node:crypto'
+          import { once } from 'node:events'
+          import { existsSync } from 'node:fs'
+          import { join } from 'node:path'
+          import { setTimeout as sleep } from 'node:timers/promises'
+
+          // Use the runner's binaries, never its default database or a shared service.
+          const windows = process.platform === 'win32'
+          const env = process.env
+          const data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
+          const pg = windows ? env.PGROOT : '/usr/lib/postgresql/16'
+          assert(pg && existsSync(join(pg, 'bin', windows ? 'initdb.exe' : 'initdb')))
+          const base = 'http://' + env.DEPOT_BIND + ':' + env.DEPOT_PORT
+          const username = 'qa-admin', password = randomUUID()
+          console.log('::add-mask::' + password)
+
+          async function test(name, ...args) {
+            const child = spawn(process.execPath, ['qa/' + name + '.mjs', ...args], {
+              stdio: 'inherit', windowsHide: true,
+              env: { ...env, DEPOT_URL: base, DEPOT_DATA: data, DEPOT_USERNAME: username, DEPOT_PASSWORD: password }
+            })
+            assert.equal((await once(child, 'exit'))[0], 0, name + ' failed')
+          }
+
+          async function cycle(first) {
+            const server = spawn('java', ['-Djava.net.preferIPv4Stack=true', '-jar', 'target/depot.jar'], {
+              stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true,
+              env: { ...env, DEPOT_DATA: data, DEPOT_PG_HOME: pg, ...(windows ? { DEPOT_SERVICE: 'windows-service' } : {}) }
+            })
+            const exit = once(server, 'exit')
+            const ready = Promise.withResolvers()
+            let output = ''
+            server.stdout.on('data', chunk => {
+              process.stdout.write(chunk)
+              output = (output + chunk).slice(-4096)
+              if (output.includes('Jarbor ' + base + '/')) ready.resolve(true)
+            })
+            try {
+              assert(await Promise.race([ready.promise, exit.then(() => false), sleep(120000, false, { ref: false })]),
+                'Jarbor did not start')
+              if (first) {
+                const setup = await fetch(base + '/api/v1/auth/setup', {
+                  method: 'POST', redirect: 'error', signal: AbortSignal.timeout(20000),
+                  headers: { Origin: base, 'X-Depot-UI': '1', 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ username, password })
+                })
+                assert.equal(setup.status, 204)
+                await test('concurrent-publish')
+                await test('remote')
+                env.DEPOT_QA_SLOW = '1'
+                await test('performance', 'pause')
+              } else {
+                await test('performance', 'restart')
+                await test('maven-catalog')
+              }
+            } finally {
+              if (server.exitCode === null) {
+                if (windows) server.stdin.end('stop\n')
+                else server.kill('SIGTERM')
+              }
+              const [code, signal] = await exit
+              assert(windows ? code === 0 : [0, 143].includes(code) || signal === 'SIGTERM')
+              assert(!existsSync(join(data, 'postgres', 'postmaster.pid')))
+            }
+          }
+          await cycle(true)
+          await cycle(false)
+          JS

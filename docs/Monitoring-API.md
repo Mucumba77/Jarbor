@@ -1,4 +1,4 @@
-# Depot 0.8 · Monitoring
+# Jarbor 2.7 · Monitoring
 
 [Dashboard](Monitoring.png) · [Meldungen](Meldungen.png) · [Betrieb](../README.md)
 
@@ -21,11 +21,23 @@ Alle folgenden Pfade beginnen mit `/api/v1/monitoring`. Anmeldung als Administra
 
 | Methode und Pfad | Ergebnis |
 | --- | --- |
-| GET auf dem Basispfad | Messzeit `time`, Version, Startzeit, Laufzeit, Bereitschaft, Ressourcen, Zähler, `series`, `repositories`, `errors`, `alerts` und `settings` |
+| GET auf dem Basispfad | Messzeit `time`, Version, Startzeit, Laufzeit, Bereitschaft, Ressourcen, Zähler, `series`, `repositories`, `errors`, `alerts`, `settings` und `performance` |
+| POST /index | POM-Auswertung mit `{"paused":true}` pausieren oder mit `{"paused":false}` fortsetzen. Erfolg liefert HTTP 204. |
 | GET /summary | `status` mit ok, warning oder critical und `unread` als Anzahl aktiver, noch unquittierter Meldungen |
 | GET /metrics | Prometheus-Textformat mit Typdeklarationen für Prozess, Speicher, globale Zähler und offene Meldungen |
 | PUT /settings | Alle Grenzwerte ersetzen, bei Erfolg HTTP 204 |
 | POST /alerts/{id}/ack | Aktive Meldung für alle Administratoren quittieren, bei Erfolg HTTP 204 |
+
+### Leistung
+
+[Desktop](2.7/1440-performance.png) · [Mobil](2.7/390-performance.png) · [OpenAPI](OpenAPI-2.7.json)
+
+Das Objekt `performance` ist Teil der vollständigen Dashboard-Antwort. Die Kurzabfrage und die Prometheus-Ausgabe bleiben unverändert.
+
+- `index.total` zählt physische Haupt-POMs. `pending` zählt noch offene Dateien. Von den bearbeiteten POMs sind `partial` nur teilweise ausgewertet und `failed` fehlgeschlagen. Solche Lücken sind bei der Verwendungsanalyse zu berücksichtigen.
+- `index.paused` gilt für alle Repositories. Eine laufende Gruppe von höchstens 64 POMs darf abschließen. Während der Pause sind neue Dateien suchbar. Nach Fortsetzung holt der Dienst die offenen Auswertungen nach. Ein Neustart erhält die Pause. Diese betriebliche Einstellung ist kein Bestandteil einer exportierten Datensicherung. Wiederholte Anweisungen mit demselben Wert haben keine weitere Wirkung. Änderungen erscheinen als `PAUSE_INDEX` und `RESUME_INDEX` im Admin-Protokoll. Zusätzliche Felder oder ein falscher Datentyp ergeben HTTP 400.
+- `requests` zählt protokollierte GET und HEAD im Fenster `windowMinutes` von 60 Minuten, begrenzt auf die letzten 100.000 Einträge der Abrufdiagnose. `cache` zählt nur erfolgreiche Antworten mit HTTP 2xx. Die Quote ist `hits / (hits + remote)`. Bei Nenner null gibt es keine Quote. `offline` und `stale` stehen separat. Lokale Dateien und zusammengeführte Metadaten zählen nicht zur Quote.
+- `slowCount` zählt auch fehlerhafte Abrufe ab `slowThresholdMs` von 1.000 ms. `slow` enthält die fünf längsten, bei gleicher Dauer zuerst die jüngste Protokoll-ID. Die Diagnose öffnet über `requestId`. Der Kurzbericht enthält weder Pfade noch Konten oder Quell-URLs.
 
 Das Dashboard aktualisiert sich alle 15 Sekunden, die Kurzabfrage alle 30 Sekunden. In ausgeblendeten Tabs ruhen die automatischen Abfragen. Hintergrundabfragen erhalten eine inaktive Sitzung nicht dauerhaft aufrecht. Der Server prüft auch ohne Browser etwa alle 30 Sekunden. Jede Messung bewertet den Zustand erneut. Das Dashboard aggregiert den aktiven Dateibestand aus der Datenbank. Die Kurzabfrage und die Prometheus-Ausgabe benötigen diese Summen nur für Repositories mit Quote.
 

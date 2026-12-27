@@ -1,0 +1,105 @@
+/* Keep the index and cache scales aligned even when the sidebar is collapsed. */
+.monitor-performance {
+  container-type:inline-size;
+  --perf-inset:20px;
+}
+.perf-overview {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  padding-block:16px 20px;
+  border-top:1px solid var(--line);
+}
+.perf-overview>div {padding-inline:var(--perf-inset)}
+.perf-cache {border-left:1px solid var(--line)}
+.perf-head,.perf-value,.perf-legend,.perf-legend>span {
+  display:flex;
+  align-items:center;
+  gap:6px 12px;
+  flex-wrap:wrap;
+}
+.perf-head {justify-content:space-between;min-height:40px}
+.monitor-performance h3 {font-size:14px;letter-spacing:-.01em}
+.perf-head .secondary {padding-inline:12px}
+.perf-value {
+  margin:8px 0;
+  align-items:baseline;
+  color:var(--muted);
+  font-size:13px;
+  gap:2px 8px;
+}
+.perf-value strong {
+  font-size:23px;
+  font-weight:640;
+  line-height:1.35;
+  letter-spacing:-.03em;
+  color:var(--text);
+}
+.perf-index progress,.perf-bar {
+  width:100%;
+  height:7px;
+  background:var(--line);
+  border-radius:3px;
+  overflow:hidden;
+  margin:9px 0 11px;
+}
+.perf-index progress {display:block;appearance:none;border:0}
+.perf-index progress::-webkit-progress-bar {background:var(--line)}
+.perf-index progress::-webkit-progress-value {background:var(--accent)}
+.perf-index progress::-moz-progress-bar {background:var(--accent)}
+.perf-bar {display:flex}
+.perf-hit {--segment:var(--ok)}
+.perf-remote {--segment:var(--blue)}
+.perf-bar span,.perf-legend>span::before {background:var(--segment)}
+.perf-legend {gap:4px 18px;font-size:12.5px}
+.perf-legend>span {flex-wrap:nowrap;gap:7px}
+.perf-legend>span::before {content:"";flex:none;width:8px;height:8px;border-radius:2px}
+.perf-overview .hint+.hint,.perf-legend+.hint {margin-top:5px}
+.perf-empty {font-size:13px;line-height:1.55;margin-top:8px}
+.perf-slow {padding:17px var(--perf-inset);border-top:1px solid var(--line)}
+.perf-slow>h3+.hint {margin-top:3px}
+.perf-slow ol {margin:14px 0 -7px;padding:0;list-style:none}
+.perf-slow li {
+  display:grid;
+  grid-template-columns:6.5rem minmax(0,1fr) max-content;
+  align-items:center;
+  gap:6px 20px;
+  padding:12px 0;
+  border-top:1px solid var(--line);
+}
+.perf-slow li>strong {font-size:15px;position:relative;padding-bottom:8px}
+.perf-slow li>strong::before,.perf-slow li>strong span {
+  position:absolute;
+  inset: auto 0 0;
+  border-radius:2px;
+  height:3px;
+}
+.perf-slow li>strong::before {content:"";background:var(--line)}
+.perf-slow li>strong span {min-width:1px;background:var(--warn)}
+.perf-slow li code {font-size:13px}
+.perf-slow li .hint {margin-top:3px;font-size:12px}
+.perf-slow .retrieval-jump {min-height:36px}
+.perf-slow .retrieval-jump svg {width:15px;height:15px}
+@media(max-width:840px) {
+  .monitor-performance {--perf-inset:16px}
+  .perf-head .secondary,.perf-slow .retrieval-jump {min-height:44px}
+}
+@container (max-width:660px) {
+  .perf-overview {grid-template-columns:minmax(0,1fr);row-gap:16px}
+  .perf-cache {padding-top:16px;border-top:1px solid var(--line);border-left:none}
+  .perf-head {min-height:0}
+  .perf-slow li {grid-template-columns:5rem minmax(0,1fr) max-content;gap:6px 14px}
+}
+@container (max-width:490px) {
+  .perf-head .secondary {padding-inline:9px;gap:6px}
+  .perf-slow li {grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+  .perf-slow li>strong {width:5.5rem;max-width:100%}
+  .perf-slow li>div {grid-column:1/-1}
+  .perf-slow li .hint {text-wrap:balance}
+  .perf-slow .retrieval-jump {grid-area:1/2}
+}
+@media(forced-colors:active) {
+  .perf-index progress {appearance:auto}
+  .perf-hit {--segment:Highlight}
+  .perf-remote {--segment:CanvasText}
+  .perf-bar span,.perf-legend>span::before {forced-color-adjust:none}
+}

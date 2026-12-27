@@ -1,4 +1,8 @@
 export type RepoType = 'local' | 'remote' | 'virtual'
+export const retrievalOutcomes = {
+  LOCAL:'Lokaler Bestand', CACHE:'Cache-Treffer', OFFLINE:'Nur Cache', REMOTE:'Remote-Abruf',
+  STALE:'Veralteter Cache', MERGED:'Metadaten kombiniert', MISS:'Nicht gefunden', DENIED:'Abgelehnt', ERROR:'Fehler'
+}
 export type Role = 'admin' | 'deploy' | 'read' | 'scoped'
 export type User = {username:string,role:Role}
 export type Group = {name:string,description:string,members:string[],revision:number}

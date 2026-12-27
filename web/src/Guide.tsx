@@ -18,7 +18,7 @@ export const guide = {
   tokens:['Automatisierung anbinden','Verwende für die CI einen eigenen, befristeten Zugang. Kopiere den Wert direkt nach dem Erstellen in die Geheimnisverwaltung der Pipeline. Für die Weboberfläche genügt dein persönliches Konto.','Zugriffstokens verwalten','CI Zugang Token widerrufen erstellen'],
   storage:['Platz schaffen','Leere den Papierkorb erst, wenn du keine Dateien daraus mehr benötigst. Neu verwaiste Binärobjekte bleiben für die Haltefrist geschützt. Danach gibt die Bereinigung unter „Verwaiste Objekte“ Speicher frei.','Speicher prüfen','Bereinigung Quoten Limit Automatik verwaiste Objekte'],
   backups:['Eine Sicherung prüfen','Erstelle eine Sicherung und prüfe das Archiv im Verlauf. Die Wiederherstellung erzeugt einen separaten Datenordner. Der Wechsel auf diesen Stand erfolgt auf dem Server.','Sicherungen öffnen','Backup Restore Archiv Zeitplan Wiederherstellen'],
-  monitoring:['Eine Störung eingrenzen','Öffne die aktive Meldung und prüfe den betroffenen Messwert. Bei Maven-Fehlern führt „Abruf prüfen“ zur Suche nach der Anfrage-ID. Quittieren bestätigt nur die Kenntnisnahme.','Monitoring öffnen','Fehler Alarm Meldung Status Diagnose Grenzwerte'],
+  monitoring:['Eine Störung eingrenzen','Öffne die aktive Meldung und prüfe den betroffenen Messwert. Quittieren bestätigt nur die Kenntnisnahme. Unter „Leistung“ siehst du den POM-Index und die Cachetreffer. Bei langsamen und fehlerhaften Maven-Abrufen führt „Abruf prüfen“ zur Anfrage-ID.','Monitoring öffnen','Fehler Alarm Meldung Status Diagnose Grenzwerte'],
   retrievals:['Eine Anfrage nachvollziehen','Suche nach der Anfrage-ID aus dem Antwortheader X-Request-Id. Öffne den Eintrag, um die damals geprüften Quellen und Regeln zu sehen. Der JSON-Bericht enthält Kontonamen und Pfade.','Abrufe ansehen','Anfrage-ID Fehler Diagnose Verlauf Cache Quelle Suchweg Protokoll JSON Bericht'],
   operations:['Den Server vorbereiten','Vergleiche die aktuellen Pfade mit den Beispielen in der Anleitung. Die Befehle führst du auf dem Server aus. Halte die Anleitung vor einem Neustart offline bereit.','Serverbetrieb öffnen','Installation Dienst HTTPS Zertifikat Update Linux Windows']
 } as const
@@ -32,7 +32,7 @@ const tasks:Partial<Record<Page,Tip[]>>={
   tokens:[['Token erstellen','create','Technischen Zugang für eine Pipeline erstellen']],
   backups:[['Sicherungsverlauf','archives','Archiv prüfen oder wiederherstellen'],['Zeitplan bearbeiten','schedule','Automatische Sicherung einrichten']],
   storage:[['Integritätsprüfung','integrity','Größe und SHA-256 prüfen, Zeitplan bearbeiten und JSON-Berichte aus dem Prüfverlauf laden'],['Repository-Quoten','quotas','Speicherlimit eines Repositories ändern'],['Haltefrist ändern','hold','Schutzdauer für verwaiste Binärobjekte und Automatik einstellen']],
-  monitoring:[['Fehlerprotokoll','errors','Fehlgeschlagene Anfragen und IDs ansehen'],['Grenzwerte einstellen','thresholds','Wann soll Jarbor eine Meldung anzeigen?']],
+  monitoring:[['Leistung','performance','POM-Index pausieren oder fortsetzen, Cachetreffer und langsame Abrufe prüfen'],['Fehlerprotokoll','errors','Fehlgeschlagene Anfragen und IDs ansehen'],['Grenzwerte einstellen','thresholds','Wann soll Jarbor eine Meldung anzeigen?']],
   operations:[['HTTPS einrichten','https','Anleitung zu Zertifikat und Verbindung'],['Jarbor aktualisieren','update','Anleitung für ein Update auf dem Server']]
 }
 const related:Record<Page,Page[]>={
@@ -64,7 +64,7 @@ export function useIntent(page:Page,open:(action:string)=>void,ready=true,accept
 
 const sections={
   storage:{cleanup:'Bereinigung',integrity:'Integritätsprüfung',quotas:'Repository-Quoten'},
-  monitoring:{traffic:'HTTP-Verlauf',usage:'Zugriffe je Repository',errors:'Fehlerprotokoll'},
+  monitoring:{performance:'Leistung',traffic:'HTTP-Verlauf',usage:'Zugriffe je Repository',errors:'Fehlerprotokoll'},
   backups:{archives:'Sicherungsverlauf',jobs:'Aufträge'}
 }
 

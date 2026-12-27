@@ -130,7 +130,7 @@ class Connections {
         conn.setUseCaches(false);
         conn.setConnectTimeout(Math.min(10000,opts.timeoutSeconds()*1000));
         conn.setReadTimeout(opts.timeoutSeconds()*1000);
-        conn.setRequestProperty("User-Agent","Jarbor/2.6 (Maven repository)");
+        conn.setRequestProperty("User-Agent","Jarbor/2.7 (Maven repository)");
         if(!opts.certificate().isEmpty()){
             try {conn.setSSLSocketFactory(trust(opts.certificate()));}
             catch(IOException e){throw new SSLException("Zertifikatsprofil nicht lesbar",e);}

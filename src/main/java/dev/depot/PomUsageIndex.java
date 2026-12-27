@@ -92,21 +92,26 @@ class PomUsageIndex {
     }
 
     private boolean batch(){
+        if(c.db.queryForObject("select paused from pom_worker",Boolean.class))return false;
         var next=c.db.query("select "+Storage.SUMMARY+" from artifacts where (usage_state is null or usage_format is null) and "+POMS+
                 " order by repo,path limit ?",Storage::row,BATCH);
-        for(var item:next){
-            if(worker.isShutdown())return false;
-            gate.beginSnapshot();
-            try{
+        if(next.isEmpty())return false;
+        // A repair may change the state of a corrupt blob without changing its expected hash.
+        gate.beginSnapshot();
+        try{
+            var updates=new ArrayList<Object[]>(next.size());
+            for(var item:next){
+                if(worker.isShutdown())return false;
                 var result=read(item);
                 String json=result.entries.isEmpty()?null:Catalog.json.valueToTree(result.entries).toString();
-                // The path can be replaced, moved or deleted during parsing.
-                c.db.update("""
+                updates.add(new Object[]{result.state,json,item.repo(),item.path(),item.sha256(),item.size()});
+            }
+            // Never hold row locks while parsing. Ignore paths replaced, moved or deleted during this batch.
+            c.db.batchUpdate("""
                     update artifacts set usage_state=?,usage_edges=?::jsonb,usage_format=2
                     where repo=? and path=? and sha256=? and size=? and (usage_state is null or usage_format is null)
-                    """,result.state,json,item.repo(),item.path(),item.sha256(),item.size());
-            }finally{gate.endSnapshot();}
-        }
+                    """,updates);
+        }finally{gate.endSnapshot();}
         return next.size()==BATCH;
     }
 }

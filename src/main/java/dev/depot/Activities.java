@@ -67,6 +67,8 @@ class Activities {
         entry("BACKUP_SCHEDULE","Sicherungsplan geändert"),
         entry("BACKUP_FAILED","Sicherungsauftrag fehlgeschlagen"),
         entry("MONITOR_SETTINGS","Monitoring-Grenzwerte geändert"),
+        entry("PAUSE_INDEX","POM-Index pausiert"),
+        entry("RESUME_INDEX","POM-Index fortgesetzt"),
         entry("ACK_ALERT","Meldung quittiert"),
         entry("PUBLISH_BUILD","Build registriert"),
         entry("PROMOTE_BUILD","Build freigegeben"),

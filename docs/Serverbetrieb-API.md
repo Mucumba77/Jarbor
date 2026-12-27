@@ -1,6 +1,6 @@
 # Jarbor 2.6 · Serverbetrieb
 
-[OpenAPI](OpenAPI-2.6.json) · [Serveransicht](2.6/1440-operations.png) · [HTTPS](HTTPS.png) · [Update](Update.png) · [Betriebsanleitung](../README.md#installation-und-serverbetrieb)
+[OpenAPI](OpenAPI-2.7.json) · [Serveransicht](2.6/1440-operations.png) · [HTTPS](HTTPS.png) · [Update](Update.png) · [Betriebsanleitung](../README.md#installation-und-serverbetrieb)
 
 ## Serverstand abfragen
 

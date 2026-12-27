@@ -30,10 +30,11 @@ class MavenCoordinatesTest {
         assertEquals(Map.of("artifactId","PoRt","extension","tar.gz"),filters);
         var args=new ArrayList<Object>();
         MavenCoordinates.condition(filters,false,args);
-        assertEquals(List.of("port","tar.gz"),args);
+        assertEquals(List.of("%port%","tar.gz"),args);
+        assertEquals("%foo!_!!1!%\\%",MavenCoordinates.contains("FOO_!1%\\"));
         args.clear();
         MavenCoordinates.condition(filters,true,args);
-        assertEquals(List.of("{\"artifactId\":\"PoRt\",\"extension\":\"tar.gz\"}"),args);
+        assertEquals(List.of("PoRt","{\"artifactId\":\"PoRt\",\"extension\":\"tar.gz\"}"),args);
     }
     @Test void invalidFiltersAreBadRequests(){
         for(String q:List.of("::::","a:b:c:d:e:f",":a/b","::::.jar",":x%","x:"+"a".repeat(513))){

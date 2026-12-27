@@ -15,6 +15,8 @@ import static org.springframework.http.HttpStatus.*;
 
 @Service
 class Storage {
+    // One writer process per store. Only serialize the final rename for the same hash stripe.
+    private final Object[] publication=java.util.stream.IntStream.range(0,256).mapToObj(i->new Object()).toArray();
     record Item(String repo,String path,long size,String sha256,String sha1,String md5,String sha512,Instant created,
                 @JsonIgnore String propertyJson,@JsonIgnore UUID propertyRevision) {
         Item(String repo,String path,long size,String sha256,String sha1,String md5,String sha512,Instant created){
@@ -103,11 +105,10 @@ class Storage {
             }
             Path target=file(item);
             Files.createDirectories(target.getParent());
-            if(!Files.exists(target)){
-                try {Files.move(tmp,target,StandardCopyOption.ATOMIC_MOVE);}
-                catch(FileAlreadyExistsException ignored) { /* Another path published identical bytes. */ }
+            synchronized(publication[Integer.parseInt(item.sha256(),0,2,16)]){
+                if(!Files.exists(target)) Files.move(tmp,target,StandardCopyOption.ATOMIC_MOVE);
+                if(Files.size(target)!=size) throw new IOException("Inkonsistenter Objektspeicher");
             }
-            if(Files.size(target)!=size) throw new IOException("Inkonsistenter Objektspeicher");
             return item;
         } finally {Files.deleteIfExists(tmp);}
     }

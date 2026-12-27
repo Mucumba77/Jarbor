@@ -4,6 +4,7 @@ import { AlertTriangle, Bell, Check, CheckCircle2, CircleAlert, Clock3, Cpu, Dat
 import { message, RequestError, watchVisible, type Overview, type RepoType, type Session } from './api'
 import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, SearchBox, bytes, number, repoTypes, type Workspace } from './shared'
 import './monitoring.css'
+import { Performance, type PerformanceReport } from './Performance'
 
 export type MonitoringSummary={status:'ok'|'warning'|'critical',unread:number}
 type Settings={revision:string,heapPercent:number,diskPercent:number,quotaPercent:number,failures:number,backupHours:number}
@@ -19,7 +20,7 @@ type Source=Traffic & {key:string,type:RepoType,enabled:boolean,files:number,byt
 type Report=MonitoringSummary & Traffic & {
   time:string,started:string,uptimeSeconds:number,version:string,ready:boolean,databaseMs:number|null,storeReady:boolean,
   cpuPercent:number|null,heapBytes:number,heapMaxBytes:number,freeBytes:number,totalBytes:number,threads:number,backupAt:string|null,
-  series:Sample[],repositories:Source[],alerts:Alert[],errors:Failure[],settings:Settings
+  series:Sample[],repositories:Source[],alerts:Alert[],errors:Failure[],settings:Settings,performance:PerformanceReport
 }
 
 const health={ok:'Normal',warning:'Warnung',critical:'Kritisch'}
@@ -420,6 +421,7 @@ export function Monitoring({api,info,refresh,notify,publishSummary}:Workspace & 
         </div>
         <Alerts data={data} api={api} stale={!!error} changed={()=>changed('Meldung quittiert. Der Zustand wird weiter überwacht.')}/>
         <Resources data={data}/>
+        <Performance data={data.performance} api={api} reload={reload} stale={!!error}/>
         <History data={data}/>
         <RepositoryStats data={data}/>
         <ErrorLog errors={data.errors}/>

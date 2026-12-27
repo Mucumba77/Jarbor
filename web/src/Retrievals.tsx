@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ChevronRight, RefreshCw, Route, SlidersHorizontal } from 'lucide-react'
-import { message, type RepoType, type Session } from './api'
+import { message, retrievalOutcomes as outcomes, type RepoType, type Session } from './api'
 import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, IconButton, SearchBox, date, number, repoTypes, type Workspace } from './shared'
 import { AppliedFilters, day, ExportButton, LogPages, parameters, zone } from './LogControls'
 import './retrievals.css'
 
-const outcomes = {
-  LOCAL:'Lokaler Bestand', CACHE:'Cache-Treffer', OFFLINE:'Nur Cache', REMOTE:'Remote-Abruf',
-  STALE:'Veralteter Cache', MERGED:'Metadaten kombiniert', MISS:'Nicht gefunden', DENIED:'Abgelehnt', ERROR:'Fehler'
-}
 const decisions:Record<string,string> = {
   ...outcomes, NEGATIVE:'Treffer im Negativcache', OFFLINE_MISS:'Offline und nicht im Cache',
   DISABLED:'Deaktiviert', FILTERED:'Pfad ausgeschlossen', PRIVATE:'Interne Gruppe', ACCEPTED:'Anfrage angenommen'

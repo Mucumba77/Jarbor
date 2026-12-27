@@ -1,5 +1,5 @@
 // Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 2.6.0> [trusted unpacked Depot 2.5.0]
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 2.7.0> [trusted unpacked Jarbor 2.6.0]
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
@@ -15,7 +15,7 @@ assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length)
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='2.5.0',toVersion='2.6.0'
+const fromVersion='2.6.0',toVersion='2.7.0'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
 const source=await realpath(process.argv[2])
 const previous=process.argv[3]?await realpath(process.argv[3]):null
@@ -376,7 +376,7 @@ async function verifyFallback(headers){
   await get('/artifactory/'+repo+'/'+hiddenPath,reader,404)
   assert.equal(await get('/artifactory/'+repo+'/'+path,ci),pom)
   await get('/artifactory/'+repo+'/'+hiddenPath,ci,404)
-  console.log('Depot '+fromVersion+' mit separater Rücksicherung, Pfadgrenzen, Eigenschaften, Builds und Dateien OK')
+  console.log('Jarbor '+fromVersion+' mit separater Rücksicherung, Pfadgrenzen, Eigenschaften, Builds und Dateien OK')
 }
 
 async function checkLaunchers(){
@@ -395,7 +395,7 @@ async function checkLaunchers(){
 let safe=true
 async function cycle(first,{root=program,database=data,rollback=false,launcher=false}={}) {
   const old=rollback||!!previous&&first
-  const brand=old?'Depot':'Jarbor'
+  const brand='Jarbor'
   const currentEnv={...env,DEPOT_DATA:database}
   // The Windows host uses its normal console-test entry point. For the extra CMD smoke
   // test, request the private stdin stop protocol, without registering an OS service.
@@ -420,14 +420,12 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
     assert.equal(home.status,200)
     const html=await home.text()
     assert(html.includes('<title>'+brand),'Falscher Produkttitel')
-    if(!old){
-      assert(html.includes('href="/jarbor-icon.svg"'))
-      for(const path of ['/jarbor.svg','/jarbor-icon.svg']){
-        const icon=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(6000)})
-        assert.equal(icon.status,200)
-        assert.match(icon.headers.get('content-type')||'',/^image\/svg\+xml\b/)
-        assert.match(await icon.text(),/<title[^>]*>Jarbor<\/title>/)
-      }
+    assert(html.includes('href="/jarbor-icon.svg"'))
+    for(const path of ['/jarbor.svg','/jarbor-icon.svg']){
+      const icon=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(6000)})
+      assert.equal(icon.status,200)
+      assert.match(icon.headers.get('content-type')||'',/^image\/svg\+xml\b/)
+      assert.match(await icon.text(),/<title[^>]*>Jarbor<\/title>/)
     }
     assert.equal((await (await call('auth/status')).json()).setup,first)
     const headers={'Content-Type':'application/json','X-Depot-UI':'1',Origin:base}
@@ -437,10 +435,8 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
     const info=await (await call('operations',{headers})).json()
     assert.equal(info.version,old?fromVersion:toVersion)
     assert.equal(info.platform,windows?'windows':'linux')
-    if(!old){
-      assert.equal(info.product,'Jarbor')
-      assert.equal(info.serviceName,windows?'Depot':'depot.service')
-    }
+    assert.equal(info.product,brand)
+    assert.equal(info.serviceName,windows?'Depot':'depot.service')
     assert(info.ready && !info.externalDatabase && !info.https)
     assert.equal(info.mode,windows?'windows-service':'console')
     assert.equal(await realpath(info.dataPath),database)
@@ -474,7 +470,7 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
     await available(55438)
     safe=true
   }
-  console.log(brand+' · '+(launcher?(windows?'Jarbor.cmd':'jarbor'):basename(command))+
+  console.log(brand+' '+(old?fromVersion:toVersion)+' · '+(launcher?(windows?'Jarbor.cmd':'jarbor'):basename(command))+
     (first?' · Ersteinrichtung und Stopp OK':' · Neustart, Anmeldung und Stopp OK'))
 }
 try {
@@ -482,6 +478,7 @@ try {
   if(previous)await setup(previous,'verify')
   await setup(previous||source,'install',program)
   await setup(program,'verify')
+  await checkLaunchers()
   await mkdir(data,{mode:0o700})
   await writeFile(join(data,'server.properties'),'port='+port+'\n')
   await setup(program,'check',data)
@@ -499,7 +496,7 @@ try {
     assert.deepEqual(await readFile(join(oldProgram,'files.sha256')),await readFile(join(previous,'files.sha256')))
     await cycle(false)
   }
-  await checkLaunchers()
+  if(previous)await checkLaunchers()
   await cycle(false)
   await setup(program,'verify')
   if(previous){

@@ -19,7 +19,7 @@ import static dev.depot.HistoryFilters.*;
 class Retrievals {
     static final int DAYS=30, MAX_ENTRIES=100_000;
     private static final String RETAINED="time >= now() - interval '"+DAYS+" days'";
-    private static final String VISIBLE=RETAINED+" and id > (select coalesce(max(id),0)-"+MAX_ENTRIES+" from retrievals)";
+    static final String VISIBLE=RETAINED+" and id > (select coalesce(max(id),0)-"+MAX_ENTRIES+" from retrievals)";
     private static final Set<String> FILTERS=Set.of("requestId","q","actor","method","repo","source",
             "path","status","outcome","from","to","before","limit");
     private static final Set<String> OUTCOMES=Set.of("LOCAL","CACHE","OFFLINE","REMOTE","STALE","MERGED","MISS","DENIED","ERROR");

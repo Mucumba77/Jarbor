@@ -59,6 +59,10 @@ record MavenCoordinates(String groupId,String artifactId,String version,String c
         return result;
     }
 
+    static String contains(String value){
+        return "%"+value.toLowerCase(Locale.ROOT).replace("!","!!").replace("%","!%").replace("_","!_")+"%";
+    }
+
     static String condition(Map<String,String> filters,boolean exact,List<Object> args){
         if(filters.isEmpty()) return "";
         StringBuilder where=new StringBuilder();
@@ -66,14 +70,21 @@ record MavenCoordinates(String groupId,String artifactId,String version,String c
             String field=entry.getKey(),value=entry.getValue();
             require(FIELDS.contains(field) && value.matches("[a-zA-Z0-9_+@.~\\-]{1,512}")
                     && !(field.equals("extension") && value.startsWith(".")),"Ungültiges Maven-Suchfeld.");
-            if(!exact){
+            if(!exact && !(field.equals("artifactId") || field.equals("groupId"))){
                 where.append(" and strpos(lower(maven->>'").append(field).append("'),?)>0");
                 args.add(value.toLowerCase(Locale.ROOT));
+            }else if(!exact){
+                where.append(" and lower(maven->>'").append(field).append("') like ? escape '!'");
+                args.add(contains(value));
+            }else if(field.equals("artifactId")){
+                // Give selective GAV queries a btree lookup even when other JSON keys are very common.
+                where.append(" and maven->>'artifactId'=?");
+                args.add(value);
             }
         }
         if(!exact) return where.toString();
         args.add(Catalog.json.valueToTree(filters).toString());
-        return " and maven @> ?::jsonb";
+        return where+" and maven @> ?::jsonb";
     }
 }
 

@@ -29,7 +29,9 @@ const editors = {
   users:'Benutzer anlegen', groups:'Gruppe anlegen', permissions:'Zugriff prüfen',
   tokens:'Token erstellen', storage:'Automatik einstellen', backups:'Zeitplan bearbeiten', monitoring:'Grenzwerte'
 }
-const sections={storage:['cleanup','integrity','quotas'], monitoring:['traffic','usage','errors'], backups:['archives','jobs']}
+const sections={storage:['cleanup','integrity','quotas'], monitoring:[
+  ...(['guided','ux2'].includes(env.DEPOT_UX_BASELINE)?[]:['performance']),'traffic','usage','errors'
+], backups:['archives','jobs']}
 const browser = await chromium.launch({
   headless:true, channel:env.DEPOT_BROWSER || 'chrome',
   env:Object.fromEntries(Object.entries(env).filter(([key])=>!key.startsWith('DEPOT_')))

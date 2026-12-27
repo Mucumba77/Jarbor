@@ -17,6 +17,13 @@ class ArtifactUsage {
     record Build(UUID id,String name,String number,Instant created,String actor){}
     record Project(String repo,String path,String sha256,String groupId,String artifactId,String version,List<String> scopes){}
     record Coverage(long total,long pending,long failed,long partial){}
+    static Coverage coverage(org.springframework.jdbc.core.JdbcTemplate db,String visible,List<Object> args){
+        return db.queryForObject("""
+                select count(*), count(*) filter(where usage_state is null or usage_format is null),
+                  count(*) filter(where usage_format=2 and usage_state='failed'),
+                  count(*) filter(where usage_format=2 and usage_state='partial')
+                """+visible,(r,i)->new Coverage(r.getLong(1),r.getLong(2),r.getLong(3),r.getLong(4)),args.toArray());
+    }
     @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     record Usage(long buildCount,long pomCount,Coverage coverage,List<Build> builds,List<Project> poms,
                  Integer transitiveCount,Boolean truncated,List<TransitiveUsage.Chain> transitive){}
@@ -79,11 +86,7 @@ class ArtifactUsage {
 
         args.clear();
         String visible=" from artifacts where "+PomUsageIndex.POMS+" and "+c.visible(null,args,user.rights());
-        var coverage=c.db.queryForObject("""
-                select count(*), count(*) filter(where usage_state is null or usage_format is null),
-                  count(*) filter(where usage_format=2 and usage_state='failed'),
-                  count(*) filter(where usage_format=2 and usage_state='partial')
-                """+visible,(r,i)->new Coverage(r.getLong(1),r.getLong(2),r.getLong(3),r.getLong(4)),args.toArray());
+        var coverage=coverage(c.db,visible,args);
         var coordinates=MavenCoordinates.of(path);
         if(coordinates==null)return new Usage(count,0,coverage,reports,List.of(),
                 expand?0:null,expand?false:null,expand?List.of():null);

@@ -258,3 +258,8 @@ create index if not exists retrievals_by_repo on retrievals(repo,id desc);
 create index if not exists retrievals_by_path on retrievals(path,id desc);
 create index if not exists retrievals_by_source on retrievals using gin(sources jsonb_path_ops);
 
+create table if not exists pom_worker (
+ singleton boolean primary key default true check(singleton), paused boolean not null default false
+);
+insert into pom_worker(singleton) values(true) on conflict do nothing;
+
