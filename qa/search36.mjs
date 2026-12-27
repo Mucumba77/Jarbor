@@ -344,9 +344,17 @@ async function exercise(width,height,seeded){
       await page.locator('.file-counter',{hasText:'1 Treffer'}).waitFor()
       assert.equal(await rows.count(),1)
       assert.equal(await hits.locator('.source-link').innerText(),repo)
+      // The old and refreshed pages both have one matching row. Wait for the new
+      // query before reading the table so the previous row cannot satisfy waitFor.
+      const refreshed=page.waitForResponse(response=>{
+        const url=new URL(response.url())
+        return url.pathname===files&&!url.searchParams.has('fileName')&&url.searchParams.get('artifactId')===name
+      })
       await button('Weitere Filter entfernen',chips).click()
+      assert.equal((await refreshed).status(),200)
       await hits.first().waitFor()
       assert.equal(await rows.count(),1)
+      assert.equal(await hits.locator('.source-link').innerText(),repo)
       assert.equal(await chips.count(),0)
     }
     if(width===320){

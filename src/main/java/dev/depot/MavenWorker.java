@@ -42,7 +42,8 @@ final class MavenWorker implements ModelResolver {
         var p=input.project().pom();
         models.put(key(p),input.project());
         session.setOffline(true).setIgnoreArtifactDescriptorRepositories(true)
-                .setConfigProperty(ConflictResolver.CONFIG_PROP_VERBOSE,true)
+                .setConfigProperty(ConflictResolver.CONFIG_PROP_VERBOSE,
+                        input.target()==null?ConflictResolver.Verbosity.FULL:ConflictResolver.Verbosity.STANDARD)
                 .setConfigProperty(DependencyManagerUtils.CONFIG_PROP_VERBOSE,true);
     }
     public static void main(String[] args)throws IOException{
@@ -210,7 +211,11 @@ final class MavenWorker implements ModelResolver {
         var req=new CollectRequest().setRootArtifact(artifact).setDependencies(descriptor.getDependencies())
                 .setManagedDependencies(descriptor.getManagedDependencies()).setRequestContext("project");
         var collector=new DfDependencyCollector(new DefaultRemoteRepositoryManager(),this::describe,this::range);
-        return report(collector.collectDependencies(session,req).getRoot());
+        var resolved=collector.collectDependencies(session,req).getRoot();
+        if(input.target()==null)
+            return Report.graph(DependencyGraph.project(resolved,input.scope(),List.copyOf(profiles),
+                    a->models.get(key(a)).pom()));
+        return report(resolved);
     }
 
     private boolean matches(Artifact a){
@@ -270,6 +275,6 @@ final class MavenWorker implements ModelResolver {
             Collections.reverse(steps);
         }
         return new Report(status,selected,scope,steps,List.copyOf(profiles),List.of(),graph.size(),
-                List.copyOf(omitted),models.values().stream().map(Document::pom).toList(),graph);
+                List.copyOf(omitted),models.values().stream().map(Document::pom).toList(),graph,null);
     }
 }

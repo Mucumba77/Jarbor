@@ -1,6 +1,12 @@
-# Jarbor 3.6.0
+# Jarbor 3.7.0
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Für externe Maven-Quellen, Webhooks und die optionale Firmenanmeldung muss der jeweilige Dienst erreichbar sein.
+
+## Neu in 3.7
+
+Öffne unter **Abhängigkeiten** eine Projekt-POM und wähle **Graph & Konflikte → Graph erstellen**. Klappe einen als **Verworfen** markierten Eintrag auf, um die beiden Pfade von der Projekt-POM bis zu den konkurrierenden Versionen zu vergleichen. Mit Profilen, Properties und Scope kannst du verschiedene Projektkonfigurationen prüfen. Jarbor verwendet dafür die lesbaren POMs im Bestand.
+
+[Abhängigkeitsgraph und API](docs/Abhaengigkeitsgraph.md) · [Prüfbericht](docs/QS-3.7.0.md) · [OpenAPI](docs/OpenAPI-3.7.json)
 
 ## Neu in 3.6
 
@@ -239,7 +245,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-3.6.0-linux-x64.tar.gz
+tar -xzf Jarbor-3.7.0-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -316,7 +322,7 @@ tls=true
 
 ### Update und Rückkehr zum vorherigen Stand
 
-Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0 und 3.6.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
+Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0, 3.6.0 und 3.7.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
 
 1. Schreibzugriffe und Jobs anhalten. Aktuelle Sicherung unter **Sicherungen** erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` unter dem Datenordner liegen. Beide zusätzlich geschützt separat aufbewahren.
 2. Programm und Datenbank vollständig stoppen. Den gesamten Datenordner einschließlich versteckter Dateien im gestoppten Zustand separat sichern. Den tatsächlichen Programm- und Datenpfad aus **Serverbetrieb** verwenden. Der Assistent kann die Zuordnung dieser beiden Pfade und die Aktualität des letzten Backups nicht selbst feststellen.
@@ -618,9 +624,9 @@ Die Pakete erstellt `python packaging/package.py` mit Python ab 3.11 und einem C
 
 ### Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.6.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.7.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.6.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.7.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 

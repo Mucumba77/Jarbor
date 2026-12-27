@@ -2,7 +2,7 @@
 
 [Anleitung](../README.md) · [Verwendungsanalyse](Verwendungsanalyse-API.md) · [OpenAPI](OpenAPI-2.5.json) · [Prüfbericht](QS-2.5.0.md)
 
-Seit Jarbor 2.8 lassen sich [mehrere Projekte gemeinsam prüfen](Auswirkungsanalyse-API.md). Die Einzelprüfung und die bestehenden Verweislisten bleiben verfügbar.
+Seit Jarbor 3.7 lässt sich der [Graph eines ganzen Projekts](Abhaengigkeitsgraph.md) ohne Auswahl einer Zieldatei prüfen. Seit Jarbor 2.8 lassen sich [mehrere Projekte gemeinsam prüfen](Auswirkungsanalyse-API.md). Die Einzelprüfung und die bestehenden Verweislisten bleiben verfügbar.
 
 ## Welche Version verwendet das Hafenportal?
 

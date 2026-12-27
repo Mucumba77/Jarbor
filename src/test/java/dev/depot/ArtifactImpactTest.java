@@ -44,7 +44,7 @@ class ArtifactImpactTest {
     private static ArtifactImpact.Result model(String status,Ref source){
         var q=ArtifactImpact.batch(batch(PROJECT)).requests().getFirst();
         var pom=new Pom(source.repo(),source.path(),source.sha256(),"org","base","1");
-        return ArtifactImpact.result(q,new Report(status,null,null,List.of(),List.of(),List.of(),0,List.of(),List.of(pom),List.of()));
+        return ArtifactImpact.result(q,new Report(status,null,null,List.of(),List.of(),List.of(),0,List.of(),List.of(pom),List.of(),null));
     }
     @Test void exactModelInputCountsEvenOutsideClasspath(){
         assertEquals("model",model("absent",TARGET).status());

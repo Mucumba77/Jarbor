@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronRight, Download, FileCode2, FolderOpen, Network, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronRight, Download, FileCode2, FolderOpen, GitFork, Network, Search, SlidersHorizontal } from 'lucide-react'
 import { artifactUrl, message, RequestError, validPath, type ArtifactPage } from './api'
 import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, SearchBox, number, type Workspace } from './shared'
 import './dependencies.css'
 import { ModuleFiles } from './ModuleFiles'
 import { SourceView } from './ArtifactActions'
+import { Graph37 } from './Graph37'
 
 type Pom = {repo:string,path:string,sha256:string}
 type Module = {groupId:string,artifactId:string,version:string}
@@ -59,7 +60,7 @@ export function Dependencies(workspace:Workspace) {
     if(routes.size>64) routes.delete(routes.keys().next().value!)
   }
   return <div className="dependencies">
-    <Heading title="Abhängigkeiten" subtitle={browsing?'Folge den Pfeilen vom Modul zu seinen Abhängigkeiten.':'Erkunde ein Maven-Modul, Ebene für Ebene.'}>
+    <Heading title="Abhängigkeiten" subtitle={browsing?'Prüfe direkte Abhängigkeiten oder vergleiche die Versionsauswahl von Maven.':'Wähle eine POM, um Abhängigkeiten und Versionskonflikte zu prüfen.'}>
       {browsing&&<a href="#dependencies" className="secondary"><Search/>POM wechseln</a>}
     </Heading>
     {!browsing ? <FinderPanel api={api} info={info} repos={repos} finder={finder} find={find} visit={remember} openFiles={openFiles}/> :
@@ -152,6 +153,7 @@ function Explorer({hash,url,ancestors=[],expected,remember,openFiles,...source}:
   openFiles:OpenFiles
 }){
   const {data,status}=useCatalog<Model>(source,url)
+  const [resolved,showGraph]=useState(false)
   const parent=ancestors.at(-1)
   if(!data)return <>{parent&&<a href={parent.hash} className="secondary"><ArrowLeft/>Zurück</a>}{status}</>
   const {repo,path,sha256,artifactId,version}=data
@@ -165,7 +167,18 @@ function Explorer({hash,url,ancestors=[],expected,remember,openFiles,...source}:
       </span>)}
     </nav>}
     {expected&&expected!==sha256&&<p role="status" className="dep-warning">Der Inhalt der POM hat sich seit der Auswahl geändert. Du siehst jetzt die aktuelle Fassung.</p>}
-    <Graph data={data} steps={steps} visit={target=>remember(target,steps)} openFiles={openFiles}/>
+    <div className="file-toolbar">
+      <div className="file-views graph37-views" role="group" aria-label="Ansicht der Abhängigkeiten">
+        <Button aria-pressed={!resolved} onClick={()=>showGraph(false)}><GitFork/>Direkt</Button>
+        <Button aria-pressed={resolved} onClick={()=>showGraph(true)}><Network/>Graph &amp; Konflikte</Button>
+      </div>
+    </div>
+    <div hidden={resolved}>
+      <Graph data={data} steps={steps} visit={target=>remember(target,steps)} openFiles={openFiles}/>
+    </div>
+    <div hidden={!resolved}>
+      <Graph37 api={source.api} project={data} openSource={(pom,button)=>openFiles(pom,button,true)}/>
+    </div>
   </>
 }
 

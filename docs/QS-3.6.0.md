@@ -1,6 +1,6 @@
 # Jarbor 3.6.0 · Prüfbericht zur erweiterten Suche
 
-[Anleitung](Erweiterte-Suche.md) · [OpenAPI](OpenAPI-3.6.json) · [Prüfsummen](../release/SHA256SUMS.txt) · [Roadmap](Roadmap.md)
+[Anleitung](Erweiterte-Suche.md) · [OpenAPI](OpenAPI-3.6.json) · [Prüfsummen](../release/SHA256SUMS-3.6.0.txt) · [Roadmap](Roadmap.md)
 
 **Lokaler Teststand.** Die Ergebnisse beziehen sich auf isolierte Instanzen mit eigens angelegten Testkonten und Artefakten. Die [Betriebsabnahme aus 3.4](QS-3.4.0.md#linux) bleibt offen. Die Archive sind unsignierte Testpakete. Für die Funktionsprüfung wurden temporäre Ed25519-Schlüssel verwendet.
 

@@ -1,5 +1,5 @@
 // Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.6.0> [trusted unpacked Jarbor 3.5.0]
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.7.0> [trusted unpacked Jarbor 3.6.0]
 // DEPOT_QA_SIGNED=1 also requires the native archive and SHA256SUMS.txt under release/.
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
@@ -17,7 +17,7 @@ assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length)
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.5.0'
+const fromVersion='3.6.0'
 assert([undefined,'0','1'].includes(process.env.DEPOT_QA_SIGNED))
 const signed=process.env.DEPOT_QA_SIGNED==='1'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
@@ -73,7 +73,8 @@ const appRef={repo,path:'org/qa/service/1.0/service-1.0.pom',sha256:hash(appPom)
 const moduleId='org.qa:upgrade:1.10'
 async function verifyUpgradeData(headers,create) {
   const request=async (method,route,status=200,body,auth=headers)=>{
-    const res=await fetch(base+route,{method,headers:auth,redirect:'error',signal:AbortSignal.timeout(route.endsWith('/impact')?70000:route.endsWith('/resolution')?45000:15000),
+    const model=route.endsWith('/resolution')||route.endsWith('/graph')
+    const res=await fetch(base+route,{method,headers:auth,redirect:'error',signal:AbortSignal.timeout(route.endsWith('/impact')?70000:model?45000:15000),
       body:typeof body==='string'?body:JSON.stringify(body)})
     assert.equal(res.status,status,method+' '+route+' returned '+res.status)
     return res
@@ -288,6 +289,12 @@ async function verifyUpgradeData(headers,create) {
         await request('POST',route,404,{project:appRef,target:{repo,path:hiddenPath,sha256:hash(hiddenPom)}},reader)
         console.log('Maven-Auflösung mit Bestand aus '+fromVersion+' unter Pfadrecht für compile und test OK')
         if(!create){
+          const graph=await (await request('POST',api+'artifacts/graph',200,{project:appRef,scope:'test'},reader)).json()
+          assert.deepEqual([graph.status,graph.dependencyCount,graph.conflictCount,graph.managedCount],['complete',2,0,0])
+          assert.deepEqual(graph.nodes.map(n=>[n.id,n.parentId,n.state,n.scope,n.pom.repo,n.pom.path,n.pom.sha256]),
+            [[1,0,'selected','test',outputRef.repo,outputRef.path,outputRef.sha256],
+              [2,1,'selected','test',inputPomRef.repo,inputPomRef.path,inputPomRef.sha256]])
+          console.log('Graph aus übernommenen POMs mit Pfadrecht, Test-Scope und Quellprüfsummen OK')
           const impact=await (await request('POST',api+'artifacts/impact',200,
             {target:inputRef,projects:[outputRef,appRef]},reader)).json()
           assert.deepEqual(impact.results.map(r=>[r.status,r.steps.length]),[['selected',1],['selected',2]])

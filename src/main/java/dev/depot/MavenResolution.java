@@ -27,9 +27,14 @@ class MavenResolution {
                     String scope,boolean optional){}
     record Report(String status,String selectedVersion,String scope,List<TransitiveUsage.Step> steps,
                   List<String> activeProfiles,List<String> issues,int dependencyCount,List<String> omittedVersions,
-                  List<Pom> sources,List<Selected> dependencies){
+                  List<Pom> sources,List<Selected> dependencies,
+                  @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                  DependencyGraph graph){
         static Report failed(String issue){
-            return new Report("incomplete",null,null,List.of(),List.of(),List.of(issue),0,List.of(),List.of(),List.of());
+            return new Report("incomplete",null,null,List.of(),List.of(),List.of(issue),0,List.of(),List.of(),List.of(),null);
+        }
+        static Report graph(DependencyGraph result){
+            return new Report(result.status(),null,null,List.of(),List.of(),result.issues(),0,List.of(),List.of(),List.of(),result);
         }
     }
     record Input(MavenCoordinates target,String targetPath,Document project,List<String> profiles,String scope,Map<String,String> properties){}
@@ -56,10 +61,14 @@ class MavenResolution {
         Catalog.safePath(node.path("path").textValue());
     }
     static Request parse(JsonNode node){
+        return parse(node,false);
+    }
+    static Request parse(JsonNode node,boolean graph){
         require(node.isObject(),"JSON-Objekt erwartet.");
         node.fieldNames().forEachRemaining(k->require(Set.of("project","target","profiles","scope","properties").contains(k),
                 "Unbekanntes Feld."));
-        validateRef(node.get("target"));
+        if(graph)require(!node.has("target"),"Der Graph benötigt nur eine Projekt-POM.");
+        else validateRef(node.get("target"));
         validateRef(node.get("project"));
         String scope=node.has("scope")?node.get("scope").asText():"all";
         require(Set.of("all","compile","runtime","test").contains(scope),"Ungültiger Klassenpfad.");
@@ -85,7 +94,7 @@ class MavenResolution {
                 values.put(entry.getKey(),v.textValue());
             });
         }
-        return new Request(Catalog.json.convertValue(node.get("target"),Ref.class),
+        return new Request(graph?null:Catalog.json.convertValue(node.get("target"),Ref.class),
                 Catalog.json.convertValue(node.get("project"),Ref.class),List.copyOf(ids),scope,values);
     }
     Storage.Item selected(Access.User user,Ref ref){
@@ -108,6 +117,17 @@ class MavenResolution {
         require(target!=null&&mv!=null&&mv.extension().equals("pom")&&mv.classifier().isEmpty(),
                 "Maven-Datei und Haupt-POM auswählen.");
         return withSlot(()->evaluate(request,project,target,user.rights(),new Run()));
+    }
+
+    @PostMapping("/api/v1/artifacts/graph")
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    DependencyGraph graph(@RequestAttribute Access.User user,@RequestBody JsonNode body){
+        var request=parse(body,true);
+        var project=selected(user,request.project());
+        var mv=MavenCoordinates.of(project.path());
+        require(mv!=null&&mv.extension().equals("pom")&&mv.classifier().isEmpty(),"Eine Haupt-POM auswählen.");
+        var report=withSlot(()->evaluate(request,project,null,user.rights(),new Run()));
+        return report.graph()!=null?report.graph():DependencyGraph.failed(report.issues());
     }
 
     <T> T withSlot(java.util.function.Supplier<T> action){
@@ -140,7 +160,8 @@ class MavenResolution {
         control.check();
         if(control.remaining()<=0)return Report.failed("Zeitlimit erreicht. Bitte weniger Projekte auswählen.");
         try{
-            var input=new Input(target,request.target().path(),document(project),request.profiles(),request.scope(),request.properties());
+            var input=new Input(target,request.target()==null?null:request.target().path(),document(project),
+                    request.profiles(),request.scope(),request.properties());
             return run(input,rights,control);
         }catch(IOException e){
             return Report.failed("Die POM ist nicht lesbar oder die isolierte Maven-Prüfung wurde abgebrochen.");

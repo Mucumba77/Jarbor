@@ -198,14 +198,15 @@ async function request(method,path,status,body,cookie=admin){
   const url=new URL(path,server)
   assert.equal(url.origin,server.origin)
   const json=body!==undefined&&!Buffer.isBuffer(body)
-  const response=await fetch(url,{method,signal:AbortSignal.timeout(path===endpoint?45000:20000),redirect:'error',
+  const model=path===endpoint||path===api+'artifacts/graph'
+  const response=await fetch(url,{method,signal:AbortSignal.timeout(model?45000:20000),redirect:'error',
     headers:{...(cookie?{Cookie:cookie}:{}),...(method==='GET'?{}:{Origin:server.origin,'X-Depot-UI':'1'}),
       ...(json?{'Content-Type':'application/json'}:{})},body:json?JSON.stringify(body):body})
   const bytes=Buffer.from(await response.arrayBuffer())
   assert.equal(response.status,status,method+' '+path+' → HTTP '+response.status+', erwartet '+status)
   checks++
   assert(![auth.password,user.password,admin,reader].some(s=>s&&bytes.includes(s)),'Geheimnis in einer HTTP-Antwort.')
-  if(path.startsWith(endpoint)){
+  if(model||path.startsWith(endpoint)){
     assert(!bytes.includes(env.DEPOT_DATA)&&!bytes.includes(JSON.stringify(env.DEPOT_DATA).slice(1,-1)))
     if(status===200)assert.match(response.headers.get('content-type')||'',/^application\/json\b/i)
   }
@@ -291,6 +292,11 @@ async function matchReference(){
       sources(report,project)
       assert.equal(report.dependencyCount,dependencies.length)
       assert.deepEqual(normalized(report.dependencies),normalized(dependencies))
+      const graph=await request('POST',api+'artifacts/graph',200,{project,...flags})
+      assert.equal(graph.status,'complete')
+      assert.equal(graph.dependencyCount,dependencies.length)
+      assert.deepEqual(normalized(graph.nodes.filter(node=>node.state==='selected')),normalized(dependencies))
+      assert.deepEqual(graph.activeProfiles,report.activeProfiles)
       if(name==='profil-aus')assert(!report.activeProfiles.includes('grundlage'))
       if(!expected){
         inspect(report,'absent',null,null,[])
