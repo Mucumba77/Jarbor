@@ -76,6 +76,9 @@ class BackupTest {
         assertDoesNotThrow(()->check(null,false,4,4));
         assertThrows(IOException.class,()->check(null,false,3,4));
         assertThrows(IOException.class,()->check(null,false,5,4));
+        assertDoesNotThrow(()->check(null,false,5,5));
+        assertThrows(IOException.class,()->check(null,false,4,5));
+        assertThrows(IOException.class,()->check(null,false,6,5));
         assertThrows(IOException.class,()->check("db/orphan_observations.copy",false,4,4));
         assertTrue(BackupData.tables(4).stream().anyMatch(t->t.contains("orphan_days")));
         assertTrue(BackupArchive.permitted("db/storage_policy-v4.copy"));

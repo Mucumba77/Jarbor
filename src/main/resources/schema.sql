@@ -13,6 +13,21 @@ alter table repos add column if not exists settings jsonb not null default '{}';
 alter table repos add column if not exists credential text not null default '';
 alter table repos add column if not exists instance_id uuid not null default gen_random_uuid();
 
+create table if not exists webhooks(
+ id uuid primary key, name text not null, repo text not null references repos(key),
+ url text not null, certificate text not null, credential text not null, enabled boolean not null default true,
+ unique(repo,url)
+);
+create table if not exists webhook_events(
+ id uuid primary key, hook uuid not null references webhooks(id) on delete cascade,
+ kind text not null, path text not null, created timestamptz not null, payload text not null,
+ state text not null default 'pending', attempts integer not null default 0,
+ due timestamptz default now(), lease uuid, status integer, error text not null default ''
+);
+create index if not exists webhook_history on webhook_events(hook,created desc,id desc);
+create index if not exists webhook_queue on webhook_events(hook,due,created,id) where due is not null;
+create index if not exists webhook_retention on webhook_events(created);
+
 create table if not exists depot_setup(step text primary key);
 with seed as (
   insert into depot_setup(step) values('repositories') on conflict do nothing returning step

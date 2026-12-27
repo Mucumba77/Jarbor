@@ -105,11 +105,28 @@ class MavenController {
                 Storage.snapshot(path)==repo.policy().equals("snapshot");
     }
 
+    private static String uniqueHeader(HttpServletRequest request,String name){
+        var headers=Collections.list(request.getHeaders(name));
+        Catalog.require(headers.size()<=1 && (headers.isEmpty() || !headers.getFirst().contains(",")),
+                "Prüfsummenheader nur einmal angeben.");
+        return headers.isEmpty()?null:headers.getFirst();
+    }
+
     @PutMapping("/{key}/{*raw}")
     @ResponseStatus(CREATED)
     Map<String,Object> deploy(@PathVariable String key,@PathVariable String raw,@RequestAttribute Access.User user,
                               HttpServletRequest req) throws IOException {
+        String mode=uniqueHeader(req,"X-Checksum-Deploy");
+        boolean byChecksum="true".equalsIgnoreCase(mode);
+        Catalog.require(mode==null || byChecksum || "false".equalsIgnoreCase(mode),"X-Checksum-Deploy erwartet true oder false.");
+        // JFrog documents a /checksum suffix. Keep the existing direct PUT form
+        // and resolve the real path before applying any ACL or snapshot checks.
+        if(byChecksum && raw.endsWith("/checksum")){
+            Catalog.require(raw.length()>"/checksum".length(),"Zielpfad für Prüfsummen-Deploy fehlt.");
+            raw=raw.substring(0,raw.length()-"/checksum".length());
+        }
         String ext=sidecar(raw);
+        Catalog.require(!byChecksum || ext.isEmpty(),"Prüfsummendateien direkt übertragen.");
         String path=base(raw,ext);
         user.checkPut(key,path);
         var repo=catalog.get(key);
@@ -135,16 +152,22 @@ class MavenController {
         }
         Map<String,String> checks=new HashMap<>();
         for(String algo:HASHES){
-            String expected=req.getHeader("X-Checksum-"+algo);
+            String expected=uniqueHeader(req,"X-Checksum-"+algo);
             if(expected!=null) checks.put(algo,expected);
         }
         Storage.Item item;
         long received=0;
-        if("true".equalsIgnoreCase(req.getHeader("X-Checksum-Deploy"))){
+        if(byChecksum){
+            String generic=uniqueHeader(req,"X-Checksum");
+            if(generic!=null){
+                Catalog.require(generic.matches("(?i)[a-f0-9]{40}|[a-f0-9]{64}"),"SHA-1 oder SHA-256 erforderlich.");
+                String previous=checks.put(generic.length()==64?"sha256":"sha1",generic);
+                Catalog.require(previous==null || previous.equalsIgnoreCase(generic),"Widersprüchliche Prüfsummen.");
+            }
             var sha=checks.get("sha256");
             var sha1=checks.get("sha1");
             Catalog.require(sha!=null || sha1!=null,"Prüfsumme erforderlich");
-            var args=new ArrayList<Object>(List.of(sha!=null?sha:sha1));
+            var args=new ArrayList<Object>(List.of((sha!=null?sha:sha1).toLowerCase(Locale.ROOT)));
             var existing=catalog.db.query("select "+Storage.SUMMARY+" from artifacts where "+(sha!=null?"sha256":"sha1")+"=? and "+
                     catalog.visible(null,args,user.rights())+" limit 1",Storage::row,args.toArray()).stream().findFirst()
                     .orElseThrow(()->new ResponseStatusException(NOT_FOUND,"Inhalt nicht gespeichert"));

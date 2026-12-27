@@ -9,7 +9,7 @@ import { Repositories } from './Repositories'
 import { Artifacts } from './Artifacts'
 import { Activities, Tokens } from './Access'
 import { JarborBrand as Brand, JarborScene } from './JarborBrand'
-import { PanelLeftClose, PanelLeftOpen, ChevronRight } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook } from 'lucide-react'
 
 import { Users, UserEditor, Username, Password, NewPassword, credentials } from './Users'
 import { Groups, Permissions } from './Permissions'
@@ -32,6 +32,10 @@ const Builds=lazy(async()=>{
 const Storage=lazy(async()=>{
   try{return {default:(await import('./Storage')).Storage}}
   catch{return {default:()=> <ViewUnavailable title="Speicher"/>}}
+})
+const Integrations=lazy(async()=>{
+  try{return {default:(await import('./Integrations')).Integrations}}
+  catch{return {default:()=> <ViewUnavailable title="Webhooks"/>}}
 })
 const Retrievals=lazy(async()=>{
   try{return {default:(await import('./Retrievals')).Retrievals}}
@@ -62,6 +66,7 @@ const views = {
   backups: {label:'Sicherungen',icon:Archive,content:Backups},
   monitoring: {label:'Monitoring',icon:ChartNoAxesCombined,content:Monitoring},
   retrievals: {label:'Abrufe',icon:Route,content:Retrievals},
+  integrations: {label:'Webhooks',icon:Webhook,content:Integrations},
   operations: {label:'Serverbetrieb',icon:Server,content:Operations}
 }
 type Page = keyof typeof views

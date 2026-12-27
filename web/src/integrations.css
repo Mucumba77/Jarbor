@@ -1,0 +1,173 @@
+/* Keep the selected destination visible beside its delivery history. */
+.integrations {
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.integrations :is(summary,button,input,select,a,[tabindex]) {scroll-margin-block:14px}
+.integrations :is(.primary,.secondary,.icon-btn,input,select) {min-height:44px;max-width:100%;white-space:normal}
+.integrations .icon-btn {min-width:44px}
+.hook-desk {
+  --hook-pad:20px;
+  display:grid;
+  grid-template-columns:clamp(228px,25%,316px) minmax(0,1fr);
+  background:var(--subtle);
+}
+.hook-picker {
+  position:sticky;
+  top:0;
+  align-self:start;
+  max-height:100dvh;
+  overflow:auto;
+  scrollbar-width:thin;
+  padding:0 10px 10px;
+}
+.hook-picker h2 {padding:20px 10px 14px;font-size:15px;letter-spacing:-.01em}
+.hook-pick {
+  display:grid;
+  gap:3px;
+  width:100%;
+  padding:12px 10px;
+  text-align:left;
+  border-radius:6px;
+}
+.hook-pick + .hook-pick {margin-top:4px}
+.hook-pick:hover:enabled {background:var(--hover)}
+.hook-pick[aria-pressed=true]:enabled {
+  background:var(--tint);
+  box-shadow:inset 3px 0 var(--accent);
+}
+.hook-pick[aria-pressed=true] strong {color:var(--accent)}
+.hook-pick > span,.hook-pick small {color:var(--muted);font-size:12.5px}
+.hook-pick > span {text-wrap:balance}
+.hook-pick small {display:flex;align-items:center;gap:7px;margin-top:3px}
+.hook-pick small::before {content:"";width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.hook-pick .hook-on::before {background:var(--ok)}
+.hook-switch {display:none}
+.hook-switch select {text-overflow:ellipsis}
+@container (max-width:780px) {
+  .hook-desk {grid-template-columns:minmax(0,1fr);--hook-pad:16px}
+  .hook-picker {display:none}
+  .hook-switch {display:block;padding:var(--hook-pad);border-bottom:1px solid var(--line)}
+  .hook-desk .hook-detail {border-left:0}
+}
+
+.hook-detail {
+  container:hook-detail / inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-content:start;
+  align-items:start;
+  row-gap:16px;
+  padding-top:var(--hook-pad);
+  border-left:1px solid var(--line);
+  background:var(--surface);
+}
+.hook-detail > * {grid-column:1/-1;min-width:0;margin-inline:var(--hook-pad)}
+.hook-detail > .hook-head {grid-column:1}
+.hook-head > div,.hook-actions,.hook-history > header {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.hook-head > div {gap:6px 12px}
+.hook-head > code {display:block;margin-block:8px 4px;color:var(--muted)}
+.hook-head p,.hook-empty,.hook-history > header span {font-size:13px;color:var(--muted)}
+.hook-head p + p {margin-top:7px;color:var(--warn)}
+.hook-detail > .hook-actions {grid-column:2;margin-left:0}
+.hook-actions :is(.primary,.secondary) {padding-inline:13px}
+.hook-actions .primary {
+  color:var(--accent);
+  border-color:currentColor;
+  background:transparent;
+  box-shadow:none;
+}
+.hook-actions .primary:hover:enabled {background:var(--tint)}
+.hook-detail > .hook-history {margin:2px 0 0;border-top:1px solid var(--line)}
+.hook-history > header {padding:10px var(--hook-pad);column-gap:12px}
+.hook-history h3 {font-size:15px}
+.hook-history > header .icon-btn {margin-left:auto;margin-right:-8px}
+.hook-empty {padding:4px var(--hook-pad) 24px}
+@container hook-detail (max-width:760px) {
+  .hook-detail > .hook-actions {grid-column:1/-1;margin-left:var(--hook-pad)}
+}
+@container hook-detail (max-width:346px) {
+  .hook-actions {display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .hook-actions .primary {grid-column:1/-1}
+}
+@container hook-detail (max-width:410px) {
+  .hook-history > header {display:grid;grid-template-columns:1fr auto;row-gap:0}
+  .hook-history > header span {grid-column:1;grid-row:2}
+  .hook-history > header .icon-btn {grid-column:2;grid-row:1/3}
+}
+
+/* Preserve the order of the status, artifact and attempt at every width. */
+.hook-event {border-top:1px solid var(--line)}
+.hook-event > summary {
+  display:grid;
+  grid-template-columns:130px minmax(0,1fr) 144px 18px;
+  gap:5px 16px;
+  align-items:center;
+  list-style:none;
+  padding:15px var(--hook-pad);
+  font-size:13px;
+  cursor:pointer;
+}
+.hook-event > summary::-webkit-details-marker {display:none}
+.hook-event > summary:focus-visible {outline-offset:-3px}
+.hook-event[open] {background:var(--subtle)}
+.hook-event > summary:hover {background:var(--hover)}
+.hook-event > summary > svg {width:18px;height:18px;color:var(--muted)}
+.hook-event[open] > summary > svg {transform:rotate(180deg);color:var(--accent)}
+.hook-state {display:flex;align-items:center;gap:7px;font-weight:580}
+.hook-state svg {width:16px;height:16px}
+.hook-state.state-pending {color:var(--warn)}
+.hook-state.state-sending {color:var(--blue)}
+.hook-state.state-delivered {color:var(--ok)}
+.hook-state.state-failed {color:var(--danger)}
+.hook-path time,.hook-attempt {display:block;color:var(--muted);font-size:12.5px}
+.hook-path time {margin-top:2px}
+.hook-info {padding:2px var(--hook-pad) 18px}
+.hook-info > .secondary {margin-top:14px}
+.hook-info dd:has(> .icon-btn) {
+  display:grid;
+  grid-template-columns:minmax(0,auto) 44px;
+  align-items:center;
+  justify-content:start;
+  gap:4px;
+}
+@container hook-detail (max-width:610px) {
+  .hook-event > summary {grid-template-columns:minmax(0,1fr) 18px;column-gap:10px}
+  .hook-event > summary > svg {grid-column:2;grid-row:1/4}
+  .hook-info dl {grid-template-columns:minmax(0,1fr);gap:2px}
+  .hook-info dt:not(:first-child) {margin-top:8px}
+}
+
+.hook-setup {padding:20px}
+.hook-setup + .hook-desk,.hook-setup > .secondary {margin-top:16px}
+.hook-setup p {margin-top:8px;max-width:75ch}
+.integrations > .page-heading {margin-bottom:6px}
+.hook-help {margin-bottom:12px}
+.hook-help[open] {margin-bottom:22px}
+.hook-help summary {width:fit-content;color:var(--accent);font-weight:560;font-size:13px;cursor:pointer;padding:13px 0}
+.hook-help summary:hover {text-decoration:underline;text-underline-offset:3px}
+.hook-help > div {border-left:2px solid var(--rule);padding:4px 16px;max-width:92ch}
+.hook-help h3 {font-size:14px}
+.hook-help h3:not(:first-child) {margin-top:18px}
+.hook-help :is(p,dl) {font-size:13px;margin-top:8px;line-height:1.65}
+.hook-help dl {align-items:baseline}
+.hook-help code,.hook-setup code {color:var(--text)}
+.integrations dialog:has(.hook-form) {scroll-padding-block:28px}
+.hook-form {gap:16px}
+.hook-form .hint {margin-top:-9px;line-height:1.55}
+.hook-form > p strong {color:var(--text)}
+@media(max-width:620px) {
+  .hook-form {gap:14px}
+}
+@media(max-width:365px) {
+  .integrations .dialog-inner footer :is(.primary,.secondary) {flex:1 1 100%}
+}
+@media(forced-colors:active) {
+  .hook-pick[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-2px}
+}

@@ -9,7 +9,7 @@ import org.postgresql.PGConnection;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 
-/** Logical formats 1 (legacy), 2 (builds), 3 (properties), 4 (orphan policy). Never execute SQL from an archive. */
+/** Logical formats 1 (legacy), 2 (builds), 3 (properties), 4 (orphan policy), 5 (webhooks). Never execute SQL from an archive. */
 final class BackupData {
     static final List<String> TABLES=List.of(
         "depot_setup(step)",
@@ -36,14 +36,19 @@ final class BackupData {
         case "artifacts","trash_files" -> table.replace(")",",properties)");
         default -> table;
     }).toList();
-    static final List<String> CURRENT=PROPERTIES.stream().map(table->
+    static final List<String> ORPHAN_POLICY=PROPERTIES.stream().map(table->
             name(table).equals("storage_policy")?table.replace(")",",orphan_days)"):table).toList();
+    static final List<String> CURRENT=java.util.stream.Stream.concat(ORPHAN_POLICY.stream(),java.util.stream.Stream.of(
+        "webhooks(id,name,repo,url,certificate,credential,enabled)",
+        "webhook_events(id,hook,kind,path,created,payload,state,attempts,due,lease,status,error)"
+    )).toList();
     static List<String> tables(int format){
         return switch(format){
             case 1 -> TABLES;
             case 2 -> BUILDS;
             case 3 -> PROPERTIES;
-            case 4 -> CURRENT;
+            case 4 -> ORPHAN_POLICY;
+            case 5 -> CURRENT;
             default -> throw new IllegalArgumentException("Unbekanntes Sicherungsformat");
         };
     }
@@ -106,6 +111,9 @@ final class BackupData {
                         if(name(table).equals("artifacts") || name(table).equals("trash_files")) files+=rows;
                     }
                 }
+                // A restored copy must never notify a production pipeline on first start.
+                sql.execute("update webhooks set enabled=false");
+                sql.execute("update webhook_events set state='pending',due=now(),lease=null where state='sending'");
                 String id=value(con,"select store_id from storage_policy where bound");
                 if(!id.equals(Files.readString(data.resolve("objects/.depot-store"))) ||
                         !value(con,"select exists(select 1 from accounts where role='admin')").equals("t"))

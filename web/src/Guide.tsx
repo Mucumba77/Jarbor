@@ -20,6 +20,7 @@ export const guide = {
   backups:['Eine Sicherung prüfen','Erstelle eine Sicherung und prüfe das Archiv im Verlauf. Die Wiederherstellung erzeugt einen separaten Datenordner. Der Wechsel auf diesen Stand erfolgt auf dem Server.','Sicherungen öffnen','Backup Restore Archiv Zeitplan Wiederherstellen'],
   monitoring:['Eine Störung eingrenzen','Öffne die aktive Meldung und prüfe den betroffenen Messwert. Quittieren bestätigt nur die Kenntnisnahme. Unter „Leistung“ siehst du den POM-Index und die Cachetreffer. Bei langsamen und fehlerhaften Maven-Abrufen führt „Abruf prüfen“ zur Anfrage-ID.','Monitoring öffnen','Fehler Alarm Meldung Status Diagnose Grenzwerte'],
   retrievals:['Eine Anfrage nachvollziehen','Suche nach der Anfrage-ID aus dem Antwortheader X-Request-Id. Öffne den Eintrag, um die damals geprüften Quellen und Regeln zu sehen. Der JSON-Bericht enthält Kontonamen und Pfade.','Abrufe ansehen','Anfrage-ID Fehler Diagnose Verlauf Cache Quelle Suchweg Protokoll JSON Bericht'],
+  integrations:['Eine Pipeline benachrichtigen','Wähle ein lokales Repository und ein freigegebenes HTTPS-Ziel. Prüfe zuerst mit einem Testereignis, ob die Pipeline die Signatur akzeptiert. Im Verlauf kannst du einzelne Zustellungen wiederholen.','Webhooks öffnen','CI Pipeline Automation Webhook Signatur Ereignis Zustellung'],
   operations:['Den Server vorbereiten','Vergleiche die aktuellen Pfade mit den Beispielen in der Anleitung. Die Befehle führst du auf dem Server aus. Halte die Anleitung vor einem Neustart offline bereit.','Serverbetrieb öffnen','Installation Dienst HTTPS Zertifikat Update Linux Windows']
 } as const
 type Page=keyof typeof guide
@@ -33,6 +34,7 @@ const tasks:Partial<Record<Page,Tip[]>>={
   backups:[['Sicherungsverlauf','archives','Archiv prüfen oder wiederherstellen'],['Zeitplan bearbeiten','schedule','Automatische Sicherung einrichten']],
   storage:[['Integritätsprüfung','integrity','Größe und SHA-256 prüfen, Zeitplan bearbeiten und JSON-Berichte aus dem Prüfverlauf laden'],['Repository-Quoten','quotas','Speicherlimit eines Repositories ändern'],['Haltefrist ändern','hold','Schutzdauer für verwaiste Binärobjekte und Automatik einstellen']],
   monitoring:[['Leistung','performance','POM-Index pausieren oder fortsetzen, Cachetreffer und langsame Abrufe prüfen'],['Fehlerprotokoll','errors','Fehlgeschlagene Anfragen und IDs ansehen'],['Grenzwerte einstellen','thresholds','Wann soll Jarbor eine Meldung anzeigen?']],
+  integrations:[['Webhook einrichten','create','Eine Pipeline bei Änderungen benachrichtigen']],
   operations:[['HTTPS einrichten','https','Anleitung zu Zertifikat und Verbindung'],['Jarbor aktualisieren','update','Anleitung für ein Update auf dem Server']]
 }
 const related:Record<Page,Page[]>={
@@ -41,6 +43,7 @@ const related:Record<Page,Page[]>={
   activities:['artifacts','monitoring','retrievals'],users:['groups','permissions'],groups:['users','permissions'],
   permissions:['users','groups'],tokens:['users','permissions'],storage:['artifacts','backups'],
   backups:['storage','operations'],monitoring:['retrievals','storage','operations'],operations:['backups','monitoring'],
+  integrations:['builds','tokens','activities'],
   retrievals:['monitoring','activities','connections']
 }
 

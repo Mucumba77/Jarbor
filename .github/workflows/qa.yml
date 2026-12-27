@@ -35,12 +35,13 @@ jobs:
       - name: Test and package Jarbor
         run: mvn --batch-mode --no-transfer-progress verify
 
-      - name: Verify publishing, search, HTTPS caching, index restart and Maven impact
+      - name: Verify publishing, search, HTTPS caching, index restart, Maven impact and CI integrations
         shell: bash
         env:
           DEPOT_QA_FIXTURE: '1'
           DEPOT_HOSTS: localhost:18444
           DEPOT_PRIVATE_HOSTS: localhost:18444
+          DEPOT_WEBHOOK_HOSTS: localhost:18444
           DEPOT_BIND: 127.0.0.1
           DEPOT_PORT: '18181'
         run: |
@@ -102,6 +103,8 @@ jobs:
                 await test('performance', 'restart')
                 await test('maven-catalog')
                 await test('impact')
+                await test('ci-contract')
+                await test('integrations')
               }
             } finally {
               if (server.exitCode === null) {

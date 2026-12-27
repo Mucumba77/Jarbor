@@ -1,8 +1,18 @@
-# Jarbor 2.8.0
+# Jarbor 2.9.0
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Nur der Abruf externer Abhängigkeiten erfordert Internetzugriff.
 
-## Neu in 2.8
+## Neu in 2.9
+
+**Deine Pipeline soll auf neue Artefakte reagieren?** Gib zuerst den HTTPS-Host in `DEPOT_WEBHOOK_HOSTS` frei und starte Jarbor neu. Öffne als Administrator **Betrieb → Webhooks**, verbinde ein lokales Repository mit dem Empfänger und wähle **Test senden**. Ohne Freigabe sind keine Ziele eingerichtet.
+
+- Neue und geänderte Dateien lösen bei einem erfolgreichen PUT ein signiertes Ereignis aus. Identische Uploads, Maven-Metadaten und Prüfsummendateien bleiben ausgenommen. Der Empfänger prüft die HMAC-Signatur und verarbeitet jede Ereignis-ID nur einmal.
+- Die Ansicht zeigt die letzten 50 Ereignisse je Ziel. Du kannst einen Webhook pausieren und eine abgeschlossene Zustellung wiederholen. Nach einer Rücksicherung sind alle Webhooks pausiert.
+- Das CI-Profil beschreibt 14 Aufrufe für Upload, Prüfsummen-Deploy, Abruf und Suche. Der Referenzvergleich mit Artifactory Self-Managed 7.146.25 ist als separater Test vorbereitet.
+
+[CI-Profil und Webhooks](docs/Integrationen-API.md) · [Prüfbericht](docs/QS-2.9.0.md) · [OpenAPI](docs/OpenAPI-2.9.json)
+
+## Seit 2.8
 
 **Welche Projekte könnten von einer Änderung betroffen sein?** Öffne unter **Artefakte** die betroffene Maven-Datei und wähle **Auswirkungen prüfen**. Wähle bis zu sechs Projekt-POMs. Nach **Auswahl prüfen** siehst du die berechneten Treffer, Buildberichte zur konkreten Datei und die Projekte, deren Auflösung offenbleibt. Du kannst dieselbe Auswahl mit anderen Profilen, Maven-Properties oder einem anderen Scope erneut prüfen.
 
@@ -167,7 +177,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-2.8.0-linux-x64.tar.gz
+tar -xzf Jarbor-2.9.0-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -234,7 +244,7 @@ tls=true
 
 ### Update und Rückkehr zum vorherigen Stand
 
-Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0 und 2.8.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
+Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0 und 2.9.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
 
 1. Schreibzugriffe und Jobs anhalten. Aktuelle Sicherung unter **Sicherungen** erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` unter dem Datenordner liegen. Beide zusätzlich geschützt separat aufbewahren.
 2. Programm und Datenbank vollständig stoppen. Den gesamten Datenordner einschließlich versteckter Dateien im gestoppten Zustand separat sichern. Den tatsächlichen Programm- und Datenpfad aus **Serverbetrieb** verwenden. Der Assistent kann die Zuordnung dieser beiden Pfade und die Aktualität des letzten Backups nicht selbst feststellen.
@@ -285,7 +295,7 @@ Die Ersteinrichtung ist einmalig über die lokale Adresse möglich. Sie legt ein
 3. Einen Treffer öffnen. **Virtuelle Zugriffe** zeigt, welche Gruppen für diesen Pfad welche Quelle auswählen. **Weitere Ablageorte** zeigt andere Repositories unter demselben Pfad. Jarbor vergleicht SHA-256 und kennzeichnet abweichende Inhalte. Gruppen sind schreibgeschützt. Die Vorschau berücksichtigt gespeicherte und lesbare Dateien. Externe Quellen werden erst bei einem tatsächlichen Abruf kontaktiert, dann kann die Auswahl abweichen.
 4. Über **Weitere Versionen** gleichartige Dateien vergleichen, die passende POM herunterladen oder unter **Abhängigkeit einbinden** den Eintrag kopieren. **Zugehörige Builds** zeigt bis zu zehn sichtbare Verweise auf den konkreten Dateiinhalt. Für diese Zuordnung muss die CI Build-Informationen gemeldet haben.
 
-Beim Wechsel auf 1.4 legt Jarbor die separate Tabelle für Abrufe an. Die Indizes für Aktivitäten werden seit 1.3 automatisch angelegt. Nach einem Update von einer Version vor 1.2 oder nach einer Rücksicherung erstellt Jarbor außerdem den Maven-Index aus den gespeicherten Pfaden. Neue Sicherungen verwenden ab 1.6 das Format 4. Bei großen Katalogen Zeit und freien Speicher für die Datenbankindizes einplanen. Der Windows-Dienst verlängert seine Startfrist bei gemeldetem Fortschritt. Der Datenbankaufbau und der erste Stapel müssen innerhalb der ersten 90 Sekunden gelingen. Bei Bedarf den ersten Start mit gestopptem Dienst und identischen Einstellungen im Vordergrund durchführen.
+Beim Wechsel auf 1.4 legt Jarbor die separate Tabelle für Abrufe an. Die Indizes für Aktivitäten werden seit 1.3 automatisch angelegt. Nach einem Update von einer Version vor 1.2 oder nach einer Rücksicherung erstellt Jarbor außerdem den Maven-Index aus den gespeicherten Pfaden. Neue Sicherungen verwenden ab 2.9 das Format 5. Vor einem Update ein Archiv mit der bisherigen Version für den Rückweg aufbewahren. Bei großen Katalogen Zeit und freien Speicher für die Datenbankindizes einplanen. Der Windows-Dienst verlängert seine Startfrist bei gemeldetem Fortschritt. Der Datenbankaufbau und der erste Stapel müssen innerhalb der ersten 90 Sekunden gelingen. Bei Bedarf den ersten Start mit gestopptem Dienst und identischen Einstellungen im Vordergrund durchführen.
 
 ### Eigenschaften vergeben und suchen
 
@@ -328,6 +338,8 @@ Administratoren finden unter **Betrieb → Sicherungen** den Sicherungsordner, Z
 **Wiederanlauf bei Verlust der ursprünglichen Instanz.** Dieselbe Jarbor-Version mit neuem Datenordner und privatem `DEPOT_BACKUPS` mit den gesicherten Dateipaaren starten. Ein temporäres Administratorkonto einrichten. Jarbor erkennt vollständige Paare am ursprünglichen UUID-Dateinamen. Herkunft und SHA-256 mit einer separat aufbewahrten vertrauenswürdigen Kopie vergleichen. Danach wie oben prüfen und wiederherstellen. Der Assistent importiert ausschließlich in eine neue lokale Datenbank.
 
 **Inhalt und Schutz.** Gesichert werden die Jarbor-Tabellen für Repositories, Inhalte, Papierkorb, Konten, Gruppen, Rechte, Tokens, Speicherregeln, Build-Historie, Freigaben und Aktivitäten, referenzierte Binärobjekte einschließlich Cache, Zertifikatsprofile und Verbindungsschlüssel. Die ZIP-Datei ist **nicht verschlüsselt**. Wer sie lesen kann, kann auch hinterlegte Zugangsdaten rekonstruieren. Den Ordner ausschließlich für das Dienstkonto und autorisierte Sicherungsverantwortliche zugänglich machen. Nur eigene vertrauenswürdige Archive bereitstellen. SHA-256 belegt keine Herkunft. Es gibt keinen Browserdownload. Umgebungsvariablen, Diensteinstellungen, Sicherungsaufträge, ältere Archive, Sitzungen und verwaiste Objekte werden nicht übernommen. Betriebsparameter wie interne Maven-Gruppen, freigegebene Hosts und Proxys separat sichern.
+
+Format 5 ab Jarbor 2.9 enthält zusätzlich Webhooks und die Zustellwarteschlange. Nach der Wiederherstellung bleiben alle Ziele pausiert. Das Archiv enthält verschlüsselte Signaturschlüssel und den zugehörigen Schlüssel für Verbindungen. Schütze es wie die produktiven Zugangsdaten. Die Versionen bis 2.8 können Format 5 nicht lesen. Jarbor 2.9 liest weiterhin die Formate 1 bis 4.
 
 Format 4 ab Depot 1.6 enthält die Haltefrist. Archive der Formate 1 bis 3 bleiben lesbar. Für diese gilt nach Wiederherstellung die Vorgabe von sieben Tagen. Die Automatik ist nach der Wiederherstellung aus. Vor Format 3 fehlen Eigenschaften, bei Format 1 auch der Build-Verlauf. Jarbor vor 1.6 kann Format 4 nicht lesen. Bewahre die Sicherung aus der bisherigen Version für einen Rückfall auf.
 
@@ -438,7 +450,8 @@ Vor dem Start über Umgebungsvariablen setzen.
 | DEPOT_TLS | false. Mit true den HTTPS-Listener aktivieren. DEPOT_TLS, DEPOT_BIND und DEPOT_PORT haben Vorrang vor server.properties. |
 | DEPOT_PRIVATE_GROUPS | com.firma. Vor dem ersten externen Abruf eigene interne Maven-Gruppen kommasepariert angeben. Für diese Gruppen fragt Jarbor keine externen Quellen an. |
 | DEPOT_HOSTS | repo.maven.apache.org,repo1.maven.org. Nur vertrauenswürdige HTTPS-Hosts ohne URL-Zugangsdaten zulassen. Keine Weiterleitungen. Abweichende Ports explizit als host:port angeben. |
-| DEPOT_PRIVATE_HOSTS | Standardmäßig leer. Für interne Ziele zusätzlich zum Eintrag in DEPOT_HOSTS die exakte Adresse wie repo.intern:8443 freigeben. Die Sperre interner Maven-Gruppen gilt weiterhin. |
+| DEPOT_WEBHOOK_HOSTS | Standardmäßig leer. Kommagetrennte, exakte HTTPS-Ziele wie ci.example.org,ci.intern:8443. Keine URLs, Pfade oder Platzhalter. Freigabe unabhängig von DEPOT_HOSTS. |
+| DEPOT_PRIVATE_HOSTS | Standardmäßig leer. Für interne Ziele zusätzlich zum Eintrag in DEPOT_HOSTS oder DEPOT_WEBHOOK_HOSTS die exakte Adresse wie repo.intern:8443 freigeben. Die Sperre interner Maven-Gruppen gilt weiterhin. |
 | DEPOT_PROXIES | Standardmäßig leer. Kommaseparierte HTTP-Proxys für HTTPS-CONNECT im Format http://host:port ohne Anmeldedaten. Nur vertrauenswürdige Proxys zulassen. Der Proxy muss die Netzwerkregeln auch bei eigener DNS-Auflösung durchsetzen. |
 | DEPOT_PG_HOME | PostgreSQL-Programmverzeichnis mit bin-Unterordner. Die Startpakete setzen den Pfad automatisch. |
 | DEPOT_JDBC | Bei gesetzter URL wird kein lokaler Datenbankprozess gestartet. Beispiel jdbc:postgresql://127.0.0.1:5432/depot |
@@ -524,9 +537,9 @@ Die Pakete erstellt `python packaging/package.py` mit Python ab 3.11 und einem C
 
 ### Optionale Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 2.8.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 2.9.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 2.8.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 2.9.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 
@@ -556,9 +569,10 @@ Die Java-Tests laufen mit Maven. Für die zusätzlichen Prüfungen immer eine le
 - `node qa/repo-browser.mjs` prüft die Repository-Verwaltung einschließlich Verbindungstest, Reihenfolge und Löschen mit Chrome und playwright-core.
 - `node qa/repositories.mjs` prüft Verwaltung, Filter, Konfliktfälle, Zugangsdaten und Cache-Verhalten.
 - `node qa/snapshots.mjs` prüft zusammengehörige Veröffentlichungen und parallele Versionslisten.
+- `node qa/ci-contract.mjs`, `node qa/integrations.mjs`, `node qa/integrations-browser.mjs` und `node qa/webhook-recovery.mjs <PostgreSQL-Ordner>` prüfen getrennt das CI-Profil, die HTTPS-Zustellung, die Bedienung und den Wiederanlauf. Die [Testvoraussetzungen](docs/QS-2.9.0.md) beachten.
 - `node qa/remote.mjs` benötigt JDK keytool und eine isolierte Instanz. Nur dafür zusätzlich localhost:18444 in DEPOT_HOSTS und DEPOT_PRIVATE_HOSTS freigeben. Für den CONNECT-Test DEPOT_PROXIES=http://127.0.0.1:18445 setzen. Im Testprozess DEPOT_QA_FIXTURE=1, dieselben Proxy-Einstellungen und den absoluten DEPOT_DATA-Pfad dieser Testinstanz verwenden. Das Skript erstellt und entfernt ein temporäres Zertifikatsprofil.
 - `node qa/maven/pilot.mjs` führt Maven und Gradle aus. Details unter qa/maven/README.md im Quellcode.
-- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 2.7.0 aktiviert die Prüfung des Updates auf 2.8 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
+- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 2.8.0 aktiviert die Prüfung des Updates auf 2.9 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
 - `node qa/resolution.mjs` vergleicht die Klassenpfade mit dem offline ausgeführten Maven Dependency Plugin 3.8.1. Benötigt eine eigene lokale Testinstanz mit DEPOT_QA_FIXTURE=1, DEPOT_DATA, MAVEN_HOME, JAVA_HOME und dem bereits zwischengespeicherten Plugin. Mit der ausgegebenen DEPOT_RESOLUTION_ID prüft `node qa/resolution-browser.mjs` den Maven-Reiter.
 - `node qa/transitive.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Pfade und Rechte. DEPOT_TRANSITIVE_LIMIT=1 aktiviert die Belastungsfälle. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_TRANSITIVE_ID setzen. Für den direkten Browserlauf diese Variable wieder entfernen.
 - `node qa/usage.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Verwendung. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_USAGE_ID setzen. Für diese Prüfung werden Chrome, Playwright und axe-core benötigt.

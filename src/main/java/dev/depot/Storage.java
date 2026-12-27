@@ -226,6 +226,9 @@ class Storage {
         Item i=merge?combine(repo,incoming):incoming;
         if(merge && !snapshot(i.path)) checkVersionList(i);
         boolean mutable=remote || metadata(i.path) || snapshot(i.path) && replace;
+        // Compare with the previous bytes while holding the repository lock. A rejected
+        // write (including a quota failure) rolls back the queued events as well.
+        if(!remote && !merge) Webhooks.deployed(catalog.db,i);
         int changed=catalog.db.update("""
              insert into artifacts(repo,path,size,sha256,sha1,md5,sha512,maven)
              values(?,?,?,?,?,?,?,?::jsonb) on conflict(repo,path) do update set

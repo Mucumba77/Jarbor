@@ -41,7 +41,7 @@ class Connections {
         certificates=Files.createDirectories(data.resolve("certificates"));
         Path keyFile=data.resolve("connections.key");
         if(!Files.exists(keyFile,LinkOption.NOFOLLOW_LINKS) &&
-                db.queryForObject("select exists(select 1 from repos where credential<>'')",Boolean.class))
+                db.queryForObject("select exists(select 1 from repos where credential<>'') or exists(select 1 from webhooks)",Boolean.class))
             throw new IOException("connections.key fehlt. Den zur Datenbank gehörenden Schlüssel wiederherstellen.");
         byte[] decoded=Base64.getUrlDecoder().decode(Depot.secret(keyFile));
         if(decoded.length!=32) throw new IOException("Ungültige connections.key");
@@ -76,19 +76,20 @@ class Connections {
                     .put(nonce).put(ciphertext).array());
         } catch(GeneralSecurityException ex){throw new IllegalStateException("Zugangsdaten nicht speicherbar",ex);}
     }
-    private String openSecret(Catalog.Repo repo){
+    String openSecret(String credential,String context){
         try {
-            byte[] value=Base64.getDecoder().decode(repo.credential());
+            byte[] value=Base64.getDecoder().decode(credential);
             Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE,key,new GCMParameterSpec(128,value,0,12));
-            cipher.updateAAD(repo.context().getBytes(UTF_8));
+            cipher.updateAAD(context.getBytes(UTF_8));
             return new String(cipher.doFinal(value,12,value.length-12),UTF_8);
         } catch(GeneralSecurityException|IllegalArgumentException ex){
             throw new ResponseStatusException(BAD_GATEWAY,"Schlüssel oder Zugangsdaten der Quelle prüfen");
         }
     }
 
-    private SSLSocketFactory trust(String profile) throws IOException {
+    SSLContext trust(String profile) throws IOException {
+        if(!profile.matches("[a-zA-Z0-9._-]+[.]pem")) throw new SSLException("Ungültiges Zertifikatsprofil");
         try(var in=Files.newInputStream(certificates.resolve(profile),LinkOption.NOFOLLOW_LINKS)){
             var store=KeyStore.getInstance(KeyStore.getDefaultType());
             store.load(null,null);
@@ -100,11 +101,11 @@ class Connections {
             manager.init(store);
             var context=SSLContext.getInstance("TLS");
             context.init(null,manager.getTrustManagers(),null);
-            return context.getSocketFactory();
+            return context;
         } catch(GeneralSecurityException ex){throw new SSLException("Ungültiges Zertifikatsprofil",ex);}
     }
 
-    private void checkAddress(URI uri) throws IOException {
+    void checkAddress(URI uri) throws IOException {
         if(privateHosts.contains(uri.getAuthority())) return;
         for(var ip:InetAddress.getAllByName(uri.getHost())){
             byte[] b=ip.getAddress();
@@ -130,13 +131,13 @@ class Connections {
         conn.setUseCaches(false);
         conn.setConnectTimeout(Math.min(10000,opts.timeoutSeconds()*1000));
         conn.setReadTimeout(opts.timeoutSeconds()*1000);
-        conn.setRequestProperty("User-Agent","Jarbor/2.8 (Maven repository)");
+        conn.setRequestProperty("User-Agent","Jarbor/2.9 (Maven repository)");
         if(!opts.certificate().isEmpty()){
-            try {conn.setSSLSocketFactory(trust(opts.certificate()));}
+            try {conn.setSSLSocketFactory(trust(opts.certificate()).getSocketFactory());}
             catch(IOException e){throw new SSLException("Zertifikatsprofil nicht lesbar",e);}
         }
         if(repo.hasSecret()){
-            String secret=openSecret(repo);
+            String secret=openSecret(repo.credential(),repo.context());
             String header=opts.auth().equals("basic")
                     ?"Basic "+Base64.getEncoder().encodeToString((opts.username()+":"+secret).getBytes(UTF_8))
                     :"Bearer "+secret;

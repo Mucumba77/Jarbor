@@ -146,6 +146,8 @@ class Repositories {
         conflict(c.db.queryForObject("select exists(select 1 from trash_batches where repo=?)",Boolean.class,key),
                 "Im Papierkorb liegen noch Dateien dieses Repositories.");
         conflict(old.count()>0,"Nur leere Repositories können gelöscht werden.");
+        conflict(c.db.queryForObject("select exists(select 1 from webhooks where repo=?)",Boolean.class,key),
+                "Bitte zuerst die Webhooks dieses Repositories entfernen.");
         conflict(c.db.queryForObject("select exists(select 1 from repos where ?=any(string_to_array(members,',')))",
                 Boolean.class,key),"Repository ist Mitglied einer Gruppe.");
         conflict(c.db.queryForObject("select exists(select 1 from tokens where repo=? and role='deploy' and expires>now())",

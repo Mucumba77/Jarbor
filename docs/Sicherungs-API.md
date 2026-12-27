@@ -4,7 +4,13 @@ Für einen einzelnen defekten Inhalt gibt es die [Reparatur aus einem geprüften
 
 Alle Endpunkte unter `/api/v1/backups` benötigen ein Administratorkonto. Für direkte API-Aufrufe HTTP Basic mit einem solchen Konto verwenden. Die Webanwendung verwendet eine Sitzung auf derselben Herkunft und bei Änderungen den Header `X-Depot-UI: 1`. Build-Tokens und individuelle Repository-Rechte gewähren keinen Zugriff.
 
-Depot 1.9 schreibt wie 1.6 bis 1.8 das Format 4 und liest auch die Formate 1 bis 3. Der abgeleitete [Maven-Index](Maven-Suche-API.md) wird nach dem Wiederherstellen beim ersten Start aus den Pfaden neu aufgebaut. Der letzte Bericht der [Integritätsprüfung](Integritaet-API.md) gehört zur laufenden Instanz. Im wiederhergestellten Ziel beginnt die Prüfung mit leerem Verlauf und ausgeschaltetem Prüfplan.
+Jarbor 2.9 schreibt Format 5 und liest auch die Formate 1 bis 4. Der abgeleitete [Maven-Index](Maven-Suche-API.md) wird nach dem Wiederherstellen beim ersten Start aus den Pfaden neu aufgebaut. Der letzte Bericht der [Integritätsprüfung](Integritaet-API.md) gehört zur laufenden Instanz. Im wiederhergestellten Ziel beginnt die Prüfung mit leerem Verlauf und ausgeschaltetem Prüfplan.
+
+## Webhooks im Format 5
+
+`db/webhooks.copy` und `db/webhook_events.copy` enthalten Ziele, verschlüsselte Signaturschlüssel, Ereignisse und Zustellstatus. Das Archiv enthält auch `connections.key` und die verwendeten PEM-Profile. Der Zugriff auf eine Sicherung erlaubt daher die Wiederherstellung der Schlüssel. Eine fehlende referenzierte PEM-Datei verhindert die Sicherung.
+
+Im wiederhergestellten Ziel sind alle Webhooks deaktiviert. Zum Zeitpunkt der Sicherung laufende Übertragungen werden wieder als wartend markiert. Vor dem Aktivieren die Zieladressen, Freigaben und bereits verarbeiteten Ereignis-IDs mit der Pipeline abgleichen. Ein Ereignis kann auf dem ursprünglichen System schon verarbeitet worden sein. Das normale Update eines Datenverzeichnisses behält aktive Ziele bei. Bei einer Rückkehr zu 2.8 nur die vor dem Update erstellte Sicherung der alten Version verwenden.
 
 ## Haltefrist im Format 4
 
