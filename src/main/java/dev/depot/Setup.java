@@ -27,7 +27,7 @@ final class Setup {
                 check(args.length==2,"check <Datenordner>");
                 var data=Path.of(args[1]).toRealPath();
                 check(Files.isDirectory(data) && Files.isReadable(data),"Datenordner nicht lesbar.");
-                var server=ServerConfig.load(data,System.getenv());
+                var server=new InstanceConfig(data,System.getenv()).server;
                 System.out.println("Konfiguration gültig. "+server.origin()+
                         (server.https()?" · Zertifikat bis "+server.expires:" · lokales HTTP"));
             }
@@ -139,8 +139,8 @@ final class Setup {
         try(var archive=new JarFile(jar.toFile())){
             var main=archive.getManifest().getMainAttributes();
             check("dev.depot.Depot".equals(main.getValue("Start-Class")) &&
-                    Set.of("0.9.0","1.0.0","1.1.0","1.2.0","1.3.0","1.4.0","1.5.0","1.6.0","1.7.0","1.8.0","1.9.0","2.0.0","2.1.0","2.2.0","2.3.0","2.4.0","2.5.0","2.6.0","2.7.0","2.8.0","2.9.0","3.0.0").contains(main.getValue("Implementation-Version")),
-                    "Dieses Update unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0 und 3.0.0.");
+                    Set.of("0.9.0","1.0.0","1.1.0","1.2.0","1.3.0","1.4.0","1.5.0","1.6.0","1.7.0","1.8.0","1.9.0","2.0.0","2.1.0","2.2.0","2.3.0","2.4.0","2.5.0","2.6.0","2.7.0","2.8.0","2.9.0","3.0.0","3.1.0").contains(main.getValue("Implementation-Version")),
+                    "Dieses Update unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0 und 3.1.0.");
         }
         check(Files.isDirectory(data.resolve("objects"),NOFOLLOW_LINKS) &&
                 Files.isDirectory(data.resolve("postgres"),NOFOLLOW_LINKS) &&
@@ -154,7 +154,7 @@ final class Setup {
             var lock=channel.tryLock()){
             check(lock!=null && Files.notExists(data.resolve("postgres/postmaster.pid"),NOFOLLOW_LINKS),
                     "Jarbor oder PostgreSQL läuft noch. Zuerst vollständig stoppen.");
-            ServerConfig.load(data,System.getenv());
+            new InstanceConfig(data,System.getenv());
             verifyBackup(data);
             stage(root,target,entries,true);
         }

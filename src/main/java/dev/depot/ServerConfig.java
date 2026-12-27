@@ -27,7 +27,7 @@ final class ServerConfig implements WebServerFactoryCustomizer<TomcatServletWebS
     String origin(){return (https()?"https":"http")+"://"+(address instanceof Inet6Address?
             "["+address.getHostAddress()+"]":address.getHostAddress())+":"+port;}
 
-    static ServerConfig load(Path data,Map<String,String> env) throws IOException {
+    static Properties properties(Path data) throws IOException {
         var path=data.resolve("server.properties");
         var props=new Properties();
         if(!Files.notExists(path,NOFOLLOW_LINKS)){
@@ -39,6 +39,10 @@ final class ServerConfig implements WebServerFactoryCustomizer<TomcatServletWebS
             if(!Set.of("bind","port","tls").containsAll(props.stringPropertyNames()))
                 throw new IOException("server.properties erlaubt nur bind, port und tls (UTF-8 ohne BOM).");
         }
+        return props;
+    }
+    static ServerConfig load(Path data,Map<String,String> env) throws IOException {
+        var props=properties(data);
         var bind=env.getOrDefault("DEPOT_BIND",props.getProperty("bind","127.0.0.1")).strip();
         boolean literal=bind.matches("[0-9]{1,3}([.][0-9]{1,3}){3}") ||
                 (bind.contains(":") && bind.matches("[0-9a-fA-F:.]+"));

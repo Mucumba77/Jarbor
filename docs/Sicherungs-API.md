@@ -6,6 +6,10 @@ Alle Endpunkte unter `/api/v1/backups` benötigen ein Administratorkonto. Für d
 
 Jarbor 3.0 schreibt Format 6 und liest auch die Formate 1 bis 5. Der abgeleitete [Maven-Index](Maven-Suche-API.md) wird nach dem Wiederherstellen beim ersten Start aus den Pfaden neu aufgebaut. Der letzte Bericht der [Integritätsprüfung](Integritaet-API.md) gehört zur laufenden Instanz. Im wiederhergestellten Ziel beginnt die Prüfung mit leerem Verlauf und ausgeschaltetem Prüfplan.
 
+## Instanzkonfiguration ab 3.1
+
+Die [Systemkonfiguration](Systemkonfiguration-API.md) einschließlich Verlauf in `settings.json` muss separat gesichert werden. Das Datenarchiv enthält die **aktiven** öffentlichen Zertifikatsprofile als PEM-Dateien, auch wenn sie in der Oberfläche angelegt wurden. Nach Rücksicherung ohne die zugehörige Instanzkonfiguration erscheinen sie als externe Profile. Bei zusätzlicher Wiederherstellung der Konfiguration auf gleichnamige Zertifikate achten. Abweichende Inhalte verhindern den Start.
+
 ## Prüfberichte und Freigaben ab Format 6
 
 Das Archiv enthält die Prüfhistorie einschließlich Sperrgründen und die Zuordnung einer Freigabe zu Build, Zielinstanz, Prüfsumme, Prüfrevision, Akteur, Zeitpunkt und Regelstand. Frühere Formate stellen diese Einträge nicht bereit. Ältere Jarbor-Versionen können Format 6 nicht lesen.

@@ -113,7 +113,7 @@ function Https({platform}:{platform:Platform}){
     </Step>
     <Step title="Lokalen HTTPS-Zugang konfigurieren">
       <p>Sichere die bestehende Konfiguration. Setze diese Werte in <code>server.properties</code> im Datenordner. Speichere die Datei als UTF-8 ohne BOM.
-        Das Beispiel bindet den Dienst ausschließlich an die lokale Adresse.</p>
+        Das Beispiel bindet den Dienst ausschließlich an die lokale Adresse. Prüfe unter <a href="#settings?action=network">Einstellungen → Netzwerk</a> auch vorgemerkte Werte. Sie haben Vorrang vor den Werten in dieser Datei.</p>
       <Example code={'bind=127.0.0.1\nport=8443\ntls=true'} label="Konfiguration"/>
     </Step>
     <Step title="Konfiguration vorab prüfen">
@@ -135,7 +135,7 @@ function Update({platform,report:r}:{platform:Platform,report:Report}){
     Sichere Datenbank und Datenordner gemeinsam im gestoppten Zustand und plane das Update mit der Datenbankadministration.</p>
   return <ol>
     <Step title="Sicherung erstellen und prüfen">
-      <p>Setup {r.version} unterstützt die veröffentlichten Versionen von Depot 0.9.0 bis 2.5.0 und Jarbor 2.6.0 bis 3.0.0 mit eingebettetem PostgreSQL 17. Beende laufende Jobs und unterbrich Schreibzugriffe.
+      <p>Setup {r.version} unterstützt die veröffentlichten Versionen von Depot 0.9.0 bis 2.5.0 und Jarbor 2.6.0 bis 3.1.0 mit eingebettetem PostgreSQL 17. Beende laufende Jobs und unterbrich Schreibzugriffe.
         Erstelle und prüfe eine aktuelle Sicherung unter <a href="#backups">Sicherungen</a>. Für das Update muss sie lokal im Standardordner <code>backups</code> des Datenordners liegen.</p>
       <p>Bewahre ZIP, zugehörige JSON-Datei und die Betriebskonfiguration zusätzlich getrennt und geschützt auf. Die Sicherung enthält Zugangsdaten.</p>
       {(!r.backupAt||!r.backupVerified)&&<p className="access-warning">Für diesen Server ist keine verifizierte letzte Sicherung ausgewiesen. Schließe die Prüfung vor dem Update ab.</p>}
@@ -229,7 +229,7 @@ export function Operations({api,info}:Workspace){
     retry(n=>n+1)
   }
   return <div className="operations" ref={region} tabIndex={-1}>
-    <Heading title="Serverbetrieb" subtitle="Prüfe die laufende Instanz und bereite Änderungen auf dem Server vor."/>
+    <Heading title="Serverbetrieb" subtitle="Prüfe die laufende Instanz und bereite Änderungen auf dem Server vor."><a className="secondary" href="#settings">Einstellungen öffnen</a></Heading>
     {error?<div className="panel empty"><ErrorNote text={error}/><Button className="secondary" onClick={check}>Erneut versuchen</Button></div>:
       !report?<section className="panel"><Empty icon={Server} title="Serverstand wird geladen …"/></section>:
       <><Current report={report}/><GuidePanel report={report} check={check} settings={settings}/></>}

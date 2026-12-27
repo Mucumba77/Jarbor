@@ -137,6 +137,8 @@ async function exercise(width, height) {
     if (initial.setup) {
       assert(!mobile, 'Die Ersteinrichtung muss nach dem Desktoplauf erhalten bleiben.');
       await signIn(admin, password, 'setup');
+      await page.getByRole('heading',{name:'Jarbor einrichten',level:1,exact:true}).waitFor();
+      await navigate('Übersicht');
       assert.equal((await status()).setup, false);
       await signOut();
     } else assert(mobile || DEPOT_USERNAME, 'Für eingerichtete Instanzen DEPOT_USERNAME und DEPOT_PASSWORD setzen');

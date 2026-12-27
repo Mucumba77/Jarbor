@@ -106,7 +106,7 @@ class BackupArchive {
             if(!certificates.contains(profile)) throw new MissingProfile();
         for(String cert:certificates){
             String name="certificates/"+cert;
-            hashes.put(name,add(out,name,read(data.resolve(name))));
+            hashes.put(name,add(out,name,c.connections.certificate(cert)));
         }
         long files=0;
         for(var table:BackupData.CURRENT){

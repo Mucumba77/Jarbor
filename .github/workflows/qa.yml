@@ -35,7 +35,7 @@ jobs:
       - name: Test and package Jarbor
         run: mvn --batch-mode --no-transfer-progress verify
 
-      - name: Verify publishing, search, HTTPS caching, index restart, Maven impact and CI integrations
+      - name: Verify publishing, search, caching, Maven impact, integrations and configuration restarts
         shell: bash
         env:
           DEPOT_QA_FIXTURE: '1'
@@ -58,8 +58,8 @@ jobs:
 
           // Use the runner's binaries, never its default database or a shared service.
           const windows = process.platform === 'win32'
-          const env = process.env
-          const data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
+          const env = { ...process.env }
+          let data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
           const pg = windows ? env.PGROOT : '/usr/lib/postgresql/16'
           assert(pg && existsSync(join(pg, 'bin', windows ? 'initdb.exe' : 'initdb')))
           const base = 'http://' + env.DEPOT_BIND + ':' + env.DEPOT_PORT
@@ -74,7 +74,7 @@ jobs:
             assert.equal((await once(child, 'exit'))[0], 0, name + ' failed')
           }
 
-          async function cycle(first) {
+          async function cycle(first, settingsPhase) {
             const server = spawn('java', ['-Djava.net.preferIPv4Stack=true', '-jar', 'target/depot.jar'], {
               stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true,
               env: { ...env, DEPOT_DATA: data, DEPOT_PG_HOME: pg, ...(windows ? { DEPOT_SERVICE: 'windows-service' } : {}) }
@@ -97,6 +97,10 @@ jobs:
                   body: JSON.stringify({ username, password })
                 })
                 assert.equal(setup.status, 204)
+              }
+              if (settingsPhase) {
+                await test('settings', settingsPhase)
+              } else if (first) {
                 await test('concurrent-publish')
                 await test('remote')
                 env.DEPOT_QA_SLOW = '1'
@@ -121,4 +125,13 @@ jobs:
           }
           await cycle(true)
           await cycle(false)
+
+          // Exercise the UI settings on a fresh instance with no locked policy or test endpoints.
+          data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
+          for (const key of ['HOSTS','WEBHOOK_HOSTS','PRIVATE_HOSTS','RELEASE_REPOS','DENIED_LICENSES','QA_SLOW']) {
+            delete env['DEPOT_' + key]
+          }
+          await cycle(true, 'prepare')
+          await cycle(false, 'restart')
+          await cycle(false, 'verify')
           JS

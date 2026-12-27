@@ -35,24 +35,35 @@ class Oidc {
     private record Flow(Instant expires,String browser,String verifier,String nonce,URI token,URI jwks){}
     private final Map<String,Flow> flows=new HashMap<>();
 
-    Oidc(Catalog catalog,Accounts accounts,TransactionTemplate tx,ServerConfig server) throws IOException {
+    Oidc(Catalog catalog,Accounts accounts,TransactionTemplate tx,InstanceConfig config) throws IOException {
         this.c=catalog;
         this.accounts=accounts;
         this.tx=tx;
-        var env=System.getenv();
-        origin=env.getOrDefault("DEPOT_OIDC_ORIGIN",server.origin().replace("[0:0:0:0:0:0:0:1]","[::1]"));
-        issuer=env.getOrDefault("DEPOT_OIDC_ISSUER","");
-        client=env.getOrDefault("DEPOT_OIDC_CLIENT_ID","");
-        secret=env.getOrDefault("DEPOT_OIDC_SECRET","");
-        profile=env.getOrDefault("DEPOT_OIDC_CERTIFICATE","");
-        if(issuer.isEmpty())return;
+        var env=config.values(config.active);
+        origin=origin(config.server,env);
+        issuer=env.get(InstanceConfig.ISSUER);
+        client=env.get(InstanceConfig.CLIENT);
+        profile=env.get(InstanceConfig.PROFILE);
+        secret=issuer.isEmpty()?"":config.env.containsKey(InstanceConfig.SECRET)?config.env.get(InstanceConfig.SECRET):
+                config.active.cipher().isEmpty()?"":c.connections.openSecret(config.active.cipher(),InstanceConfig.context(env));
+        groups.putAll(validate(config.server,env,!secret.isBlank()));
+    }
+    private static String origin(ServerConfig server,Map<String,String> env){
+        String value=env.get(InstanceConfig.ORIGIN);
+        return value.isEmpty()?server.origin().replace("[0:0:0:0:0:0:0:1]","[::1]"):value;
+    }
+    static Map<String,String> validate(ServerConfig server,Map<String,String> env,boolean hasSecret) throws IOException {
+        String issuer=env.get(InstanceConfig.ISSUER),origin=origin(server,env),
+                client=env.get(InstanceConfig.CLIENT),profile=env.get(InstanceConfig.PROFILE);
+        var groups=new HashMap<String,String>();
+        if(issuer.isEmpty())return groups;
         try{
             var base=URI.create(origin);
             check(base.getHost()!=null && origin.equals(base.getScheme()+"://"+base.getRawAuthority()) && base.getUserInfo()==null);
             check(server.https()?"https".equals(base.getScheme()):"http".equals(base.getScheme()) &&
                     Set.of("127.0.0.1","localhost","[::1]").contains(base.getHost()));
-            endpoint(issuer);
-            check(!issuer.endsWith("/") && !client.isBlank() && !secret.isBlank());
+            endpoint(issuer,issuer);
+            check(!issuer.endsWith("/") && !client.isBlank() && hasSecret);
             check(profile.isEmpty() || profile.matches("[a-zA-Z0-9._-]+[.]pem"));
             JsonNode mapping=JSON.readTree(env.getOrDefault("DEPOT_OIDC_GROUPS","{}"));
             check(mapping.isObject() && mapping.size()>0 && mapping.size()<=100);
@@ -61,6 +72,7 @@ class Oidc {
                 check(!e.getKey().isBlank() && local!=null && local.matches("[a-zA-Z0-9][a-zA-Z0-9._-]{2,39}"));
                 groups.put(e.getKey(),local);
             });
+            return groups;
         }catch(Exception invalid){throw new IOException("OIDC-Konfiguration prüfen.");}
     }
 
@@ -68,7 +80,8 @@ class Oidc {
     boolean enabled(HttpServletRequest request){
         return !issuer.isEmpty() && Access.sameOrigin(request,origin);
     }
-    private URI endpoint(String value){
+    private URI endpoint(String value){return endpoint(value,issuer);}
+    private static URI endpoint(String value,String issuer){
         URI uri=URI.create(value);
         check("https".equals(uri.getScheme()) && uri.getHost()!=null && uri.getRawUserInfo()==null &&
                 uri.getRawQuery()==null && uri.getFragment()==null && uri.normalize().equals(uri) &&

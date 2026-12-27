@@ -44,9 +44,7 @@ public class Depot {
             return;
         }
         Path data = Path.of(System.getenv().getOrDefault("DEPOT_DATA","data")).toAbsolutePath().normalize();
-        var server=ServerConfig.load(data,System.getenv());
-        System.setProperty("server.servlet.session.cookie.secure",String.valueOf(server.https()));
-        System.setProperty("server.servlet.session.cookie.name","DEPOT_SESSION_"+server.port);
+
         if(Files.notExists(data)){
             Files.createDirectories(data.getParent());
             createPrivate(data,true);
@@ -61,9 +59,18 @@ public class Depot {
                 db.close();
                 try { lock.release(); channel.close(); } catch (IOException ignored) { }
             });
+            var config=new InstanceConfig(data,System.getenv());
+            var server=config.server;
+            System.setProperty("server.servlet.session.cookie.secure",String.valueOf(server.https()));
+            System.setProperty("server.servlet.session.cookie.name","DEPOT_SESSION_"+server.port);
             if (System.getenv("DEPOT_JDBC") == null) db.start();
             SpringApplication app = new SpringApplication(Depot.class);
-            app.addInitializers(ctx->ctx.getBeanFactory().registerSingleton("depotServerConfig",server));
+            app.addInitializers(ctx->{
+                ctx.getBeanFactory().registerSingleton("depotServerConfig",server);
+                ctx.getBeanFactory().registerSingleton("instanceConfig",config);
+                ctx.getEnvironment().getPropertySources().addFirst(
+                        new org.springframework.core.env.MapPropertySource("jarborInstance",config.properties()));
+            });
             app.run(args);
             System.out.println("Jarbor "+server.origin()+"/ | Daten: "+data);
             if("windows-service".equals(System.getenv("DEPOT_SERVICE"))){

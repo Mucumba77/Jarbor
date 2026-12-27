@@ -261,7 +261,7 @@ export function Governance({checks,workspace}:{checks:Checks,workspace:Workspace
           <p>Jede Ausgabe benötigt einen Scannerbericht, der jünger als {maxAgeDays===1?'ein Tag':number(maxAgeDays)+' Tage'} ist. Kritische, hohe oder unbekannte Schweregrade und ungeklärte Lizenzen sperren die Freigabe.</p>
           {deniedLicenses.length>0&&<p>Ausgeschlossene Lizenzen · {deniedLicenses.join(', ')}</p>}
           {targets.length>1&&<p>Geschützte Ziele · {targets.join(', ')}</p>}
-          {!targets.length&&<p>{admin?'Für den Schutz aktiver lokaler Ziele konfiguriere DEPOT_RELEASE_REPOS auf dem Server.':'Für sichtbare ungeschützte Ziele ist diese Prüfung optional.'}</p>}
+          {!targets.length&&<p>{admin?<>Unter <a href="#settings?action=release">Einstellungen → Freigaben</a> kannst du lokale Ziele schützen.</>:'Für sichtbare ungeschützte Ziele ist diese Prüfung optional.'}</p>}
         </div>
         <Button className="secondary" busy={loading} onClick={reload}><RefreshCw/>Aktualisieren</Button>
       </div>

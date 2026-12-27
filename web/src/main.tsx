@@ -9,7 +9,7 @@ import { Repositories } from './Repositories'
 import { Artifacts } from './Artifacts'
 import { Activities, Tokens } from './Access'
 import { JarborBrand as Brand, JarborScene } from './JarborBrand'
-import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2 } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2, Settings2 } from 'lucide-react'
 
 import { Users, UserEditor, Username, Password, NewPassword, credentials } from './Users'
 import { Groups, Permissions } from './Permissions'
@@ -26,6 +26,10 @@ import './desk.css'
 import './flows.css'
 import './governance.css'
 
+const Settings=lazy(async()=>{
+  try{return {default:(await import('./Settings')).Settings}}
+  catch{return {default:()=> <ViewUnavailable title="Einstellungen"/>}}
+})
 const Builds=lazy(async()=>{
   try{return {default:(await import('./Builds')).Builds}}
   catch{return {default:()=> <ViewUnavailable title="Builds"/>}}
@@ -68,7 +72,8 @@ const views = {
   monitoring: {label:'Monitoring',icon:ChartNoAxesCombined,content:Monitoring},
   retrievals: {label:'Abrufe',icon:Route,content:Retrievals},
   integrations: {label:'Webhooks',icon:Webhook,content:Integrations},
-  operations: {label:'Serverbetrieb',icon:Server,content:Operations}
+  operations: {label:'Serverbetrieb',icon:Server,content:Operations},
+  settings: {label:'Einstellungen',icon:Settings2,content:Settings}
 }
 type Page = keyof typeof views
 const sections:Record<string,string> = {dashboard:'Arbeitsbereich',users:'Zugriff',storage:'Betrieb'}
@@ -193,7 +198,12 @@ function App(){
       }
       signedIn = true
       const info = await api.get<Overview>('/overview')
-      if(generation===current.current) setSession({api,info})
+      if(generation!==current.current)return
+      if(data&&status?.setup&&info.role==='admin'){
+        history.replaceState(null,'','#settings?action=setup')
+        setPage('settings')
+      }
+      setSession({api,info})
     } catch (e) {
       if(generation===current.current) {
         if(signedIn) setStatus(null)

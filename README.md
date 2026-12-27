@@ -1,8 +1,20 @@
-# Jarbor 3.0.0
+# Jarbor 3.1.0
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Für externe Maven-Quellen, Webhooks und die optionale Firmenanmeldung muss der jeweilige Dienst erreichbar sein.
 
-## Neu in 3.0
+## Neu in 3.1
+
+Unter **Betrieb → Einstellungen** verwaltest du Netzwerk, Zertifikatsprofile, Firmenanmeldung und Freigaben. Nach dem Anlegen des ersten Administratorkontos öffnet sich die geführte Einrichtung. Du kannst alle Vorgaben beibehalten oder den Assistenten später erneut starten.
+
+1. Änderungen prüfen. Die Vorschau zeigt bisherige und neue Werte sowie Auswirkungen. Externe Vorgaben bleiben gesperrt.
+2. Speichern und den Dienst zum geplanten Zeitpunkt neu starten. Bis dahin gilt der aktive Stand.
+3. Den aktiven Stand im Browser kontrollieren. Unter **Verlauf** kannst du einen früheren Stand erneut prüfen und als neue Revision speichern.
+
+**Vor einer Rücksicherung** die Instanzkonfiguration separat sichern. `settings.json` enthält den Verlauf und gegebenenfalls verschlüsselte Zugangsdaten. Die Datei ist kein Bestandteil des regulären Datenarchivs. Der Start mit einer fehlenden Konfiguration kann Freigabeschutz und Netzwerkeinstellungen verändern.
+
+[Einrichtung und Rücknahme](docs/Systemkonfiguration-API.md) · [Prüfbericht](docs/QS-3.1.0.md) · [OpenAPI](docs/OpenAPI-3.1.json)
+
+## Seit 3.0
 
 **Teststand für den Teambetrieb.** Lokale Anmeldung und normale Repositories funktionieren weiter wie bisher. Die Betriebsabnahme steht noch aus.
 
@@ -187,7 +199,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-3.0.0-linux-x64.tar.gz
+tar -xzf Jarbor-3.1.0-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -254,7 +266,7 @@ tls=true
 
 ### Update und Rückkehr zum vorherigen Stand
 
-Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0 und 3.0.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
+Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0 und 3.1.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
 
 1. Schreibzugriffe und Jobs anhalten. Aktuelle Sicherung unter **Sicherungen** erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` unter dem Datenordner liegen. Beide zusätzlich geschützt separat aufbewahren.
 2. Programm und Datenbank vollständig stoppen. Den gesamten Datenordner einschließlich versteckter Dateien im gestoppten Zustand separat sichern. Den tatsächlichen Programm- und Datenpfad aus **Serverbetrieb** verwenden. Der Assistent kann die Zuordnung dieser beiden Pfade und die Aktualität des letzten Backups nicht selbst feststellen.
@@ -451,7 +463,7 @@ Für `mvn deploy` in der POM die beiden lokalen Ziele eintragen. Dazu ein Veröf
 
 ### Einstellungen
 
-Vor dem Start über Umgebungsvariablen setzen.
+Unter **Betrieb → Einstellungen** kannst du Netzwerk, öffentliche Zertifikatsprofile, Firmenanmeldung und Freigaben konfigurieren. Die folgenden Umgebungsvariablen haben beim Start Vorrang. Dienstpfade, Datenbankverbindung und die serverseitigen TLS-Schlüssel bleiben in der Betriebsumgebung.
 
 | Variable | Standard und Bedeutung |
 | --- | --- |
@@ -553,9 +565,9 @@ Die Pakete erstellt `python packaging/package.py` mit Python ab 3.11 und einem C
 
 ### Optionale Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.0.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.1.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.0.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.1.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 
@@ -585,11 +597,12 @@ Die Java-Tests laufen mit Maven. Für die zusätzlichen Prüfungen immer eine le
 - `node qa/repo-browser.mjs` prüft die Repository-Verwaltung einschließlich Verbindungstest, Reihenfolge und Löschen mit Chrome und playwright-core.
 - `node qa/repositories.mjs` prüft Verwaltung, Filter, Konfliktfälle, Zugangsdaten und Cache-Verhalten.
 - `node qa/snapshots.mjs` prüft zusammengehörige Veröffentlichungen und parallele Versionslisten.
+- `node qa/settings.mjs` prüft die Systemkonfiguration in drei Phasen mit zwei Neustarts. `node qa/settings-browser.mjs` prüft den Assistenten und die Bedienung. Die [Testvoraussetzungen für 3.1](docs/QS-3.1.0.md) beachten.
 - `node qa/oidc.mjs`, `node qa/gates.mjs` und `node qa/gates-browser.mjs` prüfen Anmeldung, Gruppen, Prüfberichte und geschützte Freigaben auf einer [isolierten Testinstanz](docs/QS-3.0.0.md).
 - `node qa/ci-contract.mjs`, `node qa/integrations.mjs`, `node qa/integrations-browser.mjs` und `node qa/webhook-recovery.mjs <PostgreSQL-Ordner>` prüfen getrennt das CI-Profil, die HTTPS-Zustellung, die Bedienung und den Wiederanlauf. Die [Testvoraussetzungen](docs/QS-2.9.0.md) beachten.
 - `node qa/remote.mjs` benötigt JDK keytool und eine isolierte Instanz. Nur dafür zusätzlich localhost:18444 in DEPOT_HOSTS und DEPOT_PRIVATE_HOSTS freigeben. Für den CONNECT-Test DEPOT_PROXIES=http://127.0.0.1:18445 setzen. Im Testprozess DEPOT_QA_FIXTURE=1, dieselben Proxy-Einstellungen und den absoluten DEPOT_DATA-Pfad dieser Testinstanz verwenden. Das Skript erstellt und entfernt ein temporäres Zertifikatsprofil.
 - `node qa/maven/pilot.mjs` führt Maven und Gradle aus. Details unter qa/maven/README.md im Quellcode.
-- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 2.9.0 aktiviert die Prüfung des Updates auf 3.0 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
+- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 3.0.0 aktiviert die Prüfung des Updates auf 3.1 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
 - `node qa/resolution.mjs` vergleicht die Klassenpfade mit dem offline ausgeführten Maven Dependency Plugin 3.8.1. Benötigt eine eigene lokale Testinstanz mit DEPOT_QA_FIXTURE=1, DEPOT_DATA, MAVEN_HOME, JAVA_HOME und dem bereits zwischengespeicherten Plugin. Mit der ausgegebenen DEPOT_RESOLUTION_ID prüft `node qa/resolution-browser.mjs` den Maven-Reiter.
 - `node qa/transitive.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Pfade und Rechte. DEPOT_TRANSITIVE_LIMIT=1 aktiviert die Belastungsfälle. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_TRANSITIVE_ID setzen. Für den direkten Browserlauf diese Variable wieder entfernen.
 - `node qa/usage.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Verwendung. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_USAGE_ID setzen. Für diese Prüfung werden Chrome, Playwright und axe-core benötigt.

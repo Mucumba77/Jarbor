@@ -1,12 +1,12 @@
 # Jarbor 3.0 · Firmenanmeldung und geschützte Releases
 
-Beide Funktionen sind unabhängig und ab Werk deaktiviert. Richte das erste lokale Administratorkonto am Server ein und behalte einen getesteten lokalen Zugang. Alle unten genannten Variablen gelten für den Serverprozess. Änderungen erfordern einen Neustart.
+Beide Funktionen sind unabhängig und ab Werk deaktiviert. Richte das erste lokale Administratorkonto am Server ein und behalte einen getesteten lokalen Zugang. Ab 3.1 lassen sich die meisten Werte unter **Betrieb → Einstellungen** ändern. [Vorrang und Neustart](Systemkonfiguration-API.md) beachten. Alle unten genannten Variablen gelten für den Serverprozess. Änderungen erfordern einen Neustart.
 
 ## Mit dem Firmenkonto anmelden
 
 1. Unter **Gruppen** die lokale Gruppe anlegen und unter **Berechtigungen** die erlaubten Repositories und Pfade festlegen. Mitgliedschaften aus der Firmenanmeldung werden nicht in die lokale Mitgliederliste kopiert.
 2. Beim Identitätsanbieter einen vertraulichen Webclient mit der exakten Rücksprungadresse `https://jarbor.example.org/api/v1/auth/oidc/callback` registrieren. Die Platzhalter durch die eigenen Adressen ersetzen.
-3. Das Client-Geheimnis als `DEPOT_OIDC_SECRET` geschützt über die Dienstumgebung bereitstellen. Keine Geheimnisse in Startskripte, Screenshots oder den Quellcode aufnehmen. Die übrigen Beispielwerte sind
+3. In Jarbor das vom Anbieter ausgestellte Client-Geheimnis eintragen oder bei vollständig externer Konfiguration als `DEPOT_OIDC_SECRET` geschützt über die Dienstumgebung bereitstellen. Keine Geheimnisse in Startskripte, Screenshots oder den Quellcode aufnehmen. Die übrigen Beispielwerte sind
 
 ```text
 DEPOT_OIDC_ORIGIN=https://jarbor.example.org

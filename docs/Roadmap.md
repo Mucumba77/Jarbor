@@ -1,6 +1,6 @@
 # Jarbor · Produktroadmap
 
-**Stand 3.0.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.0](QS-3.0.0.md)
+**Stand 3.1.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.1](QS-3.1.0.md)
 
 Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
 
@@ -22,6 +22,8 @@ Seit **2.6** heißt das Produkt Jarbor. In **2.7** beschleunigen neue Indizes di
 
 In **2.8** zeigt die [Auswirkungsanalyse](Auswirkungsanalyse-API.md), welche ausgewählten Projekt-POMs eine Datei nutzen können. In **2.9** informieren [signierte Webhooks](Integrationen-API.md) die CI über neue und geänderte Dateien in lokalen Repositories.
 
+In **3.1** führt ein Assistent nach der ersten Kontoanlage durch Netzwerk, Zertifikate, Firmenanmeldung und Freigabeziele. In den [Einstellungen](Systemkonfiguration-API.md) lassen sich aktive und gespeicherte Werte vergleichen, Änderungen prüfen und ältere Stände erneut übernehmen.
+
 ## Stand der Abnahme
 
 Seit **3.0** sind [Firmenanmeldung und geschützte Releases](Teamfreigabe-API.md) optional verfügbar. Die technische Umsetzung ist lokal prüfbar. Die Freigabe für den Produktivbetrieb bleibt von der Betriebsabnahme abhängig.
@@ -33,12 +35,25 @@ Seit **3.0** sind [Firmenanmeldung und geschützte Releases](Teamfreigabe-API.md
 | **2.8 · Auswirkungen einer Änderung** | [Auswirkungsanalyse](Auswirkungsanalyse-API.md) für bis zu sechs auswählbare Projekte vor dem Ersetzen, Verschieben oder Löschen. [Prüfbericht](QS-2.8.0.md). | Mehrere ausgewählte Projekt-POMs mit Profilen prüfen. Berechnete Treffer, Build-Nachweise und offene Fälle getrennt ausweisen. Bei fehlenden POMs, beschränkten Rechten oder abgebrochenen Prüfungen keine Entwarnung geben. |
 | **2.9 · Schnittstellen und Automatisierung** | [CI-Vertrag und Webhooks](Integrationen-API.md) sowie [OpenAPI](OpenAPI-2.9.json). | [Lokal geprüft](QS-2.9.0.md) sind 14 CI-Aufrufe, Signatur, Wiederholung, Neustart und Rücksicherung. Der direkte Vergleich mit Artifactory Self-Managed 7.146.25 steht aus. |
 | **3.0 · Freigabe für den Teambetrieb** | [Lokal geprüft](QS-3.0.0.md) sind OIDC mit Gruppen und Rechteentzug, importierte Befunde je SHA-256 sowie Freigabe und Sperre derselben Datei ohne Neubau. | Mit dem vorgesehenen Firmenanbieter und dem externen Scanner im Zielbetrieb prüfen. Die Betriebsabnahme aus 2.6 und 2.7 muss bestanden sein. |
+| **3.1 · Systemkonfiguration** | [Assistent, Vorschau, Verlauf und Rücknahme](QS-3.1.0.md) mit externen Vorgaben und Neustart. | Vor einem Einsatz im eigenen Netz auch den vorgesehenen Anbieter, interne Zertifikate, Ports und tatsächliche Proxys prüfen. |
 
 Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Änderungen der Oberfläche kommen Design, UI/UX, Tastaturbedienung und Tests bei kleinen Fensterbreiten hinzu. Eine manuelle Kontrast- und Screenreaderprüfung bleibt offen.
 
 ## Name und Kompatibilität
 
 **Jarbor** ist seit 2.6 der Produktname. Repository-URLs, API-Pfade, Dienstkennungen, Datenverzeichnisse und `DEPOT_*`-Variablen bleiben erhalten. Die früheren Abnahmeberichte beziehen sich weiterhin auf Depot. Die Umstellung enthält keine Marken- oder Domainprüfung.
+
+## Nächste Schritte als Vorschlag
+
+| Version | Schwerpunkt |
+| --- | --- |
+| 3.2 | Monitoring mit historischen Messwerten, Warnschwellen und Prometheus-Integration |
+| 3.3 | Zentrale Planung, Bereinigung und Verlauf der Wartungsaufgaben |
+| 3.4 | Betriebsabnahme unter Windows und Linux, Wiederanlauf, reale Last und signierte Updates |
+| 3.5–3.7 | Artefakt-Explorer, erweiterte Suche, Abhängigkeitsgraphen und Versionskonflikte |
+| 3.8–3.9 | Entwicklerportal, CLI und weitere nachgewiesene Artifactory-Kompatibilität |
+
+Die nächsten Versionsnummern sind ein Planungsvorschlag ohne zugesagte Termine.
 
 ## Später nach Bedarf
 

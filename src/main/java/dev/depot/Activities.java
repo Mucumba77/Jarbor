@@ -23,6 +23,7 @@ class Activities {
     private static final Set<String> FILTERS=Set.of("q","repo","actor","action","path","from","to");
     private static final Set<String> PUBLIC_ACTIONS=Set.of("CACHE","UPLOAD","COPY","MOVE","DELETE_ARTIFACT","RESTORE","PROPERTIES");
     private static final Map<String,String> LABELS=Map.ofEntries(
+        entry("SETTINGS","Systemeinstellungen gespeichert"),
         entry("UPLOAD","Hochgeladen"),
         entry("CACHE","Gespeichert"),
         entry("CREATE_REPO","Repository angelegt"),

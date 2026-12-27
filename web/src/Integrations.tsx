@@ -200,7 +200,7 @@ export function Integrations({api,info,notify}:Workspace){
     {!settings&&!error&&<p role="status">Webhooks werden geladen …</p>}
     {settings&&!error&&!canCreate&&<section className="panel hook-setup">
       {!settings.hosts.length?<><h2>Empfänger freigeben</h2>
-        <p>Trage den Zielhost mit optionalem Port in <code>DEPOT_WEBHOOK_HOSTS</code> auf dem Server ein und starte Jarbor neu. Für private Adressen braucht der Host zusätzlich eine Freigabe in <code>DEPOT_PRIVATE_HOSTS</code>.</p>
+        <p>Trage den Zielhost mit optionalem Port unter <a href="#settings?action=network">Einstellungen → Netzwerk</a> als Webhook-Ziel ein und starte Jarbor neu. Private Adressen zusätzlich als interne Ziele freigeben.</p>
       </>:!localRepos(info).length?<><h2>Lokales Repository erforderlich</h2>
         <p>Lege unter <a href="#repositories">Repositories</a> ein lokales Repository an oder aktiviere ein vorhandenes.</p>
       </>:<><h2>20 Webhooks eingerichtet</h2><p>Lösche einen nicht mehr benötigten Webhook, bevor du einen weiteren einrichtest.</p></>}

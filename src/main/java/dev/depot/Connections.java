@@ -24,12 +24,14 @@ class Connections {
     final List<String> proxies;
     private final Set<String> privateHosts;
     private final Path certificates;
+    private final Map<String,String> managed;
     private final SecretKeySpec key;
     private final SecureRandom rng=new SecureRandom();
 
     Connections(@Value("${depot.data}") Path data,@Value("${depot.proxies}") List<String> proxies,
                 @Value("${depot.private-hosts}") List<String> privateHosts,
-                org.springframework.jdbc.core.JdbcTemplate db) throws IOException {
+                org.springframework.jdbc.core.JdbcTemplate db,InstanceConfig config) throws IOException {
+        managed=config.active.certificates();
         this.proxies=proxies.stream().filter(s->!s.isBlank()).map(s->{
             URI u=URI.create(s);
             if(!"http".equals(u.getScheme()) || u.getHost()==null || u.getPort()<1 || u.getPort()>65535 ||
@@ -53,6 +55,18 @@ class Connections {
     }
 
     List<String> certificates(){
+        var names=new TreeSet<>(externalProfiles());
+        names.addAll(managed.keySet());
+        return List.copyOf(names);
+    }
+    InputStream certificate(String name) throws IOException {
+        if(!name.matches("[a-zA-Z0-9._-]+[.]pem"))throw new IOException("Zertifikatsname prüfen.");
+        if(managed.containsKey(name))return new ByteArrayInputStream(managed.get(name).getBytes(UTF_8));
+        Path file=certificates.resolve(name);
+        if(!Files.isRegularFile(file,LinkOption.NOFOLLOW_LINKS))throw new IOException("Zertifikat nicht gefunden.");
+        return Files.newInputStream(file,LinkOption.NOFOLLOW_LINKS);
+    }
+    List<String> externalProfiles(){
         try(var list=Files.list(certificates)){
             return list.filter(f->Files.isRegularFile(f,LinkOption.NOFOLLOW_LINKS))
                     .map(f->f.getFileName().toString()).filter(n->n.matches("[a-zA-Z0-9._-]+[.]pem")).sorted().toList();
@@ -77,6 +91,9 @@ class Connections {
         } catch(GeneralSecurityException ex){throw new IllegalStateException("Zugangsdaten nicht speicherbar",ex);}
     }
     String openSecret(String credential,String context){
+        return decrypt(key,credential,context);
+    }
+    static String decrypt(SecretKeySpec key,String credential,String context){
         try {
             byte[] value=Base64.getDecoder().decode(credential);
             Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");
@@ -90,7 +107,7 @@ class Connections {
 
     SSLContext trust(String profile) throws IOException {
         if(!profile.matches("[a-zA-Z0-9._-]+[.]pem")) throw new SSLException("Ungültiges Zertifikatsprofil");
-        try(var in=Files.newInputStream(certificates.resolve(profile),LinkOption.NOFOLLOW_LINKS)){
+        try(var in=certificate(profile)){
             var store=KeyStore.getInstance(KeyStore.getDefaultType());
             store.load(null,null);
             int i=0;
@@ -131,7 +148,7 @@ class Connections {
         conn.setUseCaches(false);
         conn.setConnectTimeout(Math.min(10000,opts.timeoutSeconds()*1000));
         conn.setReadTimeout(opts.timeoutSeconds()*1000);
-        conn.setRequestProperty("User-Agent","Jarbor/3.0 (Maven repository)");
+        conn.setRequestProperty("User-Agent","Jarbor/3.1 (Maven repository)");
         if(!opts.certificate().isEmpty()){
             try {conn.setSSLSocketFactory(trust(opts.certificate()).getSocketFactory());}
             catch(IOException e){throw new SSLException("Zertifikatsprofil nicht lesbar",e);}

@@ -1,6 +1,6 @@
 # Jarbor 3.0.0 · Prüfbericht zum Teambetrieb
 
-[Einrichtung und API](Teamfreigabe-API.md) · [OpenAPI](OpenAPI-3.0.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS.txt)
+[Einrichtung und API](Teamfreigabe-API.md) · [OpenAPI](OpenAPI-3.0.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS-3.0.0.txt)
 
 ## Ergebnis und Grenzen
 
