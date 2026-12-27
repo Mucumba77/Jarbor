@@ -64,6 +64,22 @@ try{
     assert.equal(page.items.length,rows,query)
   }
   console.log('Wörtliche Suche sowie unvollständige und leere Folgeseiten OK')
+  const modules=api+'artifacts/modules?repo='+repo
+  const seen=new Set()
+  for(let offset=0;offset<count;offset+=200){
+    const page=await request(modules+'&offset='+offset+'&limit=200')
+    assert.equal(page.total,count)
+    assert.equal(page.items.length,Math.min(200,count-offset))
+    for(const m of page.items){
+      assert.deepEqual([m.groupId,m.versions,m.sources,m.files],['com.firma.qa.'+repo,1,1,1])
+      seen.add(m.artifactId)
+    }
+  }
+  assert.deepEqual(seen,new Set(Array.from({length:count},(_,i)=>name(i))))
+  const detail=await request(modules+'&moduleGroup=com.firma.qa.'+repo+'&moduleArtifact='+name(1234))
+  assert.equal(detail.total,1)
+  assert.equal(detail.items[0].path,path(1234))
+  console.log(count,'Module über alle Ergebnisseiten vollständig und ohne Duplikate')
   if(process.env.DEPOT_QA_PREVIEW_CATALOG==='1'){
     const groups=Array.from({length:12},(_,i)=>repo+'-group-'+i)
     for(const key of groups)await request(api+'repositories','POST',201,{key,type:'virtual',members:[repo]})

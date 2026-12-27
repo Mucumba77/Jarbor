@@ -87,10 +87,22 @@ class Api {
 
     @GetMapping("/api/v1/artifacts")
     @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    Map<String,Object> artifacts(@RequestAttribute Access.User user,@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="") String repo,
-            @RequestParam(required=false) String property,@RequestParam(required=false) String value,
-            @RequestParam Map<String,String> params,HttpServletRequest request,
-            @RequestParam(defaultValue="0") int offset,@RequestParam(defaultValue="50") int limit){
+    Map<String,Object> artifacts(@RequestAttribute Access.User user,@RequestParam Map<String,String> params,
+            HttpServletRequest request,@RequestParam(defaultValue="0") int offset,@RequestParam(defaultValue="50") int limit){
+        return search(user,params,request,offset,limit,false);
+    }
+
+    @GetMapping("/api/v1/artifacts/modules")
+    @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    Map<String,Object> modules(@RequestAttribute Access.User user,@RequestParam Map<String,String> params,
+            HttpServletRequest request,@RequestParam(defaultValue="0") int offset,@RequestParam(defaultValue="50") int limit){
+        return search(user,params,request,offset,limit,true);
+    }
+
+    private Map<String,Object> search(Access.User user,Map<String,String> params,HttpServletRequest request,
+                                      int offset,int limit,boolean modules){
+        String q=params.getOrDefault("q",""),repo=params.getOrDefault("repo","");
+        String property=params.get("property"),value=params.get("value");
         require(offset>=0 && limit>0 && limit<=200 && q.length()<512,"Ungültiger Suchbereich");
         var args=new ArrayList<Object>();
         String where=" where "+c.visible(repo.isBlank()?null:c.get(repo),args,user.rights());
@@ -105,6 +117,8 @@ class Api {
             require(Set.of("true","false").contains(params.get("mainPom")),"Ungültiger Haupt-POM-Filter.");
             if("true".equals(params.get("mainPom")))where+=" and "+PomUsageIndex.POMS;
         }
+        String group=modules?fields.remove("moduleGroup"):null;
+        String artifact=modules?fields.remove("moduleArtifact"):null;
         boolean exact=match.equals("exact");
         where+=MavenCoordinates.condition(fields,exact,args);
         if(q.contains(":")){
@@ -123,6 +137,7 @@ class Api {
         }
         // A generic plan cannot distinguish a rare trigram from a fragment matching the entire catalog.
         if(!exact && (!fields.isEmpty() || !q.isBlank()))c.db.execute("set local plan_cache_mode=force_custom_plan");
+        if(modules)return ModuleExplorer.list(c.db,where,args,group,artifact,offset,limit);
         var page=new ArrayList<>(args);
         page.add(limit+1);page.add(offset);
         var items=c.db.query("select "+Storage.SUMMARY+" from artifacts"+where+

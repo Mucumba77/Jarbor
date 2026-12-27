@@ -1,5 +1,5 @@
 // Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.4.0> [trusted unpacked Jarbor 3.3.0]
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.5.0> [trusted unpacked Jarbor 3.4.0]
 // DEPOT_QA_SIGNED=1 also requires the native archive and SHA256SUMS.txt under release/.
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
@@ -17,7 +17,7 @@ assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length)
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.3.0'
+const fromVersion='3.4.0'
 assert([undefined,'0','1'].includes(process.env.DEPOT_QA_SIGNED))
 const signed=process.env.DEPOT_QA_SIGNED==='1'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
@@ -385,6 +385,19 @@ async function verifyUpgradeData(headers,create) {
       if(create)originalModules=modules
       else {
         assert.deepEqual(modules,originalModules)
+        const search='artifacts/modules?repo='+repo+'&artifactId=upgrade&match=exact'
+        const overview=await get(search,reader)
+        assert.equal(overview.total,1)
+        const [module]=overview.items
+        assert.deepEqual([module.groupId,module.artifactId,module.versions,module.sources,module.files],
+          ['org.qa','upgrade',2,1,3])
+        const visible=await get(search+'&moduleGroup=org.qa&moduleArtifact=upgrade',reader)
+        assert.equal(visible.total,2)
+        for(const [xml,ref,files] of [[pom,path,2],[nextPom,other.path,1]]){
+          const entry=visible.items.find(item=>item.path===ref)
+          assert.deepEqual([entry.repo,entry.files,entry.sha256],[repo,files,hash(xml)])
+        }
+        console.log('Modul-Explorer nach Update mit Pfadrecht, beiden Versionen und Prüfsummen OK')
         console.log('Beide übernommenen POM-Quelltexte und Pfadrechte auf '+toVersion+' geprüft')
       }
       console.log('Moduldateien einschließlich Erstellzeit, SHA-256, Classifier und Pfadgrenzen OK')

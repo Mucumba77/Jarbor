@@ -62,7 +62,7 @@ async function seed(){
   const session={Cookie:cookie.split(';')[0]}
   const info=await (await request(api+'operations',200,session)).json()
   assert.equal(await realpath(info.dataPath),data)
-  assert.equal(info.version,'3.4.0')
+  assert.equal(info.version,'3.5.0')
   const username='qa-restart'
   await request(api+'users',201,session,{username,password:randomUUID(),role:'scoped'})
   await request(api+'permissions',201,session,{subjectType:'user',subject:username,repo,prefix,level:'deploy'})

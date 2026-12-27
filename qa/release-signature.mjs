@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 const dir=await mkdtemp(join(tmpdir(),'jarbor-sign-test-'))
 const tool=fileURLToPath(new URL('../packaging/release-signature.mjs',import.meta.url))
-const version='3.4.0', win='Jarbor-'+version+'-windows-x64.zip'
+const version='3.5.0', win='Jarbor-'+version+'-windows-x64.zip'
 const run=(action,name,release=version)=>execFileSync(process.execPath,[tool,action,dir,release,join(dir,name)],{stdio:'pipe'})
 try{
   for(const name of ['SHA256SUMS.txt',win,'Jarbor-'+version+'-linux-x64.tar.gz'])
@@ -18,7 +18,7 @@ try{
   for(const [name,key,type] of [['secret',privateKey,'pkcs8'],['public',publicKey,'spki'],['other',other,'spki']])
     await writeFile(join(dir,name),key.export({format:'pem',type}),{mode:0o600,flag:'wx'})
   assert.throws(()=>run('verify','public'))
-  assert.throws(()=>run('sign','secret','03.4.0'),/Aufruf/)
+  assert.throws(()=>run('sign','secret','03.5.0'),/Aufruf/)
   const list=join(dir,'SHA256SUMS.txt'), canonical=await readFile(list)
   await appendFile(list,'\n')
   assert.throws(()=>run('sign','secret'),/Paketliste/)

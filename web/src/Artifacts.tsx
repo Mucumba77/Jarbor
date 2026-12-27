@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, useRef, Fragment, Suspense } from 'react'
-import { Cable, ChevronLeft, ChevronRight, CircleCheck, FileBox, FileCode2, Folder, FolderOpen, FolderTree, GitCompareArrows, ListFilter, Package, Search, Tags, Trash2, Upload, Undo2, X } from 'lucide-react'
+import { Cable, ChevronLeft, ChevronRight, CircleCheck, FileBox, FileCode2, Folder, FolderOpen, FolderTree, GitCompareArrows, Layers, ListFilter, Package, Search, Tags, Trash2, Upload, Undo2, X } from 'lucide-react'
 import { type Artifact, type ArtifactPage, type Repo, type TreeEntry, type TreePage, type TrashEntry, type TrashPage, artifactUrl, message, validPath } from './api'
 import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, IconButton, SearchBox, bytes, date, number, repoIcons, type Workspace } from './shared'
 import { ArtifactDialog, RestoreDialog } from './ArtifactActions'
@@ -7,6 +7,7 @@ import { PropertyFilter, type PropertyQuery } from './ArtifactProperties'
 import { MavenCriteria, MavenFilter, type MavenQuery } from './MavenArtifacts'
 import './artifacts.css'
 import './artifact-experience.css'
+import { ModuleExplorer, type ModuleSummary, type ModuleSelection } from './Explorer35'
 
 const UploadForm=lazy(()=>import('./UploadForm').catch(()=>({
   default:({close}:{close:()=>void})=><Dialog title="Datei hochladen" close={close}>
@@ -117,8 +118,8 @@ function TrashList({items,releaseProtected,restore}:{items:TrashEntry[],releaseP
   </table>
 }
 
-type Listing = {total:number,rows:TreeEntry[],removed:TrashEntry[]}
-type SearchSnapshot={query:string,property?:PropertyQuery,maven?:MavenQuery,offset:number,pageSize:number}
+type Listing = {total:number,rows:TreeEntry[],removed:TrashEntry[],modules?:ModuleSummary[],moduleKey?:string}
+type SearchSnapshot={query:string,property?:PropertyQuery,maven?:MavenQuery,offset:number,pageSize:number,activeModule?:ModuleSelection}
 const searches=new WeakMap<Workspace['api'],Map<number,SearchSnapshot>>()
 let lastView=0
 function entryNumber(){
@@ -160,20 +161,34 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
   const [pageSize,setPageSize]=useState(saved?.pageSize??50)
   const [trashQuery,searchTrash]=useState('')
   const [trash,showTrash]=useState(canRestore&&params.get('trash')==='1')
+  const [modules,showModules]=useState(!trash&&params.get('view')==='modules')
   const [open,expand]=useState(false)
   const [offset,setOffset]=useState(saved?.offset??0)
-  const [page,setPage]=useState<Listing>()
+  const [response,setPage]=useState<Listing>()
   const [error,setError]=useState('')
   const [upload,showUpload]=useState(params.get('upload')==='1'&&(!params.has('repo')||local.some(r=>r.key===repo)))
   const [uploaded,setUploaded]=useState<Pick<Artifact,'repo'|'path'>>()
-  const [selected,select]=useState<(Pick<Artifact,'repo'|'path'>&{versions?:boolean})|null>(null)
+  const [selected,select]=useState<(Pick<Artifact,'repo'|'path'>&{versions?:boolean,sha256?:string})|null>(null)
   const [removed,restore]=useState<TrashEntry|null>(null)
   const region=useRef<HTMLElement>(null)
   const focusRow=useRef<number|null>(null)
   const q=(trash?trashQuery:query).trim()
   const searching=!!q||(!trash&&(!!property||!!maven))
-  const browsing=!trash&&!!repo&&!searching
+  const browsing=!trash&&!modules&&!!repo&&!searching
   const limit=browsing?100:trash?50:pageSize
+  const criteria=new URLSearchParams({repo,q})
+  if(property){
+    criteria.set('property',property.property)
+    if(property.value) criteria.set('value',property.value)
+  }
+  if(maven) for(const [key,value] of Object.entries(maven)) if(value) criteria.set(key,value)
+  const filters=criteria.toString()
+  const moduleKey=filters+'|'+offset+'|'+limit
+  const page=modules&&response?.moduleKey!==moduleKey?undefined:response
+  const remember=(value?:ModuleSelection)=>{
+    const view=searches.get(api)?.get(entry)
+    if(view) view.activeModule=value
+  }
   // Only an opaque index enters browser history. The search itself lives for this session.
   useEffect(()=>{
     if(location.hash.split('?')[0]!=='#artifacts') return
@@ -181,15 +196,19 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     if(repo) url.set('repo',repo)
     if(path) url.set('path',path)
     if(trash) url.set('trash','1')
+    if(modules) url.set('view','modules')
     const hash='#artifacts'+(url.size?'?'+url:'')
     if(history.state?.artifactSearch!==entry||location.hash!==hash){
       history.replaceState({...history.state,artifactSearch:entry},'',hash)
     }
     const views=searches.get(api)??new Map<number,SearchSnapshot>()
-    views.set(entry,{query,property,maven,pageSize,offset:trash?0:offset})
+    const previous=views.get(entry)
+    const activeModule=modules&&previous?.query===query&&previous.property===property&&previous.maven===maven&&
+      previous.offset===offset&&previous.pageSize===pageSize?previous.activeModule:undefined
+    views.set(entry,{query,property,maven,pageSize,offset:trash?0:offset,activeModule})
     if(views.size>12) views.delete(views.keys().next().value!)
     searches.set(api,views)
-  },[api,entry,repo,path,query,property,maven,pageSize,offset,trash])
+  },[api,entry,repo,path,query,property,maven,pageSize,offset,trash,modules])
   const closeFilter=(kind:'property'|'maven')=>{
     setFilterOpen(undefined)
     region.current?.querySelector<HTMLButtonElement>('.'+kind+'-toggle')?.focus()
@@ -212,12 +231,13 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
   }
   const go=(key:string,folder='')=>{
     setUploaded(undefined)
+    remember(undefined)
     filter(key)
     setPath(folder)
     setOffset(0)
     expand(false)
   }
-  const openFolder=(item:Artifact)=>{
+  const openFolder=(item:Pick<Artifact,'repo'|'path'>)=>{
     const folder=item.path.split('/').slice(0,-1).join('/')
     const params=new URLSearchParams({repo:item.repo})
     if(folder) params.set('path',folder)
@@ -225,8 +245,10 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     if(location.hash===hash) reset()
     else location.hash=hash
   }
-  const switchView=(value:boolean)=>{
-    showTrash(value)
+  const switchView=(view:'files'|'modules'|'trash')=>{
+    if(view===(trash?'trash':modules?'modules':'files'))return
+    showTrash(view==='trash')
+    showModules(view==='modules')
     setUploaded(undefined)
     setFilterOpen(undefined)
     setOffset(0)
@@ -234,7 +256,10 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     expand(false)
   }
   const finished=()=>{
-    focusRow.current=trash?(page?.removed.findIndex(t=>t.id===removed?.id)??0):(page?.rows.findIndex(t=>t.item?.repo===selected?.repo&&t.item?.path===selected?.path)??0)
+    const active=searches.get(api)?.get(entry)?.activeModule
+    focusRow.current=modules?(page?.modules?.findIndex(m=>m.groupId===active?.groupId&&m.artifactId===active.artifactId)??0):
+      trash?(page?.removed.findIndex(t=>t.id===removed?.id)??0):
+      (page?.rows.findIndex(t=>t.item?.repo===selected?.repo&&t.item?.path===selected?.path)??0)
     setUploaded(undefined)
     select(null)
     restore(null)
@@ -259,27 +284,26 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
           const data=await api.get<TreePage>('/artifacts/tree?'+params,job.signal)
           listing={total:data.total,rows:data.items,removed:[]}
         }else{
-          params.set('repo',repo)
-          params.set('q',q)
-          if(property){
-            params.set('property',property.property)
-            if(property.value) params.set('value',property.value)
+          new URLSearchParams(filters).forEach((value,key)=>params.set(key,value))
+          if(modules){
+            const data=await api.get<{total:number,items:ModuleSummary[]}>('/artifacts/modules?'+params,job.signal)
+            listing={total:data.total,rows:[],removed:[],modules:data.items,moduleKey}
+          }else{
+            const data=await api.get<ArtifactPage>('/artifacts?'+params,job.signal)
+            const rows=data.items.map(item=>({name:item.path.split('/').at(-1)!,path:item.path,folder:false,item}))
+            listing={total:data.total,rows,removed:[]}
           }
-          if(maven) for(const [key,value] of Object.entries(maven)) if(value) params.set(key,value)
-          const data=await api.get<ArtifactPage>('/artifacts?'+params,job.signal)
-          const rows=data.items.map(item=>({name:item.path.split('/').at(-1)!,path:item.path,folder:false,item}))
-          listing={total:data.total,rows,removed:[]}
         }
         if(job.signal.aborted) return
-        if(offset>0&&offset>=listing.total) setOffset(Math.max(0,offset-limit))
+        if(offset>0&&offset>=listing.total) setOffset(Math.max(0,Math.ceil(listing.total/limit)-1)*limit)
         else setPage(listing)
       }catch(e){if(!job.signal.aborted) setError(message(e))}
     },q?180:0)
     return ()=>{clearTimeout(handle);job.abort()}
-  },[api,info,repo,path,offset,q,trash,browsing,limit,property,maven])
+  },[api,info,repo,path,offset,q,trash,browsing,limit,modules,filters,moduleKey])
   useEffect(()=>{
     if(!page||focusRow.current===null) return
-    const targets=region.current?.querySelectorAll<HTMLElement>('tbody .name-btn, .trash tbody :is(button,[tabindex="-1"])')
+    const targets=region.current?.querySelectorAll<HTMLElement>('.module-disclosure, tbody .name-btn, .trash tbody :is(button,[tabindex="-1"])')
     const next=targets?.[Math.min(Math.max(0,focusRow.current),targets.length-1)]
     ;(next||region.current?.querySelector<HTMLInputElement>('input[type=search]'))?.focus()
     focusRow.current=null
@@ -294,11 +318,11 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
   const trashHint=info.releaseProtected?.length?
     'Geschützte Repositories erlauben nur die Freigabe über Builds. Für andere Ziele kannst du hier entfernte Dateien wiederherstellen.':
     'Entfernte Dateien lassen sich wiederherstellen, bis der Papierkorb geleert wird.'
-  const resultCount=page&&!error?number(page.total)+' '+(searching?'Treffer':page.total===1?'Eintrag':'Einträge'):''
+  const resultCount=page&&!error?number(page.total)+' '+(modules?(page.total===1?'Modul':'Module'):searching?'Treffer':page.total===1?'Eintrag':'Einträge'):''
   const treeNote=searching?'Suche im gesamten Repository':error?'Ordner nicht verfügbar':!page?'Ordner werden geladen …':
     page.total>limit?'Ordner der aktuellen Seite':!folders.length?'Keine Unterordner':''
   return <>
-    <Heading title="Artefakte" subtitle={trash?trashHint:'Lokale Dateien und zwischengespeicherte Pakete durchsuchen und vergleichen.'}>
+    <Heading title="Artefakte" subtitle={trash?trashHint:modules?'Öffne ein Modul, um Versionen und ihre physischen Repositories zu sehen.':'Lokale Dateien und zwischengespeicherte Pakete durchsuchen und vergleichen.'}>
       {!trash&&local.length>0&&<Button className="primary" onClick={()=>showUpload(true)}><Upload/>Datei hochladen</Button>}
     </Heading>
     {!trash&&uploaded&&<section className="uploaded-file" aria-label="Erfolgreicher Upload">
@@ -310,18 +334,21 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
       Für einen Upload brauchst du ein aktives lokales Repository mit Schreibzugriff. {info.role==='admin'?<a href="#repositories">Repositories verwalten</a>:'Bitte die Administration um eine Freigabe.'}
     </p>}
     <div className="file-toolbar">
-      {canRestore&&<div className="file-views" role="group" aria-label="Ansicht">
-        <Button aria-pressed={!trash} onClick={()=>switchView(false)} disabled={!trash}><Folder/>Dateien</Button>
-        <Button aria-pressed={trash} onClick={()=>switchView(true)} disabled={trash}><Trash2/>Papierkorb</Button>
-      </div>}
+      <div className="file-views with-modules" role="group" aria-label="Ansicht">
+        <Button aria-pressed={!trash&&!modules} onClick={()=>switchView('files')}><Folder/>Dateien</Button>
+        <Button aria-pressed={modules} aria-label="Maven-Module" onClick={()=>switchView('modules')}>
+          <Layers/><span><span className="module-qualifier">Maven-</span>Module</span>
+        </Button>
+        {canRestore&&<Button aria-pressed={trash} onClick={()=>switchView('trash')}><Trash2/>Papierkorb</Button>}
+      </div>
       {!trash&&info.repositories.some(r=>r.enabled)&&<a title="Projekt verbinden" aria-label="Projekt verbinden" href={repo?'#repositories?setup='+encodeURIComponent(repo)+'&connect=1':'#repositories?action=connect'}>
         <Cable/><span>Projekt verbinden</span></a>}
     </div>
-    <section className="panel explorer" aria-label={trash?'Papierkorb durchsuchen':'Dateien finden'} ref={region}>
+    <section className={modules?"panel explorer module-view":"panel explorer"} aria-label={modules?'Maven-Module finden':trash?'Papierkorb durchsuchen':'Dateien finden'} ref={region}>
       <div className="tools">
-        {!trash&&<Button className="secondary tree-toggle" aria-label="Ordner" title="Ordner" aria-expanded={open} aria-controls="repository-tree" onClick={()=>expand(!open)}><FolderTree/><span>Ordner</span></Button>}
+        {!trash&&!modules&&<Button className="secondary tree-toggle" aria-label="Ordner" title="Ordner" aria-expanded={open} aria-controls="repository-tree" onClick={()=>expand(!open)}><FolderTree/><span>Ordner</span></Button>}
         <SearchBox label={trash?'Papierkorb durchsuchen':'Pfad, Koordinaten oder Prüfsumme'}
-          placeholder={trash?undefined:'Datei, Pfad, Prüfsumme'} maxLength={trash?undefined:511} value={trash?trashQuery:query} change={value=>{
+          placeholder={trash?undefined:modules?'Gruppe:Artefakt oder Pfad':'Datei, Pfad, Prüfsumme'} maxLength={trash?undefined:511} value={trash?trashQuery:query} change={value=>{
           if(trash) searchTrash(value); else {search(value);setUploaded(undefined)}
           setOffset(0)
         }}/>
@@ -343,30 +370,34 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
           <Tags/><span>{property.property}{property.value&&' = '+property.value}</span><X/>
         </Button>
       </div>}
-      <div className={trash?'':'browser-grid'}>
-        {!trash&&<RepositoryTree {...locationProps} open={open} repositories={info.repositories} folders={folders} note={treeNote}/>}
+      <div className={trash||modules?'':'browser-grid'}>
+        {!trash&&!modules&&<RepositoryTree {...locationProps} open={open} repositories={info.repositories} folders={folders} note={treeNote}/>}
         <div className="file-pane">
           {!trash&&<div className="file-context">{searching?<div className="search-status"><div><strong>Suche in {repo||'allen Repositories'}</strong>
-            {path&&<p className="hint">Alle Ordner durchsucht. Zurück zu <Button className="restore-folder" onClick={reset}><FolderOpen/>{path}</Button></p>}</div>
+            {path&&!modules&&<p className="hint">Alle Ordner durchsucht. Zurück zu <Button className="restore-folder" onClick={reset}><FolderOpen/>{path}</Button></p>}</div>
             <Button className="secondary" onClick={reset}><X/>Suche leeren</Button></div>:
+            modules?<strong className="file-location-title">{repo||'Alle Repositories'}</strong>:
             repo?<Breadcrumbs {...locationProps}/>:<strong className="file-location-title">Dateibestand</strong>}
             <span className="file-counter" role="status" aria-atomic="true">{resultCount}</span>
           </div>}
           {error?<div className="empty"><ErrorNote text={error}/><Button className="secondary" onClick={workspace.refresh}>Erneut versuchen</Button></div>:
-            !page?<Empty icon={Package} title={trash?'Papierkorb wird geladen …':'Artefakte werden geladen …'}/>:
-            !page.total?<Empty icon={searching?Search:trash?Trash2:browsing?Folder:Package} title={searching?'Keine Treffer':trash?'Papierkorb ist leer':browsing?'Dieser Ordner ist leer':'Noch keine Artefakte'}>
+            !page?<Empty icon={Package} title={trash?'Papierkorb wird geladen …':modules?'Module werden geladen …':'Artefakte werden geladen …'}/>:
+            !page.total?<Empty icon={searching?Search:trash?Trash2:browsing?Folder:Package} title={searching?'Keine Treffer':trash?'Papierkorb ist leer':modules?'Keine Maven-Module':browsing?'Dieser Ordner ist leer':'Noch keine Artefakte'}>
               {searching?<><p>Versuche einen kürzeren Suchbegriff oder entferne einzelne Filter.{repo&&' Prüfe auch das ausgewählte Repository.'}</p>
                 <Button className="secondary" onClick={reset}>Filter zurücksetzen</Button></>:
+                modules?<p>Die Ansicht zeigt gespeicherte Dateien mit erkennbaren Maven-Koordinaten. Unter „Dateien“ findest du auch andere Pfade.</p>:
                 !trash&&<p>{local.length?'Veröffentliche eine Datei oder rufe ein Paket über eine externe Quelle ab.':'Keine Schreibziele für dieses Konto. Bitte die Administration um eine Freigabe, falls du Dateien veröffentlichen möchtest.'}</p>}
             </Empty>:<>
-              {trash?<TrashList items={page.removed} releaseProtected={info.releaseProtected} restore={restore}/>:<FileList rows={page.rows} go={folder=>go(repo,folder)}
+              {modules?<ModuleExplorer key={moduleKey} api={api} items={page.modules??[]} filters={filters}
+                initial={searches.get(api)?.get(entry)?.activeModule} remember={remember} openFolder={openFolder}
+                select={(item,versions)=>select({...item,versions})}/>:trash?<TrashList items={page.removed} releaseProtected={info.releaseProtected} restore={restore}/>:<FileList rows={page.rows} go={folder=>go(repo,folder)}
                 select={(item,versions)=>select({repo:item.repo,path:item.path,versions})} openFolder={searching?openFolder:undefined}/>}
               <div className="pagination">
                 {!trash&&!browsing&&(page.total>10||limit!==50)&&<select aria-label="Einträge pro Seite" value={limit}
                   onChange={e=>{setPageSize(Number(e.target.value));setOffset(0)}}>
                   {[10,25,50,100].map(size=><option key={size} value={size}>{size} pro Seite</option>)}
                 </select>}
-                <span>{number(offset+1)}–{number(offset+page.rows.length+page.removed.length)} von {number(page.total)}</span>
+                <span>{number(offset+1)}–{number(offset+(page.modules?.length??page.rows.length+page.removed.length))} von {number(page.total)}</span>
                 <IconButton label="Vorherige Seite" onClick={()=>movePage(offset-limit)} disabled={offset===0}><ChevronLeft/></IconButton>
                 <IconButton label="Nächste Seite" onClick={()=>movePage(offset+limit)} disabled={offset+limit>=page.total}><ChevronRight/></IconButton>
               </div>
@@ -374,14 +405,14 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
         </div>
       </div>
     </section>
-    {selected&&<ArtifactDialog workspace={workspace} item={selected} versions={selected.versions} close={()=>select(null)} finished={finished}/>}
+    {selected&&<ArtifactDialog workspace={workspace} item={selected} versions={selected.versions} expectedSha256={selected.sha256} fromModule={modules} close={()=>select(null)} finished={finished}/>}
     {removed&&<RestoreDialog workspace={workspace} item={removed} close={()=>restore(null)} finished={finished}/>}
     {upload&&local.length>0&&<Suspense fallback={<Dialog title="Datei hochladen" close={()=>showUpload(false)}>
       <p role="status">Formular wird geladen …</p>
       <footer><Button className="secondary" onClick={()=>showUpload(false)}>Abbrechen</Button></footer>
     </Dialog>}>
       <UploadForm workspace={workspace} local={local} initial={repo} folder={browsing?path:''} close={()=>showUpload(false)}
-        finished={(key,path)=>{reset();go(key,path.split('/').slice(0,-1).join('/'));setUploaded({repo:key,path})}}/>
+        finished={(key,path)=>{reset();showModules(false);go(key,path.split('/').slice(0,-1).join('/'));setUploaded({repo:key,path})}}/>
     </Suspense>}
   </>
 }

@@ -1,6 +1,6 @@
 # Jarbor 3.4.0 · Prüfbericht zur Betriebsabnahme
 
-[Anleitung](Betriebsabnahme.md) · [Roadmap](Roadmap.md) · [OpenAPI](OpenAPI-3.4.json) · [Prüfsummen](../release/SHA256SUMS.txt)
+[Anleitung](Betriebsabnahme.md) · [Roadmap](Roadmap.md) · [OpenAPI](OpenAPI-3.4.json) · [Prüfsummen](../release/SHA256SUMS-3.4.0.txt)
 
 **Lokaler Teststand. Keine Produktivfreigabe.** Die [Linux-Abnahme](#linux) ist wegen wiederholter JVM-Abstürze in der emulierten VM offen. Die Ergebnisse beziehen sich auf isolierte Instanzen mit eigens angelegten Konten und Testbeständen. Betriebsziele, Freigabeschlüssel und Messwerte aus dem vorgesehenen Firmennetz liegen nicht vor.
 

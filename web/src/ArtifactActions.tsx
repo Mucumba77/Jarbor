@@ -266,7 +266,7 @@ function ActionForm({workspace:{api,info,notify},data,action,close,finished,setL
   </form>
 }
 
-export function ArtifactDialog(props:Props & {item:Pick<Artifact,'repo'|'path'>,expectedSha256?:string,versions?:boolean,backLabel?:string,returnToGraph?:()=>void}){
+export function ArtifactDialog(props:Props & {item:Pick<Artifact,'repo'|'path'>,expectedSha256?:string,fromModule?:boolean,versions?:boolean,backLabel?:string,returnToGraph?:()=>void}){
   const {workspace:{api},item,close}=props
   const [data,setData]=useState<ArtifactDetail>()
   const [action,act]=useState<ArtifactAction>()
@@ -334,7 +334,7 @@ export function ArtifactDialog(props:Props & {item:Pick<Artifact,'repo'|'path'>,
       .then(detail=>{
         if(request.signal.aborted) return
         if(props.expectedSha256&&detail.item.sha256!==props.expectedSha256){
-          setError(props.backLabel?'Die Datei hat sich seit der Auswahl geändert. Gehe zurück und wähle sie erneut aus.':
+          setError((props.backLabel||props.fromModule)?'Die Datei hat sich seit der Auswahl geändert. Gehe zurück und wähle sie erneut aus.':
             'Die Datei stimmt nicht mehr mit der SHA-256 dieses Builds überein. Aktualisiere den Build, um den aktuellen Stand zu sehen.')
           return
         }
