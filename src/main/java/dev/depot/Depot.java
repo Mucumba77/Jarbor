@@ -110,7 +110,7 @@ public class Depot {
         // Retain the installer's existing local administrators rule on service backups.
         // The offline updater runs as an administrator, not as LocalService.
         String admins=System.getenv("DEPOT_SERVICE_ADMINS");
-        if(admins!=null && "windows-service".equals(System.getenv("DEPOT_SERVICE"))
+        if(admins!=null && System.getProperty("depot.data")!=null && "windows-service".equals(System.getenv("DEPOT_SERVICE"))
                 && file.startsWith(Path.of(System.getProperty("depot.data")).resolve("backups"))){
             view.getAcl().stream().filter(a->a.type()==AclEntryType.ALLOW &&
                     a.principal().getName().equalsIgnoreCase(admins)).forEach(rules::add);

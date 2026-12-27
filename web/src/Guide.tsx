@@ -23,7 +23,7 @@ export const guide = {
   retrievals:['Eine Anfrage nachvollziehen','Suche nach der Anfrage-ID aus dem Antwortheader X-Request-Id. Öffne den Eintrag, um die damals geprüften Quellen und Regeln zu sehen. Der JSON-Bericht enthält Kontonamen und Pfade.','Abrufe ansehen','Anfrage-ID Fehler Diagnose Verlauf Cache Quelle Suchweg Protokoll JSON Bericht'],
   integrations:['Eine Pipeline benachrichtigen','Wähle ein lokales Repository und ein freigegebenes HTTPS-Ziel. Prüfe zuerst mit einem Testereignis, ob die Pipeline die Signatur akzeptiert. Im Verlauf kannst du einzelne Zustellungen wiederholen.','Webhooks öffnen','CI Pipeline Automation Webhook Signatur Ereignis Zustellung'],
   settings:['Jarbor einrichten','Prüfe Netzwerk, Zertifikate, Firmenanmeldung und Freigabeziele. Gespeicherte Änderungen gelten ab dem nächsten Dienststart. Frühere Einstellungen kannst du im Verlauf erneut prüfen und übernehmen.','Einstellungen öffnen','Systemkonfiguration OIDC Netzwerk Zertifikate Proxy Freigaben Verlauf'],
-  operations:['Den Server vorbereiten','Vergleiche die aktuellen Pfade mit den Beispielen in der Anleitung. Die Befehle führst du auf dem Server aus. Halte die Anleitung vor einem Neustart offline bereit.','Serverbetrieb öffnen','Installation Dienst HTTPS Zertifikat Update Linux Windows']
+  operations:['Den Server vorbereiten','Prüfe die Paketsignatur mit einem separat bezogenen Setup. Vergleiche die Beispielpfade mit deiner Installation und halte die Anleitung vor einem Neustart offline bereit. Unter „Betriebsabnahme“ findest du die Prüfvorlage.','Serverbetrieb öffnen','Installation Dienst HTTPS Zertifikat Update Linux Windows Paketsignatur Betriebsabnahme']
 } as const
 type Page=keyof typeof guide
 type Destination={id:Page,label:string,icon:LucideIcon}
@@ -39,7 +39,7 @@ const tasks:Partial<Record<Page,Tip[]>>={
   monitoring:[['Messverlauf','history','Spitzen und Messlücken der letzten 30 Tage prüfen'],['Prometheus','prometheus','Adresse und Konfigurationsvorlage kopieren'],['Leistung','performance','POM-Index pausieren oder fortsetzen, Cachetreffer und langsame Abrufe prüfen'],['Fehlerprotokoll','errors','Fehlgeschlagene Anfragen und IDs ansehen'],['Grenzwerte einstellen','thresholds','Wann soll Jarbor eine Meldung anzeigen?']],
   integrations:[['Webhook einrichten','create','Eine Pipeline bei Änderungen benachrichtigen']],
   settings:[['Einrichtung starten','setup','Jarbor Schritt für Schritt einrichten'],['Firmenanmeldung','oidc','Anbieter und Gruppen zuordnen'],['Konfigurationsverlauf','history','Einen früheren Stand prüfen und wiederherstellen']],
-  operations:[['HTTPS einrichten','https','Anleitung zu Zertifikat und Verbindung'],['Jarbor aktualisieren','update','Anleitung für ein Update auf dem Server']]
+  operations:[['HTTPS einrichten','https','Anleitung zu Zertifikat und Verbindung'],['Jarbor aktualisieren','update','Paketsignatur prüfen und Update auf dem Server vorbereiten'],['Betriebsabnahme','acceptance','Vorlage für Dienststart, Rücksicherung, Wiederanlauf und Lasttest']]
 }
 const related:Record<Page,Page[]>={
   dashboard:['repositories','artifacts','connections','dependencies'],connections:['repositories','artifacts'],dependencies:['artifacts','builds'],

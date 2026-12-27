@@ -1,6 +1,6 @@
 # Jarbor · Produktroadmap
 
-**Stand 3.3.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.3](QS-3.3.0.md)
+**Stand 3.4.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.4](QS-3.4.0.md)
 
 Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
 
@@ -28,6 +28,8 @@ In **3.2** bewahrt das [Monitoring](Monitoring-API.md) bis zu 30 Tage Messwerte 
 
 In **3.3** bündelt die [Wartung](Wartung-API.md) Sicherungen, Integritätsprüfungen und Bereinigungen. Der gemeinsame Verlauf zeigt auch versäumte Termine. Die automatische Bereinigung unterstützt Tages- und Wochenpläne.
 
+In **3.4** ergänzt die [Betriebsabnahme](Betriebsabnahme.md) die Anleitungen unter Serverbetrieb. Setup prüft signierte Pakete vor dem Entpacken. Neue Tests messen die Wiederanlaufzeit und kontrollieren den automatischen Dienststart.
+
 ## Stand der Abnahme
 
 Seit **3.0** sind [Firmenanmeldung und geschützte Releases](Teamfreigabe-API.md) optional verfügbar. Die technische Umsetzung ist lokal prüfbar. Die Freigabe für den Produktivbetrieb bleibt von der Betriebsabnahme abhängig.
@@ -42,6 +44,7 @@ Seit **3.0** sind [Firmenanmeldung und geschützte Releases](Teamfreigabe-API.md
 | **3.1 · Systemkonfiguration** | [Assistent, Vorschau, Verlauf und Rücknahme](QS-3.1.0.md) mit externen Vorgaben und Neustart. | Vor einem Einsatz im eigenen Netz auch den vorgesehenen Anbieter, interne Zertifikate, Ports und tatsächliche Proxys prüfen. |
 | **3.2 · Monitoring** | [Messverlauf, Warnungen und Prometheus](QS-3.2.0.md) mit Neustart und Messlücken. | Die Schwellen unter realer Last einstellen und die Überwachung aus dem Betriebsnetz einschließlich Ausfall des Dienstes abnehmen. |
 | **3.3 · Wartung** | [Zeitpläne, Bereinigung und Verlauf](QS-3.3.0.md) mit Neustart und Update. | Zeitfenster und Aufbewahrung unter realer Last prüfen. |
+| **3.4 · Betriebsabnahme** | [Signierte Updates, Wiederanlauf, Last und Dienstprüfung](QS-3.4.0.md) mit Protokollvorlage. | Auf den Zielsystemen mit eigenen Betriebszielen, Freigabeschlüssel, repräsentativem Datenbestand und Dauerlast abnehmen. |
 
 Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Änderungen der Oberfläche kommen Design, UI/UX, Tastaturbedienung und Tests bei kleinen Fensterbreiten hinzu. Eine manuelle Kontrast- und Screenreaderprüfung bleibt offen.
 
@@ -53,7 +56,6 @@ Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Ä
 
 | Version | Schwerpunkt |
 | --- | --- |
-| 3.4 | Betriebsabnahme unter Windows und Linux, Wiederanlauf, reale Last und signierte Updates |
 | 3.5–3.7 | Artefakt-Explorer, erweiterte Suche, Abhängigkeitsgraphen und Versionskonflikte |
 | 3.8–3.9 | Entwicklerportal, CLI und weitere nachgewiesene Artifactory-Kompatibilität |
 

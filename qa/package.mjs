@@ -1,5 +1,6 @@
 // Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.3.0> [trusted unpacked Jarbor 3.2.0]
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.4.0> [trusted unpacked Jarbor 3.3.0]
+// DEPOT_QA_SIGNED=1 also requires the native archive and SHA256SUMS.txt under release/.
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
@@ -10,12 +11,15 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { signedFixture, version as toVersion } from './signed-update.mjs'
 
 assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length))
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.2.0',toVersion='3.3.0'
+const fromVersion='3.3.0'
+assert([undefined,'0','1'].includes(process.env.DEPOT_QA_SIGNED))
+const signed=process.env.DEPOT_QA_SIGNED==='1'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
 const source=await realpath(process.argv[2])
 const previous=process.argv[3]?await realpath(process.argv[3]):null
@@ -23,7 +27,7 @@ const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
     !/^(DEPOT_|SPRING_|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS|_JAVA_OPTIONS)/i.test(key)))
 env.DEPOT_QA_FIXTURE='1'
 let policyBeforeUpdate
-let retentionBeforeUpdate
+let maintenanceBeforeUpdate
 async function available(port) {
   const socket=createServer()
   socket.listen(port,'127.0.0.1')
@@ -45,7 +49,7 @@ const credentials={username:'test-admin',password:randomUUID()}
 const setup=(root,...args)=>promisify(execFile)(
   windows?join(root,'runtime','bin','java.exe'):join(root,'setup'),
   windows?['-jar',join(root,'depot.jar'),'setup',...args]:args,
-  {env,windowsHide:true,timeout:120000})
+  {env,windowsHide:true,timeout:180000})
 let prior,retained,firstExpiry,integrity,previousReport,plan,grant,originalModules,consumer,restored,ci
 const fixture={username:'reader-update',password:randomUUID(),role:'scoped'}
 const repo='libs-release-local',path='org/qa/upgrade/1.0/upgrade-1.0.pom'
@@ -137,23 +141,39 @@ async function verifyUpgradeData(headers,create) {
     assert.equal(previousReport.id,started.id)
     assert.equal(previousReport.status,'completed')
     assert.equal(previousReport.errors,0)
-    const before=await get('storage')
-    await request('PUT',api+'storage/retention',204,{days:3650,orphanDays:7,confirm:'AKTIVIEREN',revision:before.revision})
-    retentionBeforeUpdate=(await get('storage')).revision
+    // Keep an actual cleanup entry in addition to the backup and integrity histories.
+    const selection={mode:'orphans',repo:'',days:0}
+    const preview=await (await post('storage/preview',selection,200)).json()
+    assert.deepEqual([preview.objects,preview.heldCount],[0,1])
+    const held=await (await post('storage/apply',{...selection,revision:preview.revision,confirm:'LÖSCHEN'},200)).json()
+    assert.deepEqual([held.heldCount,held.objects,held.failed],[1,0,0])
+    const before=await get('maintenance')
+    const revision=task=>before.plans.find(p=>p.task===task).revision
+    const later=hours=>new Intl.DateTimeFormat('en-GB',{timeZone:before.zone,hourCycle:'h23',hour:'2-digit',
+      minute:'2-digit'}).format(Date.parse(before.time)+hours*3600000)
+    await request('PUT',api+'backups/schedule',204,{revision:revision('backup'),enabled:true,time:later(9)})
+    await request('PUT',api+'storage/retention',204,{days:3650,orphanDays:7,confirm:'AKTIVIEREN',
+      revision:revision('cleanup'),frequency:'weekly',weekday:3,time:later(11)})
+    maintenanceBeforeUpdate=await get('maintenance')
+    assert(maintenanceBeforeUpdate.runs.some(run=>run.action==='orphans' && run.status==='success'))
   }else{
     const storage=await get('storage')
     const maintenance=await get('maintenance')
     assert(maintenance.runs.some(run=>run.id===previousReport.id && run.task==='integrity' && run.status==='success'))
     assert(maintenance.runs.some(run=>run.action==='verify' && run.status==='success'))
     const cleanup=maintenance.plans.find(p=>p.task==='cleanup')
-    assert.equal(cleanup.frequency,'hourly')
+    assert.equal(cleanup.frequency,'weekly')
+    assert.equal(cleanup.weekday,3)
     assert.equal(cleanup.revision,storage.revision)
     assert.equal(cleanup.next,storage.cleanupNext)
+    for(const run of maintenanceBeforeUpdate.runs)assert.deepEqual(maintenance.runs.find(r=>r.id===run.id),run)
+    for(const old of maintenanceBeforeUpdate.plans){
+      if(!firstExpiry||old.task==='backup')assert.deepEqual(maintenance.plans.find(p=>p.task===old.task),old)
+    }
     if(!firstExpiry){
-      assert.equal(cleanup.revision,retentionBeforeUpdate)
       assert(cleanup.enabled && cleanup.days===3650 && cleanup.next)
     }else assert(!cleanup.enabled && cleanup.days===0 && cleanup.next===null)
-    console.log('Wartung mit bisherigen Aufträgen und '+(firstExpiry?'deaktivierter':'übernommener stündlicher')+' Bereinigung OK')
+    console.log('Wartung mit bisherigen Aufträgen, Revisionen, Sicherungsplan und '+(firstExpiry?'deaktivierter':'übernommener wöchentlicher')+' Bereinigung OK')
     assert.equal(storage.heldCount,1)
     assert.equal(storage.heldBytes,8)
     assert.equal(storage.untrackedCount,0)
@@ -388,6 +408,9 @@ async function verifyFallback(headers){
   assert.deepEqual([storage.days,storage.orphanDays],[0,7])
   assert.equal((await get('/api/v1/backups')).enabled,false)
   assert.equal((await get('/api/v1/storage/integrity/schedule')).enabled,false)
+  const maintenance=await get('/api/v1/maintenance')
+  assert(maintenance.plans.every(p=>!p.enabled && p.next===null))
+  assert.deepEqual(maintenance.runs,[])
   assert.deepEqual((await get('/api/v1/permissions')).filter(p=>p.subject===fixture.username),[grant])
   assert.equal((await get('/api/v1/overview',reader)).role,'scoped')
   const details=await get('/api/v1/artifacts/detail?'+new URLSearchParams({repo,path}),reader)
@@ -471,15 +494,15 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
       const readPolicy=async()=> (await (await call('monitoring',{headers})).json()).settings
       const policy=await readPolicy()
       if(previous && first){
-        const change=await call('monitoring/settings',{method:'PUT',headers,body:JSON.stringify({...policy,heapPercent:94,failures:19})})
+        const change=await call('monitoring/settings',{method:'PUT',headers,body:JSON.stringify({...policy,heapPercent:94,
+          failures:19,cpuPercent:95,databaseMs:1250,requests5m:75000})})
         assert.equal(change.status,204)
         policyBeforeUpdate=await readPolicy()
         assert.equal(policyBeforeUpdate.heapPercent,94)
         assert.equal(policyBeforeUpdate.failures,19)
       }else{
-        const defaults={cpuPercent:0,databaseMs:0,requests5m:0}
-        if(previous)assert.deepEqual(policy,{...policyBeforeUpdate,...defaults})
-        for(const field of Object.keys(defaults))assert.equal(policy[field],0)
+        if(previous)assert.deepEqual(policy,policyBeforeUpdate)
+        assert.deepEqual([policy.cpuPercent,policy.databaseMs,policy.requests5m],previous?[95,1250,75000]:[0,0,0])
         const response=await call('monitoring/history?range=7d',{headers})
         assert.equal(response.status,200)
         assert.equal((await response.json()).points.length,168)
@@ -522,10 +545,33 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
   console.log(brand+' '+(old?fromVersion:toVersion)+' · '+(launcher?(windows?'Jarbor.cmd':'jarbor'):basename(command))+
     (first?' · Ersteinrichtung und Stopp OK':' · Neustart, Anmeldung und Stopp OK'))
 }
+// The signed path must yield the same inventory as the separately trusted setup.
+async function deploySigned(bundle,update){
+  if(update){
+    const snapshot=async()=>({
+      siblings:(await readdir(work)).sort(),
+      marker:hash(await readFile(join(data,'objects','.depot-store'))),
+      settings:hash(await readFile(join(data,'server.properties'))),
+      backups:(await readdir(join(data,'backups'))).sort(),
+      inventory:hash(await readFile(join(program,'files.sha256')))
+    })
+    const before=await snapshot()
+    await assert.rejects(setup(source,'update-signed',bundle.dir,toVersion,bundle.other,program,data),
+      err=>err.code===1 && /Signatur|Schl.ssel/.test(err.stderr))
+    assert.deepEqual(await snapshot(),before)
+    await setup(program,'verify')
+    await setup(source,'update-signed',...bundle.args,program,data)
+  }else await setup(source,'install-signed',...bundle.args,program)
+  assert.deepEqual(await readFile(join(program,'files.sha256')),await readFile(join(source,'files.sha256')))
+  console.log('Jarbor '+toVersion+' · '+(update?'update-signed mit vorheriger Abweisung des falschen Schlüssels':'install-signed')+' OK')
+}
+
 try {
   await setup(source,'verify')
   if(previous)await setup(previous,'verify')
-  await setup(previous||source,'install',program)
+  const bundle=signed?await signedFixture(work):null
+  if(bundle&&!previous)await deploySigned(bundle,false)
+  else await setup(previous||source,'install',program)
   await setup(program,'verify')
   await checkLaunchers()
   await mkdir(data,{mode:0o700})
@@ -534,7 +580,8 @@ try {
   await cycle(true)
   let oldProgram
   if(previous){
-    await setup(source,'update',program,data)
+    if(bundle)await deploySigned(bundle,true)
+    else await setup(source,'update',program,data)
     await setup(program,'verify')
     const saved=(await readdir(work,{withFileTypes:true})).filter(entry=>entry.isDirectory()&&
       entry.name.startsWith(basename(program)+'.previous-')&&/\.previous-[a-f0-9-]{36}$/.test(entry.name))

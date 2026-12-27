@@ -14,6 +14,7 @@ Environment=DEPOT_DATA=/var/lib/depot
 WorkingDirectory=/opt/depot
 UMask=0077
 Restart=on-failure
+SuccessExitStatus=143
 KillMode=mixed
 TimeoutStopSec=90
 NoNewPrivileges=true

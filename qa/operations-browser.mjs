@@ -21,13 +21,13 @@ async function exercise(width,height) {
   const mobile = width<600;
   const context = await browser.newContext({
     viewport:{width,height}, isMobile:mobile, hasTouch:mobile, locale:'de-DE',
-    reducedMotion:'reduce', serviceWorkers:'block'
+    reducedMotion:'reduce', serviceWorkers:'block', acceptDownloads:true
   });
   const page = await context.newPage();
   page.setDefaultTimeout(18000);
   const api='/api/v1/', endpoint=server.origin+api+'operations';
   const button=(name,root=page)=>root.getByRole('button',{name,exact:true});
-  const menu=async()=>{if(mobile) await button('Menü öffnen').click()};
+  const menu=async()=>{if(await button('Menü öffnen').isVisible()) await button('Menü öffnen').click()};
   const fit=async()=>{
     assert(!await page.evaluate(()=>[document.documentElement,...document.querySelectorAll('.operations .panel,.sidebar,.topline')]
       .some(el=>el.scrollWidth>el.clientWidth+1)));
@@ -92,26 +92,56 @@ async function exercise(width,height) {
     if(report.platform==='other') assert.equal(await platforms.locator('[aria-pressed=true]').count(),0);
     else await pressed(platform[report.platform]);
     const commands=guide.locator('pre code');
+    const signed=button('Signiertes Paket',guide);
+    const test=button('Unsignierter Test',guide);
+    const packageMode=async isSigned=>{
+      assert.equal(await signed.getAttribute('aria-pressed'),String(isSigned));
+      assert.equal(await test.getAttribute('aria-pressed'),String(!isSigned));
+      if(isSigned){
+        const first=guide.locator('ol li').first();
+        await first.getByRole('heading',{name:'Paketsignatur prüfen'}).waitFor();
+        for(const token of ['SHA256SUMS.txt.sig','Ed25519','außerhalb','Prüfsumme'])
+          assert((await first.textContent()).includes(token));
+      }else{
+        await guide.getByText(/Nur für isolierte Tests/).waitFor();
+        assert(!(await commands.allTextContents()).some(s=>s.includes('-signed')||s.includes('verify-release')));
+      }
+    };
     const active=async name=>{
       await button(name,guide).click();
       assert.equal(await button(name,guide).getAttribute('aria-pressed'),'true');
     };
     for(const windows of [true,false]){
       const system=windows?'Windows':'Linux';
+      const platformId=windows?'windows':'linux';
+      const setup=windows?'.\\Setup.cmd':'./setup';
+      const signedArgs=windows?"'C:\\Jarbor\\Pakete' 3.4.0 'C:\\Jarbor\\Schluessel\\release.pem'":
+        '/srv/jarbor/packages 3.4.0 /etc/jarbor/release.pem';
+      const verify=setup+' verify-release '+signedArgs;
+      const installCommand=windows?".\\Setup.cmd install-signed "+signedArgs+" 'C:\\Program Files\\Depot'":
+        'sudo ./setup install-signed '+signedArgs+' /opt/depot';
+      const updateCommand=windows?".\\Setup.cmd update-signed "+signedArgs+" 'C:\\Program Files\\Depot' 'C:\\ProgramData\\Depot\\data'":
+        'sudo ./setup update-signed '+signedArgs+' /opt/depot /var/lib/depot';
       step=system+' · Dienstinstallation';
       await button(system,platforms).click();
       await pressed(system);
       await active('Dienst installieren');
-      const install=await commands.allTextContents();
-      assert.deepEqual(install,windows?[
-        ".\\Setup.cmd install 'C:\\Program Files\\Depot'",
-        "Set-Location -LiteralPath 'C:\\Program Files\\Depot'\n.\\DepotService.ps1 -Action Install"
-      ]:['sudo ./setup install /opt/depot','cd /opt/depot\nsudo ./service install']);
+      await packageMode(true);
+      assert((await guide.textContent()).includes('Jarbor-3.4.0-'+(windows?'windows-x64.zip':'linux-x64.tar.gz')));
+      const service=windows?"Set-Location -LiteralPath 'C:\\Program Files\\Depot'\n.\\DepotService.ps1 -Action Install":
+        'cd /opt/depot\nsudo ./service install';
+      assert.deepEqual(await commands.allTextContents(),[verify,installCommand,service]);
+      await fit();
+      await test.click();
+      await packageMode(false);
+      assert.deepEqual(await commands.allTextContents(),[setup+' verify',
+        windows?".\\Setup.cmd install 'C:\\Program Files\\Depot'":'sudo ./setup install /opt/depot',service]);
       assert((await guide.textContent()).includes('nicht automatisch'));
       assert((await guide.textContent()).includes('/api/v1/health/ready'));
       await fit();
       step=system+' · HTTPS-Konfiguration';
       await active('HTTPS einrichten');
+      assert.equal(await signed.count(),0);
       assert.deepEqual(await commands.allTextContents(),[
         'bind=127.0.0.1\nport=8443\ntls=true',
         windows?".\\Setup.cmd check 'C:\\ProgramData\\Depot\\data'":'sudo -u depot ./setup check /var/lib/depot',
@@ -122,19 +152,69 @@ async function exercise(width,height) {
       await fit();
       step=system+' · Update und Rückweg';
       await active('Jarbor aktualisieren');
+      await packageMode(true);
+      assert.deepEqual(await commands.allTextContents(),report.externalDatabase?[verify]:
+        windows?[verify,'Stop-Service Depot',updateCommand,'Start-Service Depot']:
+          [verify,'sudo systemctl stop depot',updateCommand,'sudo /opt/depot/service refresh','sudo systemctl start depot']);
+      if(!report.externalDatabase){
+        const other=platformId!==report.platform;
+        assert.equal(await guide.getByText('auf dem '+system+'-Zielserver').count(),other?1:0);
+        assert.equal(await guide.getByText(/Für diesen Server ist keine verifizierte/).count(),
+          !other&&(!report.backupAt||!report.backupVerified)?1:0);
+        if(!windows){
+          await button('Befehl zur Aktualisierung der Unit kopieren',guide).waitFor();
+          for(const token of ['Optional','regulären Java-Stopp','startet keinen Dienst','angepasste Units'])
+            assert((await guide.textContent()).includes(token));
+        }
+      }
+      await fit();
+      await test.click();
+      await packageMode(false);
       if(!report.externalDatabase){
         assert.deepEqual(await commands.allTextContents(),windows?[
-          'Stop-Service Depot',".\\Setup.cmd update 'C:\\Program Files\\Depot' 'C:\\ProgramData\\Depot\\data'",'Start-Service Depot'
-        ]:['sudo systemctl stop depot','sudo ./setup update /opt/depot /var/lib/depot','sudo systemctl start depot']);
+          '.\\Setup.cmd verify','Stop-Service Depot',".\\Setup.cmd update 'C:\\Program Files\\Depot' 'C:\\ProgramData\\Depot\\data'",'Start-Service Depot'
+        ]:['./setup verify','sudo systemctl stop depot','sudo ./setup update /opt/depot /var/lib/depot','sudo /opt/depot/service refresh','sudo systemctl start depot']);
         assert.equal(await guide.getByRole('link',{name:'Sicherungen'}).getAttribute('href'),'#backups');
         for(const token of ['Rückweg','gesicherten Datenstand','Sicherung','vor dem Update','Standardordner'])
           assert((await guide.textContent()).includes(token));
       }else{
-        assert.equal(await commands.count(),0);
+        assert.deepEqual(await commands.allTextContents(),[setup+' verify']);
         await guide.getByText(/externes PostgreSQL/).waitFor();
       }
       assert.equal(await current.textContent(),before);
       await fit();
+      step=system+' · Betriebsabnahme und Vorlage';
+      await active('Betriebsabnahme');
+      assert.equal(await commands.count(),0);
+      assert.equal(await signed.count(),0);
+      const checks=guide.getByRole('region',{name:'Prüfschritte'});
+      assert.equal(await checks.getByRole('listitem').count(),5);
+      if(platformId===report.platform){
+        await checks.getByText('Gemeldete Startart · '+mode[report.mode],{exact:true}).waitFor();
+        await checks.getByText(report.https?'HTTPS am Jarbor-Listener aktiv':'HTTP am Jarbor-Listener',{exact:true}).waitFor();
+        await checks.getByText(!report.backupAt?'Keine Sicherung':report.backupVerified?'Letzte Sicherung verifiziert':'Letzte Sicherung nicht verifiziert',{exact:true}).waitFor();
+        await checks.getByText('Datenbank und Speicher · '+(report.ready?'bereit':'nicht bereit'),{exact:true}).waitFor();
+      }else{
+        assert.equal(await checks.getByText('Am Zielsystem prüfen',{exact:true}).count(),5);
+        assert.equal(await checks.getByText(/Gemeldete Startart/).count(),0);
+      }
+      const [file]=await Promise.all([page.waitForEvent('download'),button('Vorlage herunterladen',checks).click()]);
+      assert.equal(file.suggestedFilename(),'Jarbor-Betriebsabnahme-'+platformId+'.txt');
+      const chunks=[];
+      for await(const chunk of await file.createReadStream())chunks.push(chunk);
+      const template=Buffer.concat(chunks).toString('utf8');
+      for(const token of [system,'Signiertes Update','RTO','RPO','Spitzen- und Dauerlast','Nachweis:',windows?'LocalService':'depot.service'])
+        assert(template.includes(token));
+      for(const sensitive of [report.programPath,report.dataPath,report.time])
+        assert(!template.includes(sensitive));
+      await fit();
+      await checks.getByRole('link',{name:'Update vorbereiten'}).click();
+      await button('Jarbor aktualisieren',guide).and(guide.locator('[aria-pressed=true]')).waitFor();
+      await packageMode(true);
+      await pressed(system);
+      await test.click();
+      await button(windows?'Linux':'Windows',platforms).click();
+      await packageMode(true);
     }
     step='Aktualisieren und Zugriffsausfall';
     const refresh=async(action,expected)=>{
@@ -175,6 +255,7 @@ async function exercise(width,height) {
 
 try {
   await exercise(1440,900);
+  await exercise(768,1024);
   await exercise(390,844);
   await exercise(320,680);
 } finally {await browser.close()}

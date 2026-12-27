@@ -1,6 +1,6 @@
 # Jarbor 3.3.0 · Prüfbericht zur Wartung
 
-[Wartung und Zeitpläne](Wartung-API.md) · [OpenAPI](OpenAPI-3.3.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS.txt)
+[Wartung und Zeitpläne](Wartung-API.md) · [OpenAPI](OpenAPI-3.3.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS-3.3.0.txt)
 
 Lokaler Teststand mit eigener Datenbank je Testszenario. Für die automatischen Bereinigungen wurden ausschließlich Wegwerfinstanzen und eigens erzeugte Testdaten verwendet.
 

@@ -10,7 +10,8 @@ async function readSmall(path,max){
   return readFile(path)
 }
 async function checkFiles(dir,version,manifest){
-  const lines=manifest.toString('utf8').trimEnd().split(/\r?\n/)
+  const lines=manifest.toString('utf8').split(/\r?\n/)
+  if(lines.at(-1)==='')lines.pop()
   const names=['windows-x64.zip','linux-x64.tar.gz'].map(suffix=>'Jarbor-'+version+'-'+suffix)
   if(lines.length!==names.length)throw Error('Unerwartete Paketliste.')
   for(const name of names){
@@ -23,7 +24,7 @@ async function checkFiles(dir,version,manifest){
   }
 }
 async function main([action,dir,version,keyFile,...extra]){
-  if(extra.length||!['sign','verify'].includes(action)||!keyFile||!/^\d+\.\d+\.\d+$/.test(version))
+  if(extra.length||!['sign','verify'].includes(action)||!keyFile||!/^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/.test(version))
     throw Error('Aufruf: node packaging/release-signature.mjs sign|verify <Ordner> <Version> <PEM-Datei>')
   const path=join(dir,'SHA256SUMS.txt'), sigPath=path+'.sig'
   const manifest=await readSmall(path,4096)

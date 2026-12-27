@@ -18,6 +18,7 @@ final class Setup {
     static void run(Path program,String[] args) throws IOException {
         if(args.length==0) args=wizard();
         switch(args[0]){
+            case "verify-release","install-signed","update-signed" -> SignedRelease.run(program,args);
             case "verify" -> {
                 check(args.length==1,"verify erwartet keine Parameter.");
                 verify(program.toRealPath());
@@ -36,7 +37,7 @@ final class Setup {
                 check(args.length==(update?3:2),"install <Ziel> oder update <Programmordner> <Datenordner>");
                 deploy(program,Path.of(args[1]),update?Path.of(args[2]):null);
             }
-            default -> throw new IOException("Befehle: verify, check, install, update");
+            default -> throw new IOException("Befehle: verify-release, install-signed, update-signed, verify, check, install, update");
         }
     }
 
@@ -139,8 +140,8 @@ final class Setup {
         try(var archive=new JarFile(jar.toFile())){
             var main=archive.getManifest().getMainAttributes();
             check("dev.depot.Depot".equals(main.getValue("Start-Class")) &&
-                    Set.of("0.9.0","1.0.0","1.1.0","1.2.0","1.3.0","1.4.0","1.5.0","1.6.0","1.7.0","1.8.0","1.9.0","2.0.0","2.1.0","2.2.0","2.3.0","2.4.0","2.5.0","2.6.0","2.7.0","2.8.0","2.9.0","3.0.0","3.1.0","3.2.0","3.3.0").contains(main.getValue("Implementation-Version")),
-                    "Dieses Update unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0, 3.2.0 und 3.3.0.");
+                    Set.of("0.9.0","1.0.0","1.1.0","1.2.0","1.3.0","1.4.0","1.5.0","1.6.0","1.7.0","1.8.0","1.9.0","2.0.0","2.1.0","2.2.0","2.3.0","2.4.0","2.5.0","2.6.0","2.7.0","2.8.0","2.9.0","3.0.0","3.1.0","3.2.0","3.3.0","3.4.0").contains(main.getValue("Implementation-Version")),
+                    "Dieses Update unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0, 3.2.0, 3.3.0 und 3.4.0.");
         }
         check(Files.isDirectory(data.resolve("objects"),NOFOLLOW_LINKS) &&
                 Files.isDirectory(data.resolve("postgres"),NOFOLLOW_LINKS) &&

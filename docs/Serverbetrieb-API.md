@@ -1,6 +1,6 @@
-# Jarbor 2.6 · Serverbetrieb
+# Jarbor 3.4 · Serverbetrieb
 
-[OpenAPI](OpenAPI-3.3.json) · [Systemkonfiguration](Systemkonfiguration-API.md) · [Firmenanmeldung und geschützte Ziele](Teamfreigabe-API.md) · [Serveransicht](2.6/1440-operations.png) · [HTTPS](HTTPS.png) · [Update](Update.png) · [Betriebsanleitung](../README.md#installation-und-serverbetrieb)
+[Betriebsabnahme](Betriebsabnahme.md) · [OpenAPI](OpenAPI-3.4.json) · [Systemkonfiguration](Systemkonfiguration-API.md) · [Firmenanmeldung und geschützte Ziele](Teamfreigabe-API.md) · [Serveransicht](2.6/1440-operations.png) · [HTTPS](HTTPS.png) · [Update](Update.png) · [Betriebsanleitung](../README.md#installation-und-serverbetrieb)
 
 ## Serverstand abfragen
 
@@ -49,7 +49,7 @@ Die Prüfung ändert weder den Dienst noch seine Startart und löst keinen Neust
 
 ## Abnahme auf einem Zielserver
 
-1. Prüfsummen aus vertrauenswürdiger Quelle vergleichen. Ein getrenntes Testsystem mit freien Ports 8181 und 55438 verwenden. Den Dienst gemäß der Betriebsanleitung als Windows-Dienst oder über systemd installieren.
+1. Bei freigegebenen Paketen Signatur und Prüfsumme mit dem vertrauenswürdigen Setup prüfen. Ein getrenntes Testsystem mit freien Ports 8181 und 55438 verwenden. Den Dienst gemäß der Betriebsanleitung als Windows-Dienst oder über systemd installieren.
 2. Startart und Dienstkonto im Betriebssystem kontrollieren. Die Weboberfläche zunächst lokal aufrufen. Administrator anlegen, Datenpfad und Version abgleichen und eine kleine Testversion veröffentlichen.
 3. Über die Dienststeuerung stoppen. Das PostgreSQL-Protokoll muss einen abgeschlossenen Stopp zeigen. Dienst starten, erneut anmelden und die Prüfsumme des Downloads mit dem Original vergleichen.
 4. Eine Sicherung erstellen, verifizieren und als zuständiger Administrator auf Lesbarkeit von Index und ZIP prüfen. Insbesondere unter Windows den Kontowechsel zwischen LocalService und Administration testen. Das Update zunächst in einer separaten Testinstallation mit zugehöriger Datensicherung erproben.
