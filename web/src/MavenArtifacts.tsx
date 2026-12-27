@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, CodeXml, Download, GitCompareArrows, GitMerge, Link2, X } from 'lucide-react'
 import { artifactUrl, message, type ArtifactDetail, type ArtifactLocation, type MavenCoordinates, type Session } from './api'
 import { Button, CopyButton, ErrorNote, IconButton, SearchBox, date, number, repoTypes } from './shared'
+import {mavenDependency,kotlinDependency} from './portalConfig'
 import './maven.css'
 import './compare.css'
 
@@ -77,18 +78,7 @@ export function MavenCriteria({active,change}:{active:MavenQuery,change:(next?:M
 
 export function Dependency({maven:m,repo}:{maven:MavenCoordinates,repo:string}){
   const [gradle,choose]=useState(false)
-  const {groupId,artifactId,version,classifier,extension}=m
-  const lines=[
-    '<dependency>',
-    '  <groupId>'+groupId+'</groupId>',
-    '  <artifactId>'+artifactId+'</artifactId>',
-    '  <version>'+version+'</version>',
-    ...(extension!=='jar'?['  <type>'+extension+'</type>']:[]),
-    ...(classifier?['  <classifier>'+classifier+'</classifier>']:[]),
-    '</dependency>'
-  ]
-  const dependency=groupId+':'+artifactId+':'+version
-  const snippet=gradle?'implementation("'+dependency+(classifier?':'+classifier:'')+(extension!=='jar'?'@'+extension:'')+'")':lines.join('\n')
+  const snippet=gradle?kotlinDependency(m):mavenDependency(m)
   return <details className="maven-snippet dependency-guide">
     <summary><CodeXml/>Abhängigkeit einbinden</summary>
     <p>Prüfe zuerst, ob „{repo}“ in deinem Projekt als Quelle eingerichtet ist. <a href={'#repositories?setup='+encodeURIComponent(repo)+'&connect=1'}>Repository einrichten</a></p>

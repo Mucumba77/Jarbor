@@ -3,6 +3,8 @@ import {ArrowRight, Box, Cable, ChevronRight, Upload} from 'lucide-react'
 import {repoUrl,type Repo, type Overview} from './api'
 import {Button, CopyButton, Dialog, RepoMark, repoTypes} from './shared'
 
+import {canPublish, credentials, gradleRepositories, serverEntry, serverId} from './portalConfig'
+
 const explanations={
   local:'Hier liegen eigene Veröffentlichungen.',
   remote:'Externe Pakete werden beim Abruf zwischengespeichert.',
@@ -18,17 +20,17 @@ function Snippet({name,text,label}:{name:string,text:string,label:string}){
 
 export function Integration({repo,info}:{repo:Repo,info:Overview}){
   const [maven,toggle]=useState(true)
-  const [ci,token]=useState(false)
+  const [technical,token]=useState(false)
+  const ci=!!info.federated||technical
   const [publish,deploy]=useState(false)
   const url=repoUrl(repo.key)
-  const canWrite=repo.type==='local'&&info.writable.includes(repo.key)
+  const canWrite=canPublish(repo,info)
   const upload=publish&&canWrite
-  const user=ci?'depot':info.name
-  const secret=ci?'DEPOT_TOKEN':'DEPOT_PASSWORD'
-  const server='<server>\n  <id>'+repo.key+'</id>\n  <username>'+user+'</username>\n  <password>${env.'+secret+'}</password>\n</server>'
-  const gradle='repositories {\n  maven {\n    url = uri("'+url+'")\n    credentials {\n      username = "'+user+'"\n      password = System.getenv("'+secret+'")\n    }\n  }\n}'
+  const {user,secret}=credentials(info,ci?'ci':'account')
+  const server=serverEntry(repo.key,user,secret)
+  const gradle=gradleRepositories(url,user,secret)
   const tag=upload&&repo.policy==='snapshot'?'snapshotRepository':'repository'
-  const pom='<'+tag+'>\n  <id>'+repo.key+'</id>\n  <url>'+url+'</url>\n</'+tag+'>'
+  const pom='<'+tag+'>\n  <id>'+serverId(repo.key)+'</id>\n  <url>'+url+'</url>\n</'+tag+'>'
   return <div className="integration stack">
     <div className="segments" role="group" aria-label="Build-Werkzeug">
       <Button aria-pressed={maven} onClick={()=>toggle(true)}>Maven</Button>
@@ -36,7 +38,7 @@ export function Integration({repo,info}:{repo:Repo,info:Overview}){
     </div>
     <div className="connect-options">
       <label>Zugang<select value={ci?'ci':'account'} onChange={e=>token(e.target.value==='ci')}>
-        <option value="account">Benutzername und Passwort</option><option value="ci">CI mit Token</option>
+        {!info.federated&&<option value="account">Benutzername und Passwort</option>}<option value="ci">CI mit Token</option>
       </select></label>
       {canWrite&&<label>Aufgabe<select value={upload?'publish':'read'} onChange={e=>deploy(e.target.value==='publish')}>
         <option value="read">Pakete abrufen</option><option value="publish">Veröffentlichen</option>
@@ -55,6 +57,7 @@ export function Integration({repo,info}:{repo:Repo,info:Overview}){
       <Snippet name={'2 · build.gradle.kts'+(upload?' unter publishing':'')} text={gradle} label="Konfiguration kopieren"/>
       {upload&&<p className="hint">Voraussetzung ist eine konfigurierte Veröffentlichung mit dem Plugin maven-publish.</p>}
     </>}
+    <a href={'#portal?'+new URLSearchParams({repo:repo.key})}>Zum Entwicklerportal <ArrowRight size={16}/></a>
     {url.startsWith('http:')&&<p className="hint">Für Server im Netzwerk HTTPS verwenden. Gradle kann unsichere HTTP-Quellen blockieren.</p>}
   </div>
 }

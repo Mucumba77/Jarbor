@@ -6,6 +6,7 @@ import type {Overview} from './api'
 type Tip = [string,string,string]
 export const guide = {
   dashboard:['Schnell einsteigen','Suche nach einer Datei oder öffne eine Aufgabe. Die Übersicht richtet sich nach deinen Rechten und den verfügbaren Quellen.','Zur Übersicht','Start Dashboard Aufgaben'],
+  portal:['Projekt vorbereiten','Wähle ein Repository und eine JAR. Lade die Vorlagen für Maven oder Gradle in einen eigenen Ordner und setze das Passwort in der Build-Umgebung.','Entwicklerportal öffnen','Vorlagen Projekt verbinden Maven Gradle Kotlin settings.xml pom.xml build.gradle.kts einbinden JAR veröffentlichen'],
   connections:['Quellen verstehen','Wähle eine virtuelle Gruppe für die Reihenfolge ihrer Quellen. Ein Klick auf eine Quelle zeigt umgekehrt ihre Gruppen. Welche Datei tatsächlich Vorrang hat, siehst du in den Dateidetails.','Verbindungen ansehen','Diagramm Netzwerk Gruppen Reihenfolge Zuordnung Quellen'],
   dependencies:['Module erkunden','Öffne eine Projekt-POM. Unter „Direkt“ siehst du die Deklarationen. „Graph & Konflikte“ zeigt, welche Versionen Maven aus den verfügbaren POMs auswählt und über welche Pfade sie ins Projekt kommen.','Abhängigkeiten erkunden','Maven POM Graph Baum Bibliotheken Module Versionskonflikte Profile Scope'],
   repositories:['Projekt verbinden','Wähle ein virtuelles Repository für mehrere Quellen unter einer URL. Über „Projekt verbinden“ erhältst du die Konfiguration für Maven oder Gradle. Zum Veröffentlichen brauchst du ein lokales Repository mit Schreibzugriff.','Projekt verbinden','Maven Gradle settings.xml Spiegel Mirror URL einrichten'],
@@ -42,8 +43,8 @@ const tasks:Partial<Record<Page,Tip[]>>={
   operations:[['HTTPS einrichten','https','Anleitung zu Zertifikat und Verbindung'],['Jarbor aktualisieren','update','Paketsignatur prüfen und Update auf dem Server vorbereiten'],['Betriebsabnahme','acceptance','Vorlage für Dienststart, Rücksicherung, Wiederanlauf und Lasttest']]
 }
 const related:Record<Page,Page[]>={
-  dashboard:['repositories','artifacts','connections','dependencies'],connections:['repositories','artifacts'],dependencies:['artifacts','builds'],
-  repositories:['connections','artifacts','users'],artifacts:['dependencies','repositories','builds'],builds:['artifacts','tokens'],
+  dashboard:['portal','repositories','artifacts','dependencies'],portal:['artifacts','repositories','dependencies'],connections:['repositories','artifacts'],dependencies:['artifacts','builds'],
+  repositories:['portal','connections','artifacts','users'],artifacts:['portal','dependencies','repositories','builds'],builds:['artifacts','tokens'],
   activities:['artifacts','monitoring','retrievals'],users:['groups','permissions'],groups:['users','permissions'],
   permissions:['users','groups'],tokens:['users','permissions'],storage:['maintenance','artifacts','backups'],
   maintenance:['storage','backups','monitoring'],backups:['maintenance','storage','operations'],

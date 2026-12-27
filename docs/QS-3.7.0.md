@@ -1,6 +1,6 @@
 # Jarbor 3.7.0 · Prüfbericht zu Abhängigkeitsgraphen und Versionskonflikten
 
-[Bedienung und API](Abhaengigkeitsgraph.md) · [OpenAPI](OpenAPI-3.7.json) · [Prüfsummen](../release/SHA256SUMS.txt) · [Roadmap](Roadmap.md)
+[Bedienung und API](Abhaengigkeitsgraph.md) · [OpenAPI](OpenAPI-3.7.json) · [Prüfsummen](../release/SHA256SUMS-3.7.0.txt) · [Roadmap](Roadmap.md)
 
 **Lokaler Teststand.** Die Prüfungen verwendeten isolierte Instanzen, Testkonten und eigens angelegte POMs. Die beiden Archive sind unsigniert. Für Signatur- und Updatetests wurden kurzlebige Testschlüssel erzeugt.
 

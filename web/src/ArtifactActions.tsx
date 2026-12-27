@@ -129,6 +129,7 @@ function Details({data,workspace:{api,info},act,setLock,edit,returning,close,com
     {maven&&<Dependency maven={maven} repo={item.repo}/>}
     <h3 className="artifact-location-heading">Ablage und Herkunft</h3>
     <div className="activity-links">
+      {!task&&maven?.extension==='jar'&&<a href={'#portal?'+new URLSearchParams({repo:item.repo,path:item.path,sha256:item.sha256})}>Im Entwicklerportal öffnen <ArrowUpRight size={16}/></a>}
       <a href={'#activities?'+new URLSearchParams({repo:item.repo,path:item.path})}>Aktivitäten anzeigen <ArrowUpRight size={16}/></a>
       {info.role==='admin'&&<a href={'#retrievals?'+new URLSearchParams({source:item.repo,path:item.path})}>Abrufe anzeigen <ArrowUpRight size={16}/></a>}
     </div>

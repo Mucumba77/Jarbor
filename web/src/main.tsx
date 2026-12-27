@@ -9,7 +9,7 @@ import { Repositories } from './Repositories'
 import { Artifacts } from './Artifacts'
 import { Activities, Tokens } from './Access'
 import { JarborBrand as Brand, JarborScene } from './JarborBrand'
-import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2, Settings2, CalendarClock } from 'lucide-react'
+import { CodeXml, PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2, Settings2, CalendarClock } from 'lucide-react'
 
 import { Users, UserEditor, Username, Password, NewPassword, credentials } from './Users'
 import { Groups, Permissions } from './Permissions'
@@ -26,6 +26,10 @@ import './desk.css'
 import './flows.css'
 import './governance.css'
 
+const Portal38=lazy(async()=>{
+  try{return {default:(await import('./Portal38')).Portal38}}
+  catch{return {default:()=> <ViewUnavailable title="Entwicklerportal"/>}}
+})
 const Maintenance=lazy(async()=>{
   try{return {default:(await import('./Maintenance')).Maintenance}}
   catch{return {default:()=> <ViewUnavailable title="Wartung"/>}}
@@ -66,6 +70,7 @@ function ViewUnavailable({title}:{title:string}){
 const views = {
   dashboard: {label:'Übersicht',icon:LayoutDashboard,content:Dashboard},
   artifacts: {label:'Artefakte',icon:Package,content:Artifacts},
+  portal: {label:'Entwicklerportal',icon:CodeXml,content:Portal38},
   repositories: {label:'Repositories',icon:Layers,content:Repositories},
   connections: {label:'Verbindungen',icon:Network,content:RepositoryMap},
   dependencies: {label:'Abhängigkeiten',icon:GitFork,content:Dependencies},
@@ -148,6 +153,7 @@ function App(){
   const [busy,wait] = useState(true)
   const [error,setError] = useState('')
   const [page,setPage] = useState(getPage)
+  const [portalRoute,setPortalRoute]=useState(0)
   const [tool,showTool]=useState<'find'|'help'>()
   const [nav,openNav] = useState(false)
   const [compact,compactNav] = useState(false)
@@ -224,6 +230,7 @@ function App(){
     void connect()
     const changed = (event:HashChangeEvent)=>{
       setPage(getPage())
+      if(getPage()==='portal')setPortalRoute(n=>n+1)
       showTool(undefined)
       openNav(false)
       // The target may have consumed ?action= before this event was delivered.
@@ -278,7 +285,7 @@ function App(){
       desktop.removeEventListener('change',onResize)
     }
   },[nav])
-  const accessible = (p:Page)=>['dashboard','repositories','connections','artifacts','dependencies','builds','activities'].includes(p)||session?.info.role==='admin'
+  const accessible = (p:Page)=>['dashboard','repositories','connections','artifacts','portal','dependencies','builds','activities'].includes(p)||session?.info.role==='admin'
   const active = accessible(page)?page:'repositories'
   useEffect(()=>{
     document.title = (session?views[active].label:status?.setup?'Einrichten':'Anmelden')+' · Jarbor'
@@ -351,7 +358,7 @@ function App(){
       <div className="page" id="content">
         <ErrorNote text={error}/>
         <Suspense fallback={<p role="status">Ansicht wird geladen …</p>}>
-          <View api={api} info={info} refresh={refresh} notify={notify} publishSummary={setDashboard} summary={summary}/>
+          <View key={active==='portal'?portalRoute:active} api={api} info={info} refresh={refresh} notify={notify} publishSummary={setDashboard} summary={summary}/>
         </Suspense>
       </div>
       {notice && <div className="toast" role="status">{notice}</div>}

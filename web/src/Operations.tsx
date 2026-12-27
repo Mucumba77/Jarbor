@@ -79,7 +79,7 @@ function Example({code,label='Befehl'}:{code:string,label?:string}){
 
 const programs={windows:'C:\\Program Files\\Depot',linux:'/opt/depot'}
 const data={windows:'C:\\ProgramData\\Depot\\data',linux:'/var/lib/depot'}
-const release='3.7.0'
+const release='3.8.0'
 const signedArgs={
   windows:"'C:\\Jarbor\\Pakete' "+release+" 'C:\\Jarbor\\Schluessel\\release.pem'",
   linux:'/srv/jarbor/packages '+release+' /etc/jarbor/release.pem'
@@ -185,7 +185,7 @@ function Update({platform,report:r,signed}:PackageProps&{report:Report}){
       <Example code={deployment({platform,signed},'update')} label="Update-Befehl"/>
     </Step>
     {!windows&&<Step title="Optional · systemd-Unit aktualisieren">
-      <p>Nach erfolgreichem Wechsel auf Jarbor 3.6 kannst du vor dem Start die unveränderte Standard-Unit aktualisieren. Damit erkennt systemd einen regulären Java-Stopp als erfolgreich. Der Befehl startet keinen Dienst und lehnt angepasste Units ab.</p>
+      <p>Nach erfolgreichem Wechsel auf Jarbor 3.8 kannst du vor dem Start die unveränderte Standard-Unit aktualisieren. Damit erkennt systemd einen regulären Java-Stopp als erfolgreich. Der Befehl startet keinen Dienst und lehnt angepasste Units ab.</p>
       <Example code="sudo /opt/depot/service refresh" label="Befehl zur Aktualisierung der Unit"/>
     </Step>}
     <Step title="Neuen Stand starten">

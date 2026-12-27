@@ -21,6 +21,7 @@ if(graph) assert(/^qa-deps-[0-9a-f]{8}$/.test(graph))
 const axe = require.resolve('axe-core/axe.min.js')
 const views = {
   ...(expanded?{dashboard:'Übersicht',connections:'Verbindungen',dependencies:'Abhängigkeiten'}:{}),
+  ...(current?{portal:'Entwicklerportal'}:{}),
   repositories:'Repositories', artifacts:'Artefakte', builds:'Builds', activities:'Aktivitäten',
   users:'Benutzer', groups:'Gruppen', permissions:'Berechtigungen', tokens:'Zugriffstokens',
   storage:'Speicher', backups:'Sicherungen', ...(current?{maintenance:'Wartung'}:{}), monitoring:'Monitoring',
@@ -445,7 +446,7 @@ async function exercise(width,height) {
     console.log(width+' px · '+info.role+' · axe-core '+await page.evaluate(()=>window.axe.version))
     setStage('Hauptnavigation')
     await openMenu()
-    const ids=Object.keys(views).slice(0,admin?undefined:expanded?7:4)
+    const ids=Object.keys(views).slice(0,admin?undefined:current?8:expanded?7:4)
     assert.deepEqual((await nav.locator('a').evaluateAll(nodes=>nodes.map(el=>el.hash.slice(1)))).sort(),[...ids].sort())
     if(admin) check(await nav.locator('.nav-heading').count()===(baseline?2:3),'Navigationsbereiche')
     // The compact rail and its home link were introduced together. Classic Depot starts with Close.
