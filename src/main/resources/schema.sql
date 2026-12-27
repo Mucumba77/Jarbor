@@ -138,7 +138,19 @@ create table if not exists storage_policy(
 );
 alter table storage_policy add column if not exists last_failed boolean not null default false;
 alter table storage_policy add column if not exists orphan_days int not null default 7 check(orphan_days between 1 and 3650);
+alter table storage_policy add column if not exists cleanup_frequency text not null default 'hourly'
+    check(cleanup_frequency in ('hourly','daily','weekly'));
+alter table storage_policy add column if not exists cleanup_time text not null default '04:00';
+alter table storage_policy add column if not exists cleanup_weekday int not null default 0 check(cleanup_weekday between 0 and 7);
+alter table storage_policy add column if not exists cleanup_next timestamptz;
 insert into storage_policy default values on conflict do nothing;
+-- History for tasks without an existing durable report. Keep it local to this installation.
+create table if not exists maintenance_runs(
+ id uuid primary key default gen_random_uuid(), task text not null, action text not null,
+ scheduled boolean not null, started timestamptz not null default now(), finished timestamptz,
+ status text not null, summary text not null
+);
+create index if not exists maintenance_recent on maintenance_runs(started desc,id);
 create index if not exists trash_hash on trash_files(sha256);
 -- Instance-local report, intentionally excluded from backup/restore.
 create table if not exists integrity_report(

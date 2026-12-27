@@ -233,6 +233,7 @@ function Summary({data,stamp,edit,busy}:Display & {edit:()=>void,busy:boolean}){
       <p className="hint">Serverzeit · {data.zone}</p>
       {data.enabled&&<p className="hint">Nächster Termin · {data.nextRun?stamp(data.nextRun):'Noch nicht bekannt'}</p>}
       <Button className="secondary" disabled={busy} onClick={edit}><Pencil/>Zeitplan bearbeiten</Button>
+      <a href="#maintenance?action=plans">Alle Wartungszeiten vergleichen</a>
     </div>
     <div className="backup-path">
       <h2><FolderClosed/>Sicherungsordner</h2>

@@ -9,7 +9,7 @@ import { Repositories } from './Repositories'
 import { Artifacts } from './Artifacts'
 import { Activities, Tokens } from './Access'
 import { JarborBrand as Brand, JarborScene } from './JarborBrand'
-import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2, Settings2 } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2, Settings2, CalendarClock } from 'lucide-react'
 
 import { Users, UserEditor, Username, Password, NewPassword, credentials } from './Users'
 import { Groups, Permissions } from './Permissions'
@@ -26,6 +26,10 @@ import './desk.css'
 import './flows.css'
 import './governance.css'
 
+const Maintenance=lazy(async()=>{
+  try{return {default:(await import('./Maintenance')).Maintenance}}
+  catch{return {default:()=> <ViewUnavailable title="Wartung"/>}}
+})
 const Monitoring=lazy(async()=>{
   try{return {default:(await import('./Monitoring')).Monitoring}}
   catch{return {default:()=> <ViewUnavailable title="Monitoring"/>}}
@@ -73,6 +77,7 @@ const views = {
   tokens: {label:'Zugriffstokens',icon:KeyRound,content:Tokens},
   storage: {label:'Speicher',icon:HardDrive,content:Storage},
   backups: {label:'Sicherungen',icon:Archive,content:Backups},
+  maintenance: {label:'Wartung',icon:CalendarClock,content:Maintenance},
   monitoring: {label:'Monitoring',icon:ChartNoAxesCombined,content:Monitoring},
   retrievals: {label:'Abrufe',icon:Route,content:Retrievals},
   integrations: {label:'Webhooks',icon:Webhook,content:Integrations},

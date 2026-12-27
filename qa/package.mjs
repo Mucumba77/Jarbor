@@ -1,5 +1,5 @@
 // Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.2.0> [trusted unpacked Jarbor 3.1.0]
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.3.0> [trusted unpacked Jarbor 3.2.0]
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
@@ -15,7 +15,7 @@ assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length)
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.1.0',toVersion='3.2.0'
+const fromVersion='3.2.0',toVersion='3.3.0'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
 const source=await realpath(process.argv[2])
 const previous=process.argv[3]?await realpath(process.argv[3]):null
@@ -23,6 +23,7 @@ const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
     !/^(DEPOT_|SPRING_|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS|_JAVA_OPTIONS)/i.test(key)))
 env.DEPOT_QA_FIXTURE='1'
 let policyBeforeUpdate
+let retentionBeforeUpdate
 async function available(port) {
   const socket=createServer()
   socket.listen(port,'127.0.0.1')
@@ -136,8 +137,23 @@ async function verifyUpgradeData(headers,create) {
     assert.equal(previousReport.id,started.id)
     assert.equal(previousReport.status,'completed')
     assert.equal(previousReport.errors,0)
+    const before=await get('storage')
+    await request('PUT',api+'storage/retention',204,{days:3650,orphanDays:7,confirm:'AKTIVIEREN',revision:before.revision})
+    retentionBeforeUpdate=(await get('storage')).revision
   }else{
     const storage=await get('storage')
+    const maintenance=await get('maintenance')
+    assert(maintenance.runs.some(run=>run.id===previousReport.id && run.task==='integrity' && run.status==='success'))
+    assert(maintenance.runs.some(run=>run.action==='verify' && run.status==='success'))
+    const cleanup=maintenance.plans.find(p=>p.task==='cleanup')
+    assert.equal(cleanup.frequency,'hourly')
+    assert.equal(cleanup.revision,storage.revision)
+    assert.equal(cleanup.next,storage.cleanupNext)
+    if(!firstExpiry){
+      assert.equal(cleanup.revision,retentionBeforeUpdate)
+      assert(cleanup.enabled && cleanup.days===3650 && cleanup.next)
+    }else assert(!cleanup.enabled && cleanup.days===0 && cleanup.next===null)
+    console.log('Wartung mit bisherigen Aufträgen und '+(firstExpiry?'deaktivierter':'übernommener stündlicher')+' Bereinigung OK')
     assert.equal(storage.heldCount,1)
     assert.equal(storage.heldBytes,8)
     assert.equal(storage.untrackedCount,0)
@@ -481,6 +497,10 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
       }
       assert.deepEqual(await read('users'),[{username:credentials.username,role:'admin'}])
       assert.deepEqual(await read('permissions'),[])
+      const maintenance=await read('maintenance')
+      assert.equal(maintenance.plans.length,3)
+      assert(maintenance.plans.every(plan=>!plan.enabled && plan.next===null))
+      assert.deepEqual(maintenance.runs,[])
       assert.equal((await read('artifacts?limit=1')).total,0)
     }
     assert.equal((await call('auth/logout',{method:'POST',headers})).status,204)

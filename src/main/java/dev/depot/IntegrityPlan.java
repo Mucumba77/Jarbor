@@ -106,7 +106,10 @@ class IntegrityPlan {
                 update integrity_plan set next_run=?,failed=failed or ?
                 where revision=?::uuid and next_run=?
                 """,at,missed,plan.revision,Timestamp.from(plan.next))==0)return false;
-        if(missed)c.log("Jarbor (Zeitplan)","INTEGRITY_MISSED","",plan.next.toString());
+        if(missed){
+            Maintenance.missed(c.db,"integrity","check",plan.next);
+            c.log("Jarbor (Zeitplan)","INTEGRITY_MISSED","",plan.next.toString());
+        }
         return true;
     }
 

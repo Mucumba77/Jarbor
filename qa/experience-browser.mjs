@@ -1,6 +1,6 @@
 // Node 24, playwright-core, Chrome and axe-core via NODE_PATH. Use an existing local QA account.
 // DEPOT_UX_BASELINE=1 measures the original 1.2 UI and reports findings without expecting the new navigation.
-// DEPOT_UX_BASELINE=guided retains the intermediate 12-page navigation. ux2 retains 1.3. Default: 18 / 7 pages.
+// DEPOT_UX_BASELINE=guided retains the intermediate 12-page navigation. ux2 retains 1.3. Default: 19 / 7 pages.
 // Optional DEPOT_QA_GRAPH=<test ID from qa/dependencies.mjs> also opens the fixture's seven-edge graph.
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
@@ -23,7 +23,7 @@ const views = {
   ...(expanded?{dashboard:'Übersicht',connections:'Verbindungen',dependencies:'Abhängigkeiten'}:{}),
   repositories:'Repositories', artifacts:'Artefakte', builds:'Builds', activities:'Aktivitäten',
   users:'Benutzer', groups:'Gruppen', permissions:'Berechtigungen', tokens:'Zugriffstokens',
-  storage:'Speicher', backups:'Sicherungen', monitoring:'Monitoring',
+  storage:'Speicher', backups:'Sicherungen', ...(current?{maintenance:'Wartung'}:{}), monitoring:'Monitoring',
   ...(current?{retrievals:'Abrufe',integrations:'Webhooks'}:{}), operations:'Serverbetrieb',
   ...(current?{settings:'Einstellungen'}:{})
 }
@@ -32,7 +32,7 @@ const editors = {
   users:'Benutzer anlegen', groups:'Gruppe anlegen', permissions:'Zugriff prüfen',
   tokens:'Token erstellen', storage:'Automatik einstellen', backups:'Zeitplan bearbeiten', monitoring:'Grenzwerte'
 }
-const sections={storage:['cleanup','integrity','quotas'], monitoring:[
+const sections={maintenance:['plans','history'],storage:['cleanup','integrity','quotas'], monitoring:[
   ...(current?['history','performance']:[]),'traffic','usage','errors',...(current?['prometheus']:[])
 ], backups:['archives','jobs']}
 const browser = await chromium.launch({

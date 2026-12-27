@@ -14,7 +14,7 @@ type Retention = Held & {orphanDays:number,untrackedCount:number,nextEligibleAt:
 type Usage = Retention & {
   eligibleCount:number,eligibleBytes:number,
   activeBytes:number,trashBytes:number,objectBytes:number,orphanBytes:number,freeBytes:number,
-  orphanCount:number,trashCount:number,days:number,revision:string,lastRun:string|null,lastResult:string,
+  orphanCount:number,trashCount:number,days:number,revision:string,lastRun:string|null,lastResult:string,cleanupSchedule:string,cleanupNext:string|null,
   repositories:RepositoryUsage[]
 }
 type Mode = 'trash'|'orphans'
@@ -280,7 +280,7 @@ function RetentionEditor({workspace:{api,refresh},data,close,finish,focusHold}:E
           aria-describedby="keep-help" onChange={e=>{setValue(e.target.value);change(true)}}/>
         <p id="keep-help" className="hint">1 bis 3.650 Tage im Papierkorb aller Repositories. Danach beginnt für neu verwaiste Objekte die separate Haltefrist.</p>
       </div>:<p>Es wird nichts automatisch gelöscht. Nach Ablauf der Haltefrist kannst du verwaiste Objekte manuell bereinigen.</p>}
-      {enabled&&<p className="access-warning">Jarbor entfernt fällige Papierkorbvorgänge und verwaiste Binärobjekte nach ihren jeweiligen Fristen endgültig. Der erste Lauf ist etwa 30 Sekunden nach dem Serverstart möglich, weitere folgen stündlich.</p>}
+      {enabled&&<p className="access-warning">Jarbor entfernt fällige Papierkorbvorgänge und verwaiste Binärobjekte nach ihren jeweiligen Fristen endgültig. Zeitplan in Serverzeit · {data.cleanupSchedule}.</p>}
       {changed&&inRange(orphanDays)&&orphanDays<data.orphanDays&&<p className="access-warning">Eine kürzere Haltefrist kann bisher geschützte Objekte sofort zur Löschung freigeben.</p>}
       {confirmationRequired&&<>
         {!enabled&&<p className="hint">Die Bestätigung gilt für die neue Haltefrist und schaltet die Automatik nicht ein.</p>}
@@ -493,8 +493,10 @@ function StoragePage({workspace,deny}:{workspace:Workspace,deny:(reason:string)=
             <div>
               <strong className="automation"><Clock3/>Automatik {data.days?'ein':'aus'}</strong>
               <p className="hint">{data.days?
-                'Stündlich · Papierkorb nach '+(data.days===1?'einem Tag':number(data.days)+' Tagen')+', verwaiste Objekte nach Ablauf der Haltefrist.':
+                data.cleanupSchedule+' · Papierkorb nach '+(data.days===1?'einem Tag':number(data.days)+' Tagen')+', verwaiste Objekte nach Ablauf der Haltefrist.':
                 'Keine automatische Löschung.'}</p>
+              {data.cleanupNext&&<p className="hint">Nächster Termin (Ortszeit) · {date(data.cleanupNext)}</p>}
+              <a href="#maintenance?action=cleanup">Bereinigung planen</a>
               {data.lastRun&&<p className="hint">Letzter Lauf · {date(data.lastRun)} {data.lastResult&&'· '+data.lastResult}</p>}
             </div>
             <Button className="secondary" disabled={busy} onClick={()=>configure('auto')}><Settings2/>Automatik einstellen</Button>

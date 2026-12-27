@@ -4,7 +4,7 @@ Seit 1.8 können Administratoren einzelne fehlende oder beschädigte Binärobjek
 
 ## Integritätsprüfung
 
-Die [Integritätsprüfung](Integritaet-API.md) vergleicht Größe und SHA-256 der referenzierten Binärobjekte mit dem Katalog. Sie läuft nach Zeitplan oder auf Anforderung unter `/api/v1/storage/integrity`. Während des Laufs bleiben die Übersicht und die Vorschau abrufbar. Die Ausführung einer Bereinigung und die manuelle Erfassung verwaister Objekte sind gesperrt. Die Automatik versucht es im nächsten regulären Intervall erneut.
+Die [Integritätsprüfung](Integritaet-API.md) vergleicht Größe und SHA-256 der referenzierten Binärobjekte mit dem Katalog. Sie läuft nach Zeitplan oder auf Anforderung unter `/api/v1/storage/integrity`. Während des Laufs bleiben die Übersicht und die Vorschau abrufbar. Die Ausführung einer Bereinigung und die manuelle Erfassung verwaister Objekte sind gesperrt. Die Automatik wartet bei gesperrtem Speicher bis zu einer Stunde nach dem geplanten Termin und überspringt ihn anschließend.
 
 Alle Aufrufe unter `/api/v1/storage` benötigen ein Administratorkonto. Für Scripts ist HTTP Basic mit einem Depot-Konto möglich. Eine Browser-Sitzung benötigt bei Änderungen dieselbe Herkunft und `X-Depot-UI: 1`. POST und PUT erwarten JSON. Technische Build-Zugänge und die Freigabe `remove` reichen für keinen dieser Aufrufe aus.
 
@@ -91,7 +91,9 @@ Die Antwort enthält `count` für die endgültig entfernten Vorgänge, `objects`
 
 Die Antwort ist 204. Für ausgeschaltete Automatik `days: 0` senden. Das Feld `orphanDays` kann für ältere Clients entfallen, die Haltefrist bleibt dann unverändert. `confirm: "AKTIVIEREN"` ist bei aktiver Automatik oder einer Änderung der Haltefrist erforderlich. Eine Bestätigung mit `days: 0` lässt die Automatik ausgeschaltet.
 
-Der erste automatische Lauf ist etwa 30 Sekunden nach dem Start möglich, weitere folgen stündlich. Er entfernt fällige Papierkorbeinträge und bereits zuvor verwaiste, ausreichend alte Objekte. Die Freigabe von Binärobjekten ist auch möglich, wenn kein Papierkorbeintrag abgelaufen ist. Es gibt keine automatische Löschung aktiver Releases, Snapshots oder Cache-Dateien.
+Ab 3.3 enthält der Speicherstatus auch `cleanupSchedule` und `cleanupNext` (Zeitstempel oder `null`). Die Aufbewahrung akzeptiert zusätzlich gemeinsam `frequency`, `time` und `weekday`. Ohne diese drei Felder bleibt der [Wartungsplan](Wartung-API.md) erhalten.
+
+Die automatische Bereinigung läuft je nach Plan stündlich, täglich oder wöchentlich. Sie entfernt fällige Papierkorbeinträge und bereits zuvor verwaiste, ausreichend alte Objekte. Die Freigabe von Binärobjekten ist auch möglich, wenn kein Papierkorbeintrag abgelaufen ist. Es gibt keine automatische Löschung aktiver Releases, Snapshots oder Cache-Dateien.
 
 ## Betrieb und Fehlerfälle
 

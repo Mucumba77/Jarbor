@@ -98,7 +98,9 @@ jobs:
                 })
                 assert.equal(setup.status, 204)
               }
-              if (settingsPhase) {
+              if (settingsPhase?.startsWith('maintenance-')) {
+                await test('maintenance', settingsPhase.slice('maintenance-'.length))
+              } else if (settingsPhase) {
                 await test('settings', settingsPhase)
               } else if (first) {
                 await test('concurrent-publish')
@@ -136,4 +138,11 @@ jobs:
           await cycle(true, 'prepare')
           await cycle(false, 'restart')
           await cycle(false, 'verify')
+
+          // Independent plans, with no inherited runs or customer data.
+          data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
+          env.DEPOT_QA_MAINTENANCE_TIMER = '1'
+          env.DEPOT_QA_MAINTENANCE_LIMIT = '1'
+          await cycle(true, 'maintenance-prepare')
+          await cycle(false, 'maintenance-restart')
           JS

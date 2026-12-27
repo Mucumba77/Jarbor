@@ -216,7 +216,20 @@ public final class OrphanRetention {
         trash("second.zip",shared,0);
         cleanup.run();
         check(Files.exists(old.file)&&observed(unknown)==null,"Disabled schedule has side effects");
-        db.update("update storage_policy set days=30,revision=gen_random_uuid()");
+        db.update("update storage_policy set days=30,revision=gen_random_uuid(),cleanup_next=now()-interval '2 hours'");
+        db.update("insert into maintenance_runs(task,action,scheduled,status,summary) values('cleanup','auto',true,'running','')");
+        cleanup.resume();
+        check(db.queryForObject("select count(*) from maintenance_runs where scheduled and status='failed' and finished is not null",Integer.class)==1,
+                "Interrupted cleanup not recovered");
+        cleanup.run();
+        check(db.queryForObject("select count(*) from maintenance_runs where scheduled and status='missed'",Integer.class)==1,
+                "Expired slot not recorded");
+        check(Files.exists(old.file)&&observed(unknown)==null,"Missed schedule collected data");
+        db.update("update storage_policy set cleanup_next=now()-interval '30 seconds'");
+        gate.reserveInspection();
+        try{cleanup.run();}finally{gate.releaseInspection();}
+        check(db.queryForObject("select cleanup_next<=now() from storage_policy",Boolean.class),"Busy gate consumed slot");
+        check(Files.exists(old.file)&&observed(unknown)==null,"Busy gate collected data");
         cleanup.run();
         check(Files.notExists(old.file)&&observed(old)==null,"Expired object not collected");
         check(Files.exists(unknown.file)&&observed(unknown)!=null,"Automatic discovery failed");
@@ -228,11 +241,26 @@ public final class OrphanRetention {
         check(plan(ORPHANS).heldCount()==3,"Automatic hold total");
         for(var b:List.of(unknown,fresh,trash))age(b,169);
         cleanup.run();
+        check(Files.exists(unknown.file)&&observed(unknown)!=null,"Same slot executed twice");
+        db.update("update storage_policy set cleanup_next=now()-interval '30 seconds'");
+        cleanup.run();
         check(plan(ORPHANS).heldCount()==0&&plan(ORPHANS).objects()==0,"Second sweep incomplete");
         for(var b:List.of(unknown,fresh,trash))check(Files.notExists(b.file)&&observed(b)==null,"Automatic unlink");
         check(Files.exists(shared.file),"Shared bytes removed on second sweep");
-        db.update("update storage_policy set days=0,revision=gen_random_uuid()");
+        db.update("update storage_policy set days=0,cleanup_next=null,revision=gen_random_uuid()");
         System.out.println("Disabled schedule, scheduled discovery, expired holds and shared trash OK");
+    }
+    private void missedIntegrity(){
+        // The shared history must keep the missed cleanup when another planner restarts.
+        db.update("update integrity_plan set next_run=now()-interval '70 minutes'");
+        var integrity=new IntegrityPlan(catalog,new com.fasterxml.jackson.databind.ObjectMapper(),tx);
+        integrity.resume();
+        integrity.resume();
+        check(db.queryForObject("select count(*) from maintenance_runs where task='integrity' and status='missed' and scheduled and finished is not null",Integer.class)==1,
+                "Missed integrity slot not recorded exactly once");
+        check(db.queryForObject("select count(*) from maintenance_runs where task='cleanup' and status='missed'",Integer.class)==1,
+                "Missed cleanup lost on integrity restart");
+        check(db.queryForObject("select next_run>now() from integrity_plan",Boolean.class),"Integrity schedule not advanced");
     }
     private void safeguards() throws Exception {
         var b=blob("marker and lock");
@@ -261,6 +289,8 @@ public final class OrphanRetention {
         },tx);
         var failure=broken.apply(actor,ORPHANS,plan.revision());
         check(failure.failed()==1&&failure.objects()==0&&failure.freeBytes()==0,"Failure counted as success");
+        check(db.queryForObject("select count(*) from maintenance_runs where not scheduled and action='orphans' and status='failed' and finished is not null",Integer.class)==1,
+                "Manual unlink failure missing in history");
         check(Files.exists(b.file)&&observed(b)==null,"Expired observation reused on failed removal");
         check(plan(ORPHANS).untrackedCount()==1,"Untracked file missing");
         conflict(()->manual(ORPHANS,plan));
@@ -276,6 +306,7 @@ public final class OrphanRetention {
         boundaries();
         references();
         automatic();
+        missedIntegrity();
         safeguards();
         System.out.println("Orphan retention: "+checks+" checks passed");
     }

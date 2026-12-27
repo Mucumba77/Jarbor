@@ -1,6 +1,6 @@
 # Jarbor 3.2.0 · Prüfbericht zum Monitoring
 
-[Messverfahren und Prometheus](Monitoring-API.md) · [OpenAPI](OpenAPI-3.2.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS.txt)
+[Messverfahren und Prometheus](Monitoring-API.md) · [OpenAPI](OpenAPI-3.2.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS-3.2.0.txt)
 
 ## Einordnung
 

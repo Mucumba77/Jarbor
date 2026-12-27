@@ -133,7 +133,7 @@ class MonitoringTest {
         assertEquals(revision,Accounts.activeRevision(req,start+30000));
         // A delayed request must not move the activity timestamp backwards.
         assertEquals(revision,Accounts.activeRevision(req,start+10000));
-        for(String path:List.of("backups","monitoring","monitoring/summary","monitoring/metrics","monitoring/history")){
+        for(String path:List.of("backups","monitoring","monitoring/summary","monitoring/metrics","monitoring/history","maintenance")){
             req.setRequestURI("/api/v1/"+path);
             assertEquals(revision,Accounts.activeRevision(req,start+89999));
         }

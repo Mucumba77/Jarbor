@@ -202,15 +202,19 @@ class Cleanup {
     // Commit the logical deletion first. On crash or filesystem error only unreferenced
     // objects can remain, and a later orphan pass can retry them.
     Result apply(Access.User user,Selection requested,String revision){
+        return execute(Objects.requireNonNull(user),requested,revision,null);
+    }
+
+    private Result execute(Access.User user,Selection requested,String revision,CleanupSchedule.Slot slot){
+        UUID id=UUID.randomUUID();
         gate.enter();
         try{
             String actor=user==null?"Jarbor (Automatik)":user.name();
             var job=tx.execute(status->{
                 Selection s=requested;
                 if(user==null){
-                    int days=c.db.queryForObject("select days from storage_policy for update",Integer.class);
-                    if(days==0) return null;
-                    s=new Selection("auto","",days);
+                    if(!CleanupSchedule.advance(c.db,slot,Instant.now()))return null;
+                    s=new Selection("auto","",slot.days());
                 }else{
                     user.lockAdmin(c.db);
                     c.db.queryForObject("select revision from storage_policy for update",String.class);
@@ -223,6 +227,10 @@ class Cleanup {
                     throw new ResponseStatusException(CONFLICT,"Objektspeicher nicht eindeutig zugeordnet oder nicht lesbar.",e);
                 }
                 if(user!=null) StorageAdmin.changed(!p.preview.revision.equals(revision));
+                c.db.update("""
+                        insert into maintenance_runs(id,task,action,scheduled,status,summary)
+                        values(?,'cleanup',?,?,'running','Bereinigung läuft.')
+                        """,id,s.mode,user==null);
                 if(p.preview.count>0) purge(s,actor);
                 // Consume observations before touching files. A crash or failed unlink
                 // cannot transfer an expired timestamp to a future object of the same hash.
@@ -245,25 +253,80 @@ class Cleanup {
             String summary=result.count+(result.count==1?" Vorgang, ":" Vorgänge, ")+
                     result.objects+(result.objects==1?" Objekt, ":" Objekte, ")+free+" Byte freigegeben, "+
                     result.heldCount+" zurückgestellt, "+failed+" Fehler";
-            if(user==null) recordRun(summary,failed>0);
+            finish(id,user==null,summary,failed>0);
             if(user!=null || result.count+result.objects+result.failed>0) c.log(actor,"CLEANUP","",summary);
             return result;
+        }catch(RuntimeException failure){
+            // Only a committed logical deletion has a running entry. Rejected previews leave none.
+            if(failure instanceof ResponseStatusException && user!=null)throw failure;
+            tx.executeWithoutResult(status->{
+                String message="Bereinigung fehlgeschlagen. Bitte das Serverprotokoll prüfen.";
+                if(slot!=null && CleanupSchedule.advance(c.db,slot,Instant.now())){
+                    c.db.update("""
+                            insert into maintenance_runs(id,task,action,scheduled,status,summary)
+                            values(?,'cleanup','auto',true,'running','')
+                            """,id);
+                }
+                finish(id,slot!=null,message,true);
+            });
+            throw failure;
         }finally{gate.leave();}
+    }
+
+    private void finish(UUID id,boolean scheduled,String message,boolean failed){
+        tx.executeWithoutResult(status->{
+            if(c.db.update("""
+                    update maintenance_runs set status=?,finished=now(),summary=? where id=? and status='running'
+                    """,failed?"failed":"success",message,id)==0)return;
+            if(scheduled)recordRun(message,failed);
+            Maintenance.trim(c.db);
+        });
     }
 
     private void recordRun(String message,boolean failed){
         c.db.update("update storage_policy set last_run=now(),last_result=?,last_failed=?",message,failed);
     }
 
-    @Scheduled(initialDelay=30000,fixedDelay=3600000)
+    @jakarta.annotation.PostConstruct
+    void resume(){
+        tx.executeWithoutResult(status->{
+            var interrupted=c.db.queryForList("""
+                    update maintenance_runs set status='failed',finished=now(),
+                        summary='Bereinigung durch Serverstopp unterbrochen.'
+                    where task='cleanup' and status='running' returning scheduled
+                    """,Boolean.class);
+            if(interrupted.contains(true))recordRun("Bereinigung durch Serverstopp unterbrochen.",true);
+            if(!interrupted.isEmpty())Maintenance.trim(c.db);
+            var slot=c.db.queryForObject("select * from storage_policy for update",(r,i)->CleanupSchedule.slot(r));
+            if(slot.days()>0){
+                var next=slot.schedule().onRestart(slot.due(),Instant.now(),java.time.ZoneId.systemDefault());
+                if(!next.equals(slot.due()))
+                    c.db.update("update storage_policy set cleanup_next=?",java.sql.Timestamp.from(next));
+            }
+        });
+    }
+
+    @Scheduled(initialDelay=30000,fixedDelay=15000)
     public void run(){
-        if(c.db.queryForObject("select days from storage_policy",Integer.class)==0) return;
-        try{apply(null,null,null);}
+        var due=c.db.query("select * from storage_policy where days>0 and cleanup_next<=?",
+                (r,i)->CleanupSchedule.slot(r),java.sql.Timestamp.from(Instant.now()));
+        if(due.isEmpty())return;
+        var slot=due.getFirst();
+        var now=Instant.now();
+        if(IntegrityPlan.expired(slot.due(),now)){
+            tx.executeWithoutResult(status->{
+                if(CleanupSchedule.advance(c.db,slot,now)){
+                    Maintenance.missed(c.db,"cleanup","auto",slot.due());
+                    recordRun("Termin verpasst. Kein Lauf gestartet.",true);
+                }
+            });
+            return;
+        }
+        // A busy gate leaves the slot pending. Retry without delaying other scheduled tasks.
+        if(c.db.queryForObject("select exists(select 1 from backup_jobs where status='running')",Boolean.class))return;
+        try{execute(null,null,null,slot);}
         catch(ResponseStatusException e){
-            recordRun("Nicht ausgeführt. "+e.getReason(),true);
-        }catch(RuntimeException e){
-            log.error("Automatische Bereinigung fehlgeschlagen",e);
-            recordRun("Fehler bei der Bereinigung. Bitte das Serverprotokoll prüfen.",true);
+            if(e.getStatusCode()!=CONFLICT)throw e;
         }
     }
 }

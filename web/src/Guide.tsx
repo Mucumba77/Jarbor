@@ -18,6 +18,7 @@ export const guide = {
   tokens:['Automatisierung anbinden','Verwende für die CI einen eigenen, befristeten Zugang. Kopiere den Wert direkt nach dem Erstellen in die Geheimnisverwaltung der Pipeline. Für die Weboberfläche genügt dein persönliches Konto.','Zugriffstokens verwalten','CI Zugang Token widerrufen erstellen'],
   storage:['Platz schaffen','Leere den Papierkorb erst, wenn du keine Dateien daraus mehr benötigst. Neu verwaiste Binärobjekte bleiben für die Haltefrist geschützt. Danach gibt die Bereinigung unter „Verwaiste Objekte“ Speicher frei.','Speicher prüfen','Bereinigung Quoten Limit Automatik verwaiste Objekte'],
   backups:['Eine Sicherung prüfen','Erstelle eine Sicherung und prüfe das Archiv im Verlauf. Die Wiederherstellung erzeugt einen separaten Datenordner. Der Wechsel auf diesen Stand erfolgt auf dem Server.','Sicherungen öffnen','Backup Restore Archiv Zeitplan Wiederherstellen'],
+  maintenance:['Wartung planen','Vergleiche die nächsten Termine in Serverzeit. Plane Sicherungen, Integritätsprüfungen und Bereinigungen möglichst zu unterschiedlichen Zeiten. Im Verlauf kannst du nach Aufgabe, Status und Auslöser filtern.','Wartung öffnen','Wartungsaufgaben Zeitpläne Automatik Aufträge Verlauf Bereinigung'],
   monitoring:['Eine Störung eingrenzen','Öffne die aktive Meldung und prüfe den betroffenen Messwert. Quittieren bestätigt nur die Kenntnisnahme. Unter „Leistung“ siehst du den POM-Index und die Cachetreffer. Bei langsamen und fehlerhaften Maven-Abrufen führt „Abruf prüfen“ zur Anfrage-ID.','Monitoring öffnen','Fehler Alarm Meldung Status Diagnose Grenzwerte'],
   retrievals:['Eine Anfrage nachvollziehen','Suche nach der Anfrage-ID aus dem Antwortheader X-Request-Id. Öffne den Eintrag, um die damals geprüften Quellen und Regeln zu sehen. Der JSON-Bericht enthält Kontonamen und Pfade.','Abrufe ansehen','Anfrage-ID Fehler Diagnose Verlauf Cache Quelle Suchweg Protokoll JSON Bericht'],
   integrations:['Eine Pipeline benachrichtigen','Wähle ein lokales Repository und ein freigegebenes HTTPS-Ziel. Prüfe zuerst mit einem Testereignis, ob die Pipeline die Signatur akzeptiert. Im Verlauf kannst du einzelne Zustellungen wiederholen.','Webhooks öffnen','CI Pipeline Automation Webhook Signatur Ereignis Zustellung'],
@@ -34,6 +35,7 @@ const tasks:Partial<Record<Page,Tip[]>>={
   tokens:[['Token erstellen','create','Technischen Zugang für eine Pipeline erstellen']],
   backups:[['Sicherungsverlauf','archives','Archiv prüfen oder wiederherstellen'],['Zeitplan bearbeiten','schedule','Automatische Sicherung einrichten']],
   storage:[['Integritätsprüfung','integrity','Größe und SHA-256 prüfen, Zeitplan bearbeiten und JSON-Berichte aus dem Prüfverlauf laden'],['Repository-Quoten','quotas','Speicherlimit eines Repositories ändern'],['Haltefrist ändern','hold','Schutzdauer für verwaiste Binärobjekte und Automatik einstellen']],
+  maintenance:[['Wartungszeiten vergleichen','plans','Nächste Termine und gleiche Startzeiten erkennen'],['Bereinigung planen','cleanup','Rhythmus, Aufbewahrung im Papierkorb und Haltefrist festlegen'],['Wartungsverlauf','history','Manuelle und geplante Läufe prüfen']],
   monitoring:[['Messverlauf','history','Spitzen und Messlücken der letzten 30 Tage prüfen'],['Prometheus','prometheus','Adresse und Konfigurationsvorlage kopieren'],['Leistung','performance','POM-Index pausieren oder fortsetzen, Cachetreffer und langsame Abrufe prüfen'],['Fehlerprotokoll','errors','Fehlgeschlagene Anfragen und IDs ansehen'],['Grenzwerte einstellen','thresholds','Wann soll Jarbor eine Meldung anzeigen?']],
   integrations:[['Webhook einrichten','create','Eine Pipeline bei Änderungen benachrichtigen']],
   settings:[['Einrichtung starten','setup','Jarbor Schritt für Schritt einrichten'],['Firmenanmeldung','oidc','Anbieter und Gruppen zuordnen'],['Konfigurationsverlauf','history','Einen früheren Stand prüfen und wiederherstellen']],
@@ -43,8 +45,9 @@ const related:Record<Page,Page[]>={
   dashboard:['repositories','artifacts','connections','dependencies'],connections:['repositories','artifacts'],dependencies:['artifacts','builds'],
   repositories:['connections','artifacts','users'],artifacts:['dependencies','repositories','builds'],builds:['artifacts','tokens'],
   activities:['artifacts','monitoring','retrievals'],users:['groups','permissions'],groups:['users','permissions'],
-  permissions:['users','groups'],tokens:['users','permissions'],storage:['artifacts','backups'],
-  backups:['storage','operations'],monitoring:['retrievals','storage','operations'],operations:['settings','backups','monitoring'],settings:['operations','groups','repositories'],
+  permissions:['users','groups'],tokens:['users','permissions'],storage:['maintenance','artifacts','backups'],
+  maintenance:['storage','backups','monitoring'],backups:['maintenance','storage','operations'],
+  monitoring:['maintenance','retrievals','storage','operations'],operations:['settings','backups','monitoring'],settings:['operations','groups','repositories'],
   integrations:['builds','tokens','activities'],
   retrievals:['monitoring','activities','connections']
 }
@@ -68,6 +71,7 @@ export function useIntent(page:Page,open:(action:string)=>void,ready=true,accept
 }
 
 const sections={
+  maintenance:{plans:'Zeitpläne',history:'Verlauf'},
   storage:{cleanup:'Bereinigung',integrity:'Integritätsprüfung',quotas:'Repository-Quoten'},
   monitoring:{history:'Messverlauf',performance:'Leistung',traffic:'HTTP-Verlauf',usage:'Zugriffe je Repository',errors:'Fehlerprotokoll',prometheus:'Prometheus'},
   backups:{archives:'Sicherungsverlauf',jobs:'Aufträge'}

@@ -27,7 +27,7 @@ class StorageAdmin {
     record Overview(long activeBytes,long trashBytes,long objectBytes,long orphanBytes,long freeBytes,long orphanCount,
                     long trashCount,int days,String revision,Instant lastRun,String lastResult,List<Usage> repositories,
                     int orphanDays,long eligibleCount,long eligibleBytes,long heldCount,long heldBytes,
-                    long untrackedCount,Instant nextEligibleAt){}
+                    long untrackedCount,Instant nextEligibleAt,String cleanupSchedule,Instant cleanupNext){}
 
     @GetMapping
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
@@ -49,7 +49,8 @@ class StorageAdmin {
                 stats.total,stats.bytes,free,stats.count,rows.stream().mapToLong(Usage::trashCount).sum(),
                 r.getInt("days"),r.getString("revision"),r.getTimestamp("last_run")==null?null:r.getTimestamp("last_run").toInstant(),
                 r.getString("last_result"),rows,policy.orphanDays(),stats.count-stats.heldCount,stats.bytes-stats.heldBytes,
-                stats.heldCount,stats.heldBytes,stats.untrackedCount,stats.nextEligibleAt));
+                stats.heldCount,stats.heldBytes,stats.untrackedCount,stats.nextEligibleAt,
+                CleanupSchedule.read(r).description(),CleanupSchedule.slot(r).due()));
     }
 
     static long number(JsonNode body,String field,long max){
@@ -89,13 +90,20 @@ class StorageAdmin {
     void retention(@RequestAttribute Access.User user,@RequestBody JsonNode body){
         user.lockAdmin(c.db);
         int days=(int)number(body,"days",3650);
-        int current=c.db.queryForObject("select orphan_days from storage_policy for update",Integer.class);
+        var old=c.db.queryForObject("select * from storage_policy for update",(r,i)->CleanupSchedule.slot(r));
+        changed(!old.revision().equals(text(body,"revision")));
+        var schedule=CleanupSchedule.parse(body,old.schedule());
+        int current=old.orphanDays();
         int orphanDays=body.has("orphanDays")?(int)number(body,"orphanDays",3650):current;
         require(orphanDays>0,"Die Haltefrist beträgt mindestens einen Tag.");
         require((days==0 && orphanDays==current) || "AKTIVIEREN".equals(text(body,"confirm")),"Bestätigung erforderlich.");
-        changed(c.db.update("update storage_policy set days=?,orphan_days=?,revision=gen_random_uuid() where revision::text=?",
-                days,orphanDays,text(body,"revision"))==0);
-        c.log(user.name(),"RETENTION","",(days==0?"Aus":"Papierkorb "+days+" Tage")+", Haltefrist "+orphanDays+" Tage");
+        c.db.update("""
+                update storage_policy set days=?,orphan_days=?,cleanup_frequency=?,cleanup_time=?,cleanup_weekday=?,
+                  cleanup_next=?,revision=gen_random_uuid()
+                """,days,orphanDays,schedule.frequency(),schedule.time(),schedule.weekday(),
+                schedule.afterEdit(days,old,Instant.now(),java.time.ZoneId.systemDefault()));
+        c.log(user.name(),"RETENTION","",(days==0?"Aus":"Papierkorb "+days+" Tage · "+schedule.description())+
+                ", Haltefrist "+orphanDays+" Tage");
     }
 
     @PostMapping("/observe")

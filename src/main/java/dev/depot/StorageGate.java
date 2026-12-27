@@ -23,6 +23,7 @@ class StorageGate implements WebMvcConfigurer, HandlerInterceptor {
     private boolean protectedRequest(Object handler){
         return handler instanceof HandlerMethod method &&
                 !MonitoringController.class.isAssignableFrom(method.getBeanType()) &&
+                !Maintenance.class.isAssignableFrom(method.getBeanType()) &&
                 !(Repair.class.isAssignableFrom(method.getBeanType()) && method.getMethod().getName().equals("apply")) &&
                 !(StorageAdmin.class.isAssignableFrom(method.getBeanType()) &&
                         (method.getMethod().getName().equals("apply")||method.getMethod().getName().equals("observe")));
