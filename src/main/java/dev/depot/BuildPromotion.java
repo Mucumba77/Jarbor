@@ -16,13 +16,15 @@ class BuildPromotion {
     private final Builds builds;
     private final Storage store;
     private final Versions versions;
-    BuildPromotion(Catalog c,Builds builds,Storage store,Versions versions){
+    private final ReleaseChecks checks;
+    BuildPromotion(Catalog c,Builds builds,Storage store,Versions versions,ReleaseChecks checks){
+        this.checks=checks;
         this.c=c;this.builds=builds;this.store=store;this.versions=versions;
     }
 
     record Preview(String revision,int count,long bytes,List<String> paths,List<String> warnings){}
     record Plan(Builds.Summary build,Catalog.Repo target,List<Storage.Item> items,
-                Set<Versions.Version> versions,Preview preview){}
+                Set<Versions.Version> versions,Preview preview,List<ReleaseChecks.Check> proofs){}
 
     private static void stamp(MessageDigest digest,Object... values){
         for(Object value:values){
@@ -99,11 +101,17 @@ class BuildPromotion {
             entries.add(current);
             bytes+=current.size();
         }
+        List<ReleaseChecks.Check> proofs=List.of();
+        if(checks.protectedTarget(destination)){
+            proofs=checks.approve(detail,applying);
+            stamp(digest,checks.policy());
+            for(var proof:proofs)stamp(digest,proof.sha256(),proof.revision());
+        }
         var preview=new Preview(HexFormat.of().formatHex(digest.digest()),entries.size(),bytes,
                 entries.stream().map(Storage.Item::path).toList(),List.of(
                 "Nur die aufgeführten Ausgaben werden kopiert. Quellen und Abhängigkeiten bleiben unverändert.",
                 "Jarbor aktualisiert Maven-Versionslisten und prüft beim Freigeben die Speicherquote einschließlich Metadaten."));
-        return new Plan(detail.build(),target,entries,directories,preview);
+        return new Plan(detail.build(),target,entries,directories,preview,proofs);
     }
 
     Promotion apply(Access.User user,UUID id,String destination,String revision) throws IOException {
@@ -119,6 +127,7 @@ class BuildPromotion {
         }
         for(var version:plan.versions) versions.reconcile(plan.target,version,true,actor.name());
         store.checkQuota(destination);
+        checks.recordProof(id,plan.target,actor.name(),plan.proofs);
         var result=c.db.queryForObject("""
                 insert into build_promotions(build_id,target,instance_id,actor,files,bytes)
                 values(?,?,?,?,?,?) returning *

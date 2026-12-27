@@ -3,6 +3,20 @@ create table if not exists accounts(
  password_hash text not null, revision uuid not null unique
 );
 create unique index if not exists accounts_name on accounts(lower(username));
+
+-- Only temporary login references. No OIDC tokens or provider secrets.
+create unlogged table if not exists oidc_logins(
+ principal text primary key, revision uuid not null unique, expires timestamptz not null, groups_csv text not null
+);
+create table if not exists release_checks(
+ sha256 text not null, generation bigint not null, revision uuid not null unique,
+ report text, block_reason text not null, actor text not null, recorded timestamptz not null default now(),
+ primary key(sha256,generation)
+);
+create table if not exists release_proofs(
+ build_id uuid not null, target_instance uuid not null, sha256 text not null, revision uuid not null references release_checks(revision),
+ actor text not null, created timestamptz not null default now(), policy text not null
+);
 create table if not exists repos(
  key text primary key, type text not null, policy text not null, url text not null default '',
  members text not null default '', offline boolean not null default false

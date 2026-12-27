@@ -77,6 +77,11 @@ class Activities {
         entry("RETRY_WEBHOOK","Erneute Zustellung angefordert"),
         entry("ACK_ALERT","Meldung quittiert"),
         entry("PUBLISH_BUILD","Build registriert"),
+        entry("SCAN_BUILD","Prüfbericht übernommen"),
+        entry("BLOCK_RELEASE","Freigabe gesperrt"),
+        entry("UNBLOCK_RELEASE","Manuelle Sperre aufgehoben"),
+        entry("OIDC_LOGIN","Firmenkonto angemeldet"),
+        entry("OIDC_REVOKE","Firmenzugriff entzogen"),
         entry("PROMOTE_BUILD","Build freigegeben"),
         entry("PROPERTIES","Eigenschaften geändert"));
     private static final Map<String,String> FILE_LABELS=PUBLIC_ACTIONS.stream()

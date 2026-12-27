@@ -158,7 +158,7 @@ export function Guide({mode,page,destinations,info,close,password}:GuideProps){
   if(canUpload && (help?['dashboard','repositories','artifacts'].includes(page):match('Datei hochladen veröffentlichen Upload Deploy'))){
     actions.push({name:'Datei hochladen',description:'Einzelne Datei in einem lokalen Repository ablegen',icon:PackageSearch,target:'#artifacts?upload=1'})
   }
-  if(!help && match('Passwort ändern Konto')){
+  if(!help && !info.federated && match('Passwort ändern Konto')){
     actions.push({name:'Passwort ändern',description:'Eigenes Konto',icon:KeyRound,target:'password'})
   }
   if(help)entries.push(...actions,...pages.filter(p=>!actions.some(a=>a.name===p.name)))

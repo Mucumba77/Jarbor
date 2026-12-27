@@ -5,12 +5,12 @@ import { type User, type Group, type Role, message } from './api'
 import { CheckAccess } from './Permissions'
 import { Button, Dialog, Empty, ErrorNote, Heading, IconButton, SearchBox, roleNames, type Workspace } from './shared'
 
-export function Username({create=false}:{create?:boolean}){
+export function Username({create=false,focus=true}:{create?:boolean,focus?:boolean}){
   return <div className="credential">
     <label htmlFor="username">Benutzername</label>
     <div className="password">
       <UserRound size={17}/>
-      <input id="username" name="username" type="text" autoFocus autoComplete="username"
+      <input id="username" name="username" type="text" autoFocus={focus} autoComplete="username"
         autoCapitalize="none" spellCheck={false} required aria-describedby={create?'user-hint':undefined}/>
     </div>
     {create && <span id="user-hint" className="hint">3–40 Zeichen. Beginne mit einem Buchstaben (A–Z) oder einer Ziffer. Danach sind auch Punkt, Bindestrich und Unterstrich erlaubt.</span>}

@@ -17,7 +17,9 @@ class MavenController {
     private final Storage store;
     private final Resolver resolver;
     private final Retrievals retrievals;
-    MavenController(Catalog catalog,Storage store,Resolver resolver,Retrievals retrievals){
+    private final ReleaseChecks checks;
+    MavenController(Catalog catalog,Storage store,Resolver resolver,Retrievals retrievals,ReleaseChecks checks){
+        this.checks=checks;
         this.retrievals=retrievals;
         this.catalog=catalog; this.store=store; this.resolver=resolver;
     }
@@ -129,6 +131,7 @@ class MavenController {
         Catalog.require(!byChecksum || ext.isEmpty(),"Prüfsummendateien direkt übertragen.");
         String path=base(raw,ext);
         user.checkPut(key,path);
+        checks.requireDirectWrite(key);
         var repo=catalog.get(key);
         Traffic.route(req,repo,-1,-1);
         repo.checkEnabled();

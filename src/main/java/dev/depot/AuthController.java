@@ -10,7 +10,8 @@ import static org.springframework.http.HttpStatus.*;
 @RequestMapping("/api/v1")
 class AuthController {
     private final Accounts accounts;
-    AuthController(Accounts accounts){this.accounts=accounts;}
+    private final Oidc oidc;
+    AuthController(Accounts accounts,Oidc oidc){this.accounts=accounts;this.oidc=oidc;}
 
     static boolean local(HttpServletRequest request){
         return Set.of("127.0.0.1","0:0:0:0:0:0:0:1","::1").contains(request.getRemoteAddr())
@@ -20,7 +21,9 @@ class AuthController {
 
     @GetMapping("/auth/status")
     Map<String,Boolean> status(HttpServletRequest request){
-        return Map.of("setup",accounts.needsSetup(),"authenticated",accounts.fromSession(request)!=null,"local",local(request));
+        boolean setup=accounts.needsSetup();
+        return Map.of("setup",setup,"authenticated",accounts.sessionUser(request)!=null,"local",local(request),
+                "oidc",!setup && oidc.enabled(request));
     }
 
     private static void session(HttpServletRequest req,Accounts.Account account){
@@ -48,7 +51,10 @@ class AuthController {
     @ResponseStatus(NO_CONTENT)
     void logout(HttpServletRequest req){
         var s=req.getSession(false);
-        if(s!=null) s.invalidate();
+        if(s!=null){
+            if(s.getAttribute("revision") instanceof UUID rev)oidc.logout(rev);
+            s.invalidate();
+        }
     }
 
     @PostMapping("/auth/password")

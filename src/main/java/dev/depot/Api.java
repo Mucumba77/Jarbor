@@ -13,7 +13,8 @@ import static dev.depot.Catalog.require;
 class Api {
     private final Catalog c;
     private final Resolver resolver;
-    Api(Catalog catalog,Resolver resolver){this.c=catalog;this.resolver=resolver;}
+    private final ReleaseChecks checks;
+    Api(Catalog catalog,Resolver resolver,ReleaseChecks checks){this.c=catalog;this.resolver=resolver;this.checks=checks;}
 
     @GetMapping("/api/v1/overview")
     Map<String,Object> overview(@RequestAttribute Access.User user){
@@ -24,7 +25,7 @@ class Api {
         var result=new LinkedHashMap<String,Object>(Map.of("name",user.name(),"role",user.role(),"repositories",repositories,
                 "removable",repositories.stream().filter(r->r.local() && r.enabled() && user.remove(r.key(),null))
                         .map(Catalog.Repo::key).toList(),
-                "writable",repositories.stream().filter(r->r.local() && r.enabled() && user.writable(r.key()))
+                "writable",repositories.stream().filter(r->r.local() && r.enabled() && user.writable(r.key()) && !checks.protectedTarget(r.key()))
                         .map(Catalog.Repo::key).toList(),
                 "proxies",admin?c.connections.proxies:List.of(),"certificates",admin?c.connections.certificates():List.of(),
                 "privateGroups",c.groups,"allowedHosts",admin?c.hosts:List.of(),
@@ -33,6 +34,11 @@ class Api {
         var ids=new LinkedHashMap<String,UUID>();
         if(admin) for(var repo:repositories) ids.put(repo.key(),repo.instanceId());
         result.put("repositoryIds",ids);
+        result.put("releaseProtected",repositories.stream().filter(r->r.local() && checks.protectedTarget(r.key()))
+                .map(Catalog.Repo::key).toList());
+        result.put("releaseWritable",repositories.stream().filter(r->r.local() && r.enabled() && user.writable(r.key())
+                && checks.protectedTarget(r.key())).map(Catalog.Repo::key).toList());
+        result.put("federated",user.tokenId()==null && user.name().startsWith("oidc:"));
         return result;
     }
 

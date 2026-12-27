@@ -4,6 +4,7 @@ import { type ActionPreview, type Repo, message, RequestError } from './api'
 import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, IconButton, SearchBox, bytes, date, number, policyNames, type Workspace } from './shared'
 import './builds.css'
 import { ArtifactDialog } from './ArtifactActions'
+import { Governance, GateNote, useChecks } from './Governance'
 
 type Build = {
   id:string,name:string,number:string,created:string,actor:string,
@@ -57,7 +58,7 @@ function LoadError({error,refresh}:{error:string,refresh:()=>void}){
 
 function CiHelp({workspace:{info},close}:{workspace:Workspace,close:()=>void}){
   const [windows,toggle]=useState(false)
-  const repo=info.repositories.find(r=>r.enabled&&r.type==='local'&&r.policy!=='snapshot'&&info.writable.includes(r.key))?.key||'libs-release-local'
+  const repo=info.repositories.find(r=>r.enabled&&r.type==='local'&&r.policy!=='snapshot'&&info.writable.includes(r.key))?.key||'staging-local'
   const endpoint=window.location.origin+'/api/v1/builds'
   const samplePath='com/firma/demo/1.0/demo-1.0.jar'
   const script=windows?[
@@ -100,7 +101,7 @@ function CiHelp({workspace:{info},close}:{workspace:Workspace,close:()=>void}){
     <div className="stack ci-help">
       <ol>
         <li>Hinterlege ein Zugriffstoken als geschützte CI-Variable <code>DEPOT_TOKEN</code>. Die Pipeline benötigt Schreibrechte für die Ausgaben und Leserechte für die Abhängigkeiten.</li>
-        <li>Veröffentliche die Ausgaben zuerst in einem lokalen Repository. Gib für Abhängigkeiten immer die physische Quelle an.</li>
+        <li>Veröffentliche die Ausgaben zuerst in einem direkt beschreibbaren lokalen Repository. Geschützte Ziele stehen erst unter „Build freigeben“ zur Verfügung. Gib für Abhängigkeiten immer die physische Quelle an.</li>
         <li>Passe Name, Nummer, Modul, Repository und Pfade im Beispiel an. Name und Nummer bilden zusammen einen unveränderlichen Build.</li>
         <li>Übermittle alle Ausgaben unter <code>artifacts</code>. Gib Abhängigkeiten im selben Format unter <code>dependencies</code> an. Verwende jeweils die SHA-256 der Datei.</li>
       </ol>
@@ -236,8 +237,8 @@ function PromotionLog({entries}:{entries:Promotion[]}){
   </Empty>
 }
 
-function PromotionDialog({detail,targets,workspace:{api},close,done,denied}:{
-  detail:Detail,targets:Repo[],workspace:Workspace,close:()=>void,done:(result:Promotion)=>void,denied:()=>void
+function PromotionDialog({detail,targets,workspace:{api},checks,close,done,denied}:{
+  detail:Detail,targets:Repo[],workspace:Workspace,checks:ReturnType<typeof useChecks>,close:()=>void,done:(result:Promotion)=>void,denied:()=>void
 }){
   const [targetRepo,choose]=useState('')
   const [preview,show]=useState<ActionPreview>()
@@ -248,11 +249,18 @@ function PromotionDialog({detail,targets,workspace:{api},close,done,denied}:{
   const form=useRef<HTMLFormElement>(null)
   const {build,artifacts}=detail
   const sources=Array.from(new Set(artifacts.map(file=>file.repo)))
-  const allowed=targets.some(repo=>repo.key===targetRepo)
+  const blocked=!checks.loading&&checks.data?.targets.includes(targetRepo)&&checks.data.status!=='passed'
+  const allowed=targets.some(repo=>repo.key===targetRepo)&&!!checks.data&&!checks.loading&&!blocked
   useEffect(()=>{
-    if(preview) cancel.current?.focus({preventScroll:true})
-    else destination.current?.focus({preventScroll:true})
-    form.current?.closest('dialog')?.scrollTo(0,0)
+    const active=preview?cancel.current:destination.current
+    const dialog=form.current?.closest('dialog')
+    if(!active||!dialog)return
+    active.focus({preventScroll:true})
+    dialog.scrollTo(0,0)
+    const footer=active.closest('footer')?.getBoundingClientRect()
+    const area=footer&&footer.height<=dialog.clientHeight?footer:active.getBoundingClientRect()
+    const margin=Math.max(0,Math.min(10,(dialog.clientHeight-area.height)/2))
+    dialog.scrollTop=Math.max(0,area.bottom-dialog.getBoundingClientRect().bottom+margin)
   },[preview,error])
   async function submit(e:FormEvent){
     e.preventDefault()
@@ -266,6 +274,7 @@ function PromotionDialog({detail,targets,workspace:{api},close,done,denied}:{
     }catch(e){
       show(undefined)
       if(e instanceof RequestError&&(e.status===403||e.status===404)){denied();return}
+      if(e instanceof RequestError&&e.status===409)checks.reload()
       setError(message(e))
     }finally{wait(false)}
   }
@@ -279,9 +288,10 @@ function PromotionDialog({detail,targets,workspace:{api},close,done,denied}:{
         <label htmlFor="promotion-target">Ziel-Repository</label>
         <select ref={destination} id="promotion-target" required disabled={busy} value={targetRepo} onChange={e=>{choose(e.target.value);setError('')}}>
           <option value="" disabled>Ziel wählen</option>
-          {targets.map(r=><option key={r.key} value={r.key}>{r.key} · {policyNames[r.policy]}</option>)}
+          {targets.map(r=><option key={r.key} value={r.key}>{r.key} · {checks.data?.targets.includes(r.key)?'Geschützt':policyNames[r.policy]}</option>)}
         </select>
       </div>:<div className="build-destination"><ArrowRight/><div><span className="hint">Ziel-Repository</span><strong>{targetRepo}</strong></div></div>}
+      <GateNote checks={checks} target={targetRepo}/>
       {preview?<p>Die Pfade bleiben gleich. Bereits belegte Versionen und Dateien sind geschützt.</p>:
         <p>Jarbor kopiert alle Ausgaben dieses Builds mit unveränderten Pfaden. Die Quelldateien bleiben erhalten. Abhängigkeiten werden nicht kopiert und vorhandene Dateien nicht überschrieben.</p>}
       {preview&&<>
@@ -297,9 +307,10 @@ function PromotionDialog({detail,targets,workspace:{api},close,done,denied}:{
       <footer>
         <button ref={cancel} type="button" className="secondary" disabled={busy} onClick={close}>Abbrechen</button>
         {preview&&<Button className="secondary" disabled={busy} onClick={()=>show(undefined)}>Zurück</Button>}
+        {blocked?<Button className="primary" onClick={()=>{close();checks.review()}}>Prüfung öffnen</Button>:
         <Button type="submit" className="primary" key={preview?'confirm':'preview'} disabled={!allowed} busy={busy}>
           {preview?'Freigabe bestätigen':'Vorschau'}
-        </Button>
+        </Button>}
       </footer>
     </form>
   </Dialog>
@@ -307,6 +318,7 @@ function PromotionDialog({detail,targets,workspace:{api},close,done,denied}:{
 
 function BuildDetail({workspace,id,history,inspect}:{workspace:Workspace,id:string,history:(name:string)=>void,inspect:(file:File)=>void}){
   const {data,error,refresh}=useBuildData<Detail>(workspace,buildPath(id))
+  const checks=useChecks(workspace,buildPath(id),!!data)
   const [section,select]=useState<keyof typeof tabs>('artifacts')
   const [promoting,release]=useState(false)
   const [notice,setNotice]=useState('')
@@ -325,7 +337,7 @@ function BuildDetail({workspace,id,history,inspect}:{workspace:Workspace,id:stri
   const {build,artifacts,dependencies,promotions,promotable}=data
   const sources=new Set(artifacts.map(file=>file.repo))
   const targets=info.repositories.filter(r=>r.type==='local'&&r.enabled&&r.policy!=='snapshot'&&!sources.has(r.key)
-    &&info.writable.includes(r.key)&&acceptsPaths(r,artifacts))
+    &&(info.writable.includes(r.key)||info.releaseWritable?.includes(r.key))&&acceptsPaths(r,artifacts))
   const allowed=promotable&&targets.length>0
   const unavailable=artifacts.some(file=>file.state!=='available')
   const selected=section==='dependencies'?dependencies:artifacts
@@ -346,7 +358,7 @@ function BuildDetail({workspace,id,history,inspect}:{workspace:Workspace,id:stri
   return <div className="build-detail">
     {back}
     <Heading title={build.name} subtitle={'#'+build.number+' · '+date(build.created)+' · '+build.actor}>
-      {allowed&&<Button className="primary" onClick={()=>{release(true);setNotice('')}}><PackageCheck/>Build freigeben</Button>}
+      {allowed&&<Button className="primary" onClick={()=>{checks.reload();release(true);setNotice('')}}><PackageCheck/>Build freigeben</Button>}
     </Heading>
     <ErrorNote text={notice}/>
     <div className="panel build-meta">
@@ -358,6 +370,7 @@ function BuildDetail({workspace,id,history,inspect}:{workspace:Workspace,id:stri
       'Mindestens eine Ausgabe fehlt oder hat sich geändert. Eine Freigabe ist nicht möglich.':
       !promotable?'Für Freigaben sind verfügbare lokale Release-Artefakte erforderlich.':
       'Für diese Ausgaben ist kein anderes lokales Release-Repository mit Schreibzugriff verfügbar.'}</p>}
+    <Governance checks={checks} workspace={workspace}/>
     <section className="panel build-panel">
       <div className="build-tabs" role="group" aria-label="Build-Details">
         {(Object.keys(tabs) as (keyof typeof tabs)[]).map(key=><Button key={key} aria-pressed={section===key}
@@ -365,7 +378,7 @@ function BuildDetail({workspace,id,history,inspect}:{workspace:Workspace,id:stri
       </div>
       {section==='promotions'?<PromotionLog entries={promotions}/>:<Files key={section} dependency={section==='dependencies'} items={selected} inspect={inspect}/>}
     </section>
-    {promoting&&allowed&&<PromotionDialog detail={data} workspace={workspace} targets={targets} close={()=>release(false)} done={done} denied={denied}/>}
+    {promoting&&allowed&&<PromotionDialog detail={data} workspace={workspace} checks={checks} targets={targets} close={()=>release(false)} done={done} denied={denied}/>}
   </div>
 }
 

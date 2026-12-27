@@ -12,7 +12,8 @@ import static dev.depot.Catalog.require;
 class Permissions {
     private final Catalog c;
     private final Storage storage;
-    Permissions(Catalog c,Storage storage){this.c=c;this.storage=storage;}
+    private final ReleaseChecks checks;
+    Permissions(Catalog c,Storage storage,ReleaseChecks checks){this.c=c;this.storage=storage;this.checks=checks;}
 
     record Group(String name,String description,List<String> members,long revision){}
     record Check(String username,String repo,String path){}
@@ -90,6 +91,7 @@ class Permissions {
     void delete(@RequestAttribute Access.User user,@PathVariable String name,@RequestParam long revision){
         lock(user);
         current(name,revision);
+        c.db.update("delete from oidc_logins where ?=any(string_to_array(groups_csv,','))",name);
         c.db.update("delete from user_groups where name=?",name);
         c.log(user.name(),"DELETE_GROUP","",name);
     }
@@ -184,6 +186,10 @@ class Permissions {
             reasons.add("Die Versionsregel des Repositories schließt diesen Pfad aus.");
             deploy=false;
         } else if(read && !deploy) reasons.add("Kein Veröffentlichungsrecht für diesen Pfad.");
+        if(repo.local() && checks.protectedTarget(repo.key())){
+            reasons.add("Nur geprüfte Releases über Builds. Direkter Upload und Wiederherstellung sind gesperrt.");
+            if(snapshot || !ext.isEmpty() || Storage.metadata(path))deploy=false;
+        }
         boolean overwrite=deploy && ext.isEmpty() && snapshot && !Storage.metadata(path) && rights.replace(repo.key(),path);
         if(deploy && !ext.isEmpty()) reasons.add("Prüfsummen werden gegen die zugehörige Datei geprüft.");
         else if(deploy && !Storage.metadata(path)){

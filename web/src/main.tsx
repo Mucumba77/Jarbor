@@ -9,7 +9,7 @@ import { Repositories } from './Repositories'
 import { Artifacts } from './Artifacts'
 import { Activities, Tokens } from './Access'
 import { JarborBrand as Brand, JarborScene } from './JarborBrand'
-import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2 } from 'lucide-react'
 
 import { Users, UserEditor, Username, Password, NewPassword, credentials } from './Users'
 import { Groups, Permissions } from './Permissions'
@@ -24,6 +24,7 @@ import './experience.css'
 import './guidance.css'
 import './desk.css'
 import './flows.css'
+import './governance.css'
 
 const Builds=lazy(async()=>{
   try{return {default:(await import('./Builds')).Builds}}
@@ -112,8 +113,12 @@ function Login({status,login,error,setError,busy,retry}:{
         <form key={create?'setup':'login'} method="post" onSubmit={submit}>
           <h1>{create?'Jarbor einrichten':'Bei Jarbor anmelden'}</h1>
           <p>{create?'Lege das erste Administratorkonto an.':'Verwalte deine Maven-Repositories und Artefakte.'}</p>
+          {!create && status.oidc && <div className="corporate-access">
+            <a className="secondary" href="/api/v1/auth/oidc/start"><Building2/>Mit Firmenkonto anmelden</a>
+            <span>oder mit lokalem Konto</span>
+          </div>}
           <div className="stack">
-            <Username create={create}/>
+            <Username create={create} focus={create||!status.oidc}/>
             {create?<NewPassword/>:<Password/>}
             <ErrorNote text={error}/>
             <Button type="submit" className="primary" busy={busy}>{create?'Administratorkonto anlegen':'Anmelden'} {!busy && <ArrowRight/>}</Button>
@@ -145,7 +150,7 @@ function App(){
     setSession(null)
     setDashboard(undefined)
     showTool(undefined)
-    setStatus({local:false,authenticated:false,setup:false})
+    setStatus(old=>({local:false,authenticated:false,setup:false,oidc:old?.oidc}))
     openNav(false)
     change(false)
     wait(false)
@@ -177,8 +182,12 @@ function App(){
       else {
         const state = await api.get<AuthStatus>('/auth/status')
         if(generation!==current.current) return
+        setStatus(state)
+        if(new URLSearchParams(location.search).get('oidc')==='error'){
+          history.replaceState(null,'',location.pathname+location.hash)
+          setError('Firmenanmeldung fehlgeschlagen. Prüfe deinen Zugang und die Gruppenzuordnung.')
+        }
         if(!state.authenticated) {
-          setStatus(state)
           return
         }
       }
@@ -301,7 +310,7 @@ function App(){
         <div className="avatar" aria-hidden="true">{info.name.slice(0,1).toUpperCase()}</div>
         <div className="profile">
           <strong title={info.name}>{info.name}</strong><span>{roleNames[info.role]}</span>
-          <button type="button" className="account-link" aria-label="Passwort ändern" title="Passwort ändern" onClick={()=>{openNav(false);change(true)}}><KeyRound/><span>Passwort ändern</span></button>
+          {info.federated?<span>Firmenkonto</span>:<button type="button" className="account-link" aria-label="Passwort ändern" title="Passwort ändern" onClick={()=>{openNav(false);change(true)}}><KeyRound/><span>Passwort ändern</span></button>}
         </div>
         <IconButton label="Abmelden" disabled={busy} onClick={logout}><LogOut/></IconButton>
       </div>

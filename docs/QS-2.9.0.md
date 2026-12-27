@@ -1,6 +1,6 @@
 # Jarbor 2.9.0 · Prüfbericht zu Webhooks und CI
 
-[Bedienung und CI-Vertrag](Integrationen-API.md) · [OpenAPI](OpenAPI-2.9.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS.txt)
+[Bedienung und CI-Vertrag](Integrationen-API.md) · [OpenAPI](OpenAPI-2.9.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS-2.9.0.txt)
 
 ## Ergebnis und Grenzen
 

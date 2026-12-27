@@ -256,6 +256,8 @@ export function CheckAccess({workspace,users,initial,close}:Props & {users:User[
   useEffect(()=>{
     if(decision) result.current?.scrollIntoView({block:'nearest'})
   },[decision])
+  const labels=workspace.info.releaseProtected?.includes(repo)
+    ?{...actions,deploy:'Über Builds freigeben',remove:'Löschen'}:actions
   const virtual=workspace.info.repositories.some(r=>r.key===repo&&r.type==='virtual')
   async function submit(e:FormEvent){
     e.preventDefault()
@@ -287,7 +289,7 @@ export function CheckAccess({workspace,users,initial,close}:Props & {users:User[
       <ErrorNote text={error}/>
       {decision&&<div className="access-result" ref={result} role="status">
         {(Object.keys(actions) as (keyof typeof actions)[]).map(key=><div key={key} className="row">
-          <span>{actions[key]}</span>
+          <span>{labels[key]}</span>
           {decision[key]?<span className="allowed"><CircleCheck/>Erlaubt</span>:<span className="denied"><CircleX/>Verweigert</span>}
         </div>)}
         {decision.reasons.length>0&&<div className="reasons">

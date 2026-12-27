@@ -124,7 +124,7 @@ class BackupArchive {
             ensure(Files.isDirectory(file.getParent(),NOFOLLOW_LINKS) && Files.size(file)==ref.getValue());
             ensure(add(out,name,read(file)).equals(ref.getKey()));
         }
-        var manifest=new Manifest(5,id,files,objects.size(),Long.parseLong(BackupData.value(db,"select last_value from group_revision")),hashes);
+        var manifest=new Manifest(6,id,files,objects.size(),Long.parseLong(BackupData.value(db,"select last_value from group_revision")),hashes);
         add(out,"manifest.json",new ByteArrayInputStream(Catalog.json.writeValueAsBytes(manifest)));
         return manifest;
     }
@@ -168,7 +168,7 @@ class BackupArchive {
         ensure(json!=null && json.getSize()>=0 && json.getSize()<=8*1024*1024);
         Manifest manifest;
         try(var in=zip.getInputStream(json)){manifest=Catalog.json.readValue(in,Manifest.class);}
-        ensure(manifest!=null && manifest.format>=1 && manifest.format<=5 && meta.id.equals(manifest.id) && manifest.files==meta.files &&
+        ensure(manifest!=null && manifest.format>=1 && manifest.format<=6 && meta.id.equals(manifest.id) && manifest.files==meta.files &&
                 manifest.objects==meta.objects && manifest.groupSequence>0 && manifest.hashes!=null);
         for(String table:BackupData.tables(manifest.format)) ensure(manifest.hashes.containsKey(BackupData.entry(table)));
         ensure(manifest.hashes.containsKey("connections.key") && manifest.hashes.containsKey("objects/.depot-store"));

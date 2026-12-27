@@ -9,7 +9,7 @@ import org.postgresql.PGConnection;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 
-/** Logical formats 1 (legacy), 2 (builds), 3 (properties), 4 (orphan policy), 5 (webhooks). Never execute SQL from an archive. */
+/** Logical formats 1 (legacy), 2 (builds), 3 (properties), 4 (orphan policy), 5 (webhooks), 6 (release checks and proofs). Never execute SQL from an archive. */
 final class BackupData {
     static final List<String> TABLES=List.of(
         "depot_setup(step)",
@@ -38,9 +38,13 @@ final class BackupData {
     }).toList();
     static final List<String> ORPHAN_POLICY=PROPERTIES.stream().map(table->
             name(table).equals("storage_policy")?table.replace(")",",orphan_days)"):table).toList();
-    static final List<String> CURRENT=java.util.stream.Stream.concat(ORPHAN_POLICY.stream(),java.util.stream.Stream.of(
+    static final List<String> HOOKS=java.util.stream.Stream.concat(ORPHAN_POLICY.stream(),java.util.stream.Stream.of(
         "webhooks(id,name,repo,url,certificate,credential,enabled)",
         "webhook_events(id,hook,kind,path,created,payload,state,attempts,due,lease,status,error)"
+    )).toList();
+    static final List<String> CURRENT=java.util.stream.Stream.concat(HOOKS.stream(),java.util.stream.Stream.of(
+        "release_checks(sha256,generation,revision,report,block_reason,actor,recorded)",
+        "release_proofs(build_id,target_instance,sha256,revision,actor,created,policy)"
     )).toList();
     static List<String> tables(int format){
         return switch(format){
@@ -48,7 +52,8 @@ final class BackupData {
             case 2 -> BUILDS;
             case 3 -> PROPERTIES;
             case 4 -> ORPHAN_POLICY;
-            case 5 -> CURRENT;
+            case 5 -> HOOKS;
+            case 6 -> CURRENT;
             default -> throw new IllegalArgumentException("Unbekanntes Sicherungsformat");
         };
     }

@@ -102,7 +102,7 @@ function FileList({rows,go,select,openFolder}:{
   </table>
 }
 
-function TrashList({items,restore}:{items:TrashEntry[],restore:(item:TrashEntry)=>void}){
+function TrashList({items,releaseProtected,restore}:{items:TrashEntry[],releaseProtected?:string[],restore:(item:TrashEntry)=>void}){
   return <table className="trash">
     <thead><tr><th>Ursprünglicher Pfad</th><th>Repository</th><th>Entfernt</th><th>Umfang</th><th aria-label="Aktionen"/></tr></thead>
     <tbody>{items.map(item=><tr key={item.id}>
@@ -110,7 +110,9 @@ function TrashList({items,restore}:{items:TrashEntry[],restore:(item:TrashEntry)
       <td data-label="Repository">{item.repo}</td>
       <td data-label="Entfernt">{date(item.deleted)}</td>
       <td data-label="Umfang">{number(item.count)} {item.count===1?'Datei':'Dateien'} · {bytes(item.bytes)}</td>
-      <td className="actions"><Button className="secondary" onClick={()=>restore(item)}><Undo2/>Wiederherstellen</Button></td>
+      {releaseProtected?.includes(item.repo)?
+        <td data-label="Status"><span className="hint" tabIndex={-1}>Wiederherstellung durch Freigabeschutz gesperrt.</span></td>:
+        <td className="actions"><Button className="secondary" onClick={()=>restore(item)}><Undo2/>Wiederherstellen</Button></td>}
     </tr>)}</tbody>
   </table>
 }
@@ -277,8 +279,8 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
   },[api,info,repo,path,offset,q,trash,browsing,limit,property,maven])
   useEffect(()=>{
     if(!page||focusRow.current===null) return
-    const buttons=region.current?.querySelectorAll<HTMLButtonElement>('tbody .name-btn, .trash tbody button')
-    const next=buttons?.[Math.min(Math.max(0,focusRow.current),buttons.length-1)]
+    const targets=region.current?.querySelectorAll<HTMLElement>('tbody .name-btn, .trash tbody :is(button,[tabindex="-1"])')
+    const next=targets?.[Math.min(Math.max(0,focusRow.current),targets.length-1)]
     ;(next||region.current?.querySelector<HTMLInputElement>('input[type=search]'))?.focus()
     focusRow.current=null
   },[page])
@@ -289,11 +291,14 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
   }
   const folders=browsing?page?.rows.filter(t=>t.folder)??[]:[]
   const locationProps={repo,path,go}
+  const trashHint=info.releaseProtected?.length?
+    'Geschützte Repositories erlauben nur die Freigabe über Builds. Für andere Ziele kannst du hier entfernte Dateien wiederherstellen.':
+    'Entfernte Dateien lassen sich wiederherstellen, bis der Papierkorb geleert wird.'
   const resultCount=page&&!error?number(page.total)+' '+(searching?'Treffer':page.total===1?'Eintrag':'Einträge'):''
   const treeNote=searching?'Suche im gesamten Repository':error?'Ordner nicht verfügbar':!page?'Ordner werden geladen …':
     page.total>limit?'Ordner der aktuellen Seite':!folders.length?'Keine Unterordner':''
   return <>
-    <Heading title="Artefakte" subtitle={trash?'Entfernte Dateien lassen sich wiederherstellen, bis der Papierkorb geleert wird.':'Lokale Dateien und zwischengespeicherte Pakete durchsuchen und vergleichen.'}>
+    <Heading title="Artefakte" subtitle={trash?trashHint:'Lokale Dateien und zwischengespeicherte Pakete durchsuchen und vergleichen.'}>
       {!trash&&local.length>0&&<Button className="primary" onClick={()=>showUpload(true)}><Upload/>Datei hochladen</Button>}
     </Heading>
     {!trash&&uploaded&&<section className="uploaded-file" aria-label="Erfolgreicher Upload">
@@ -354,7 +359,7 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
                 <Button className="secondary" onClick={reset}>Filter zurücksetzen</Button></>:
                 !trash&&<p>{local.length?'Veröffentliche eine Datei oder rufe ein Paket über eine externe Quelle ab.':'Keine Schreibziele für dieses Konto. Bitte die Administration um eine Freigabe, falls du Dateien veröffentlichen möchtest.'}</p>}
             </Empty>:<>
-              {trash?<TrashList items={page.removed} restore={restore}/>:<FileList rows={page.rows} go={folder=>go(repo,folder)}
+              {trash?<TrashList items={page.removed} releaseProtected={info.releaseProtected} restore={restore}/>:<FileList rows={page.rows} go={folder=>go(repo,folder)}
                 select={(item,versions)=>select({repo:item.repo,path:item.path,versions})} openFolder={searching?openFolder:undefined}/>}
               <div className="pagination">
                 {!trash&&!browsing&&(page.total>10||limit!==50)&&<select aria-label="Einträge pro Seite" value={limit}

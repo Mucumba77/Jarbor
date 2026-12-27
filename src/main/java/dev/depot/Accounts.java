@@ -118,6 +118,15 @@ class Accounts {
     }
     Account fromSession(HttpServletRequest request){
         UUID rev=activeRevision(request,System.currentTimeMillis());
+        return lookup(rev);
+    }
+    Access.User sessionUser(HttpServletRequest request){
+        UUID rev=activeRevision(request,System.currentTimeMillis());
+        if(rev==null)return null;
+        var local=lookup(rev);
+        return local==null?Oidc.user(db,rev):local.identity(db);
+    }
+    private Account lookup(UUID rev){
         if(rev==null) return null;
         return db.query("select username,role from accounts where revision=?",
                 (r,i)->new Account(r.getString(1),r.getString(2),rev),rev).stream().findFirst().orElse(null);

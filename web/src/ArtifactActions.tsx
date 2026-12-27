@@ -154,6 +154,7 @@ function ActionForm({workspace:{api,info,notify},data,action,close,finished,setL
 }){
   const {item,versionPath,versionOnly}=data
   const deleting=action==='delete'
+  const protectedSource=info.releaseProtected?.includes(item.repo)
   const destinations=info.repositories.filter(r=>r.type==='local'&&r.enabled&&info.writable.includes(r.key))
   const other=destinations.find(r=>r.key!==item.repo)
   const [version,whole]=useState(versionOnly)
@@ -236,12 +237,13 @@ function ActionForm({workspace:{api,info,notify},data,action,close,finished,setL
         </label>}
         <p className="hint">Bestehende Dateien werden nicht überschrieben. Jarbor verwaltet die Maven-Metadaten automatisch.</p>
       </>)}
-    {!preview&&action!=='copy'&&<p className="access-warning">{deleting?
+    {!preview&&action!=='copy'&&<p className="access-warning">{protectedSource?
+      'Freigabeschutz aktiv. Die Quelle landet im Papierkorb und kann von dort nicht wiederhergestellt werden. Für eine erneute Veröffentlichung ist eine Build-Freigabe nötig.':deleting?
       'Die Auswahl wird aus dem Repository entfernt und bleibt bis zur Wiederherstellung im Papierkorb.':
       'Die Quelle wird nach dem Verschieben im Papierkorb aufbewahrt. Eine Wiederherstellung lässt das Ziel bestehen.'}</p>}
     {preview&&<>
       {preview.warnings.map((w,i)=><p key={i} className="access-warning">{w}</p>)}
-      {action==='move'&&<p className="hint">Eine spätere Wiederherstellung der Quelle lässt das Ziel bestehen.</p>}
+      {action==='move'&&!protectedSource&&<p className="hint">Eine spätere Wiederherstellung der Quelle lässt das Ziel bestehen.</p>}
       <AffectedFiles data={preview}/>
     </>}
     {action!=='copy'&&(

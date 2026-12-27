@@ -16,7 +16,9 @@ class ArtifactOperations {
     private final Catalog c;
     private final Storage store;
     private final Versions versions;
-    ArtifactOperations(Catalog c,Storage store,Versions versions){
+    private final ReleaseChecks checks;
+    ArtifactOperations(Catalog c,Storage store,Versions versions,ReleaseChecks checks){
+        this.checks=checks;
         this.c=c;
         this.store=store;
         this.versions=versions;
@@ -106,6 +108,7 @@ class ArtifactOperations {
             String dest=Catalog.safePath(request.destination(path));
             ordinary(dest);
             user.checkPut(request.targetRepo,dest);
+            checks.requireDirectWrite(request.targetRepo);
             target=c.get(request.targetRepo);
             target.checkEnabled();
             require(target.local(),"Das Ziel muss lokal sein.");
@@ -158,7 +161,10 @@ class ArtifactOperations {
         if(request.whole()) warnings.add("Die gesamte Version umfasst alle direkt im Versionsordner gespeicherten Dateien.");
         if(request.whole() && source.remote()) warnings.add("Nur bereits zwischengespeicherte Dateien werden übernommen. Der Cache kann unvollständig sein.");
         if(request.whole() || index!=null) warnings.add("Jarbor gleicht die übergeordnete Maven-Versionsliste automatisch ab.");
-        if(request.removes()) warnings.add("Die Quelle bleibt im Papierkorb wiederherstellbar. Der Speicherplatz bleibt belegt.");
+        if(request.removes() && checks.protectedTarget(source.key())){
+            stamp(digest,"protected-source");
+            warnings.add("Die Quelle kann im geschützten Repository nicht wiederhergestellt werden. Der Papierkorb belegt weiter Speicherplatz.");
+        }else if(request.removes()) warnings.add("Die Quelle bleibt im Papierkorb wiederherstellbar. Der Speicherplatz bleibt belegt.");
         if(!request.whole() && target!=null && !request.destination(path).equals(path))
             warnings.add("Der Zielpfad ändert sich. Der Dateiinhalt und eingebettete Maven-Koordinaten bleiben unverändert.");
         var preview=new Preview(HexFormat.of().formatHex(digest.digest()),files.size(),bytes,
@@ -265,6 +271,7 @@ class ArtifactOperations {
                         r.getBoolean("indexed")),id).stream().findFirst()
                 .orElseThrow(()->new ResponseStatusException(NOT_FOUND,"Papierkorbeintrag fehlt."));
         allow(current.remove(batch.repo,batch.path));
+        checks.requireDirectWrite(batch.repo);
         var repo=c.get(batch.repo);
         c.guard(repo,true);
         repo.checkEnabled();

@@ -39,7 +39,7 @@ class Access extends OncePerRequestFilter {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Kein Schreibrecht für dieses Ziel");
         }
         User refresh(JdbcTemplate db){
-            User current=tokenId!=null?token(db,"id",tokenId):db.query(
+            User current=tokenId!=null?token(db,"id",tokenId):name.startsWith("oidc:")?Oidc.user(db,revision):db.query(
                     "select username,role from accounts where revision=?",
                     (r,i)->new Accounts.Account(r.getString(1),r.getString(2),revision),revision)
                     .stream().findFirst().map(a->a.identity(db)).orElse(null);
@@ -70,10 +70,7 @@ class Access extends OncePerRequestFilter {
     }
     private User authenticate(HttpServletRequest request) {
         String header=request.getHeader("Authorization");
-        if (header==null) {
-            var principal=accounts.fromSession(request);
-            return principal==null?null:principal.identity(db);
-        }
+        if (header==null) return accounts.sessionUser(request);
         String token;
         String name=null;
         if (header.regionMatches(true,0,"Bearer ",0,7)) token=header.substring(7);
@@ -122,7 +119,8 @@ class Access extends OncePerRequestFilter {
                 res.setStatus(403);
                 return;
             }
-            if((req.getMethod().equals("GET") && Set.of("/api/v1/health/live","/api/v1/health/ready").contains(path)
+            if((req.getMethod().equals("GET") && Set.of("/api/v1/auth/oidc/start","/api/v1/auth/oidc/callback").contains(path))
+                    || (req.getMethod().equals("GET") && Set.of("/api/v1/health/live","/api/v1/health/ready").contains(path)
                     && AuthController.local(req)) || Set.of("/api/v1/auth/status","/api/v1/auth/setup","/api/v1/auth/login","/api/v1/auth/logout").contains(path)){
                 chain.doFilter(req,res);
                 return;

@@ -2,6 +2,8 @@
 
 [Historie](Builds.png) · [Detail](Build-Detail.png) · [Vorschau](Build-Freigabe.png) · [Start](../README.md)
 
+Ab Jarbor 3.0 kann die Administration [Prüfberichte an die SHA-256 binden und geschützte Ziele festlegen](Teamfreigabe-API.md). Für diese Ziele darf nur ein vollständig geprüfter Build freigegeben werden. Die Vorschau bindet den Prüfstand und die Regeln. Dies gilt auch für POMs und weitere gemeldete Ausgaben.
+
 Seit 1.2 führen die [Dateidetails](Maven-Suche-API.md) auch zurück zum Build. In der Build-Ansicht wird vor dem Öffnen geprüft, ob die Datei noch zum gemeldeten Stand passt.
 
 ## Vom Build zur Freigabe

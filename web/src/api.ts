@@ -23,7 +23,7 @@ export type Decision = {
   reasons:string[]
   sources:string[]
 }
-export type AuthStatus = {setup:boolean,authenticated:boolean,local:boolean}
+export type AuthStatus = {setup:boolean,authenticated:boolean,local:boolean,oidc?:boolean}
 
 export type Repo = {
   key: string
@@ -60,6 +60,9 @@ export type Overview = {
   repositories: Repo[]
   repositoryIds?: Record<string,string>
   writable: string[]
+  releaseProtected?: string[]
+  releaseWritable?: string[]
+  federated?: boolean
   removable: string[]
   events: Activity[]
   allowedHosts: string[]

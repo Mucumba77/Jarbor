@@ -4,9 +4,15 @@ Für einen einzelnen defekten Inhalt gibt es die [Reparatur aus einem geprüften
 
 Alle Endpunkte unter `/api/v1/backups` benötigen ein Administratorkonto. Für direkte API-Aufrufe HTTP Basic mit einem solchen Konto verwenden. Die Webanwendung verwendet eine Sitzung auf derselben Herkunft und bei Änderungen den Header `X-Depot-UI: 1`. Build-Tokens und individuelle Repository-Rechte gewähren keinen Zugriff.
 
-Jarbor 2.9 schreibt Format 5 und liest auch die Formate 1 bis 4. Der abgeleitete [Maven-Index](Maven-Suche-API.md) wird nach dem Wiederherstellen beim ersten Start aus den Pfaden neu aufgebaut. Der letzte Bericht der [Integritätsprüfung](Integritaet-API.md) gehört zur laufenden Instanz. Im wiederhergestellten Ziel beginnt die Prüfung mit leerem Verlauf und ausgeschaltetem Prüfplan.
+Jarbor 3.0 schreibt Format 6 und liest auch die Formate 1 bis 5. Der abgeleitete [Maven-Index](Maven-Suche-API.md) wird nach dem Wiederherstellen beim ersten Start aus den Pfaden neu aufgebaut. Der letzte Bericht der [Integritätsprüfung](Integritaet-API.md) gehört zur laufenden Instanz. Im wiederhergestellten Ziel beginnt die Prüfung mit leerem Verlauf und ausgeschaltetem Prüfplan.
 
-## Webhooks im Format 5
+## Prüfberichte und Freigaben ab Format 6
+
+Das Archiv enthält die Prüfhistorie einschließlich Sperrgründen und die Zuordnung einer Freigabe zu Build, Zielinstanz, Prüfsumme, Prüfrevision, Akteur, Zeitpunkt und Regelstand. Frühere Formate stellen diese Einträge nicht bereit. Ältere Jarbor-Versionen können Format 6 nicht lesen.
+
+**Vor dem Wiederanlauf** die [Freigaberegeln und OIDC-Einstellungen](Teamfreigabe-API.md) aus der separat verwahrten Betriebsumgebung wieder einrichten. Insbesondere fehlen ohne `DEPOT_RELEASE_REPOS` die Schreibbeschränkungen der bisher geschützten Ziele. Sitzungen und externe Gruppenanmeldungen werden nicht wiederhergestellt.
+
+## Webhooks ab Format 5
 
 `db/webhooks.copy` und `db/webhook_events.copy` enthalten Ziele, verschlüsselte Signaturschlüssel, Ereignisse und Zustellstatus. Das Archiv enthält auch `connections.key` und die verwendeten PEM-Profile. Der Zugriff auf eine Sicherung erlaubt daher die Wiederherstellung der Schlüssel. Eine fehlende referenzierte PEM-Datei verhindert die Sicherung.
 
