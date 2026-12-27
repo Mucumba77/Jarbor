@@ -376,7 +376,10 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     </section>
     {selected&&<ArtifactDialog workspace={workspace} item={selected} versions={selected.versions} close={()=>select(null)} finished={finished}/>}
     {removed&&<RestoreDialog workspace={workspace} item={removed} close={()=>restore(null)} finished={finished}/>}
-    {upload&&local.length>0&&<Suspense fallback={<Dialog title="Datei hochladen" close={()=>showUpload(false)}><p role="status">Formular wird geladen …</p></Dialog>}>
+    {upload&&local.length>0&&<Suspense fallback={<Dialog title="Datei hochladen" close={()=>showUpload(false)}>
+      <p role="status">Formular wird geladen …</p>
+      <footer><Button className="secondary" onClick={()=>showUpload(false)}>Abbrechen</Button></footer>
+    </Dialog>}>
       <UploadForm workspace={workspace} local={local} initial={repo} folder={browsing?path:''} close={()=>showUpload(false)}
         finished={(key,path)=>{reset();go(key,path.split('/').slice(0,-1).join('/'));setUploaded({repo:key,path})}}/>
     </Suspense>}

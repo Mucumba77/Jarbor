@@ -17,7 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class Monitoring {
-    record Policy(String revision,int heapPercent,int diskPercent,int quotaPercent,int failures,int backupHours){}
+    record Policy(String revision,int heapPercent,int diskPercent,int quotaPercent,int failures,int backupHours,
+                  int cpuPercent,int databaseMs,int requests5m){}
     record Alert(UUID id,String code,String repo,String severity,String message,Instant opened,Instant acknowledged,
                  String acknowledgedBy,Instant resolved){}
     record Summary(String status,long unread){}
@@ -128,17 +129,32 @@ class Monitoring {
                         r.getString("acknowledged_by"),instant(r,"resolved")));
     }
 
-    private Summary evaluate(Map<String,Object> detail,boolean full){
+    static Double percent(long used,long total){
+        return total>0?100.0*used/total:null;
+    }
+    static boolean exceeded(Number measurement,int threshold){
+        return threshold>0 && measurement!=null && measurement.doubleValue()>=threshold;
+    }
+    private Summary evaluate(Map<String,Object> detail,boolean full,boolean persist){
         var p=c.db.queryForObject("select * from monitor_policy for update",(r,i)->new Policy(r.getString("revision"),
                 r.getInt("heap_percent"),r.getInt("disk_percent"),r.getInt("quota_percent"),
-                r.getInt("failures"),r.getInt("backup_hours")));
+                r.getInt("failures"),r.getInt("backup_hours"),r.getInt("cpu_percent"),
+                r.getInt("database_ms"),r.getInt("requests_5m")));
         var health=probe();
         var rows=repositories(full);
         var backup=full || p.backupHours>0?latestBackup():null;
         var now=Instant.now();
         var runtime=Runtime.getRuntime();
         long heap=runtime.totalMemory()-runtime.freeMemory(),max=runtime.maxMemory();
+        Double load=cpuPercent(),heapUsed=percent(heap,max),diskUsed=percent(health.totalBytes-health.freeBytes,health.totalBytes);
+        var window=traffic.recent(now);
         var issues=new HashMap<Cause,Issue>();
+        if(exceeded(load,p.cpuPercent))
+            issues.put(new Cause("cpu",""),new Issue("","warning","Grenzwert für die CPU-Auslastung von Jarbor erreicht."));
+        if(exceeded(health.databaseMs,p.databaseMs))
+            issues.put(new Cause("database",""),new Issue("","warning","Grenzwert für die Dauer der Datenbankabfrage erreicht."));
+        if(exceeded(window.requests(),p.requests5m))
+            issues.put(new Cause("requests",""),new Issue("","warning","Grenzwert für HTTP-Anfragen in den letzten fünf Minuten erreicht."));
         if(!health.storeReady) issues.put(new Cause("store",""),new Issue("","critical",
                 "Objektspeicher nicht bereit. Verzeichnis, Zuordnung und freien Speicher prüfen."));
         if(reached(health.totalBytes-health.freeBytes,health.totalBytes,p.diskPercent))
@@ -147,7 +163,7 @@ class Monitoring {
             issues.put(new Cause("heap",""),new Issue("","warning","Grenzwert für den JVM-Heap erreicht."));
         for(var row:rows) if(reached(row.bytes,row.quota,p.quotaPercent))
             issues.put(new Cause("quota",row.instance.toString()),new Issue(row.key,"warning","Warngrenze der Speicherquote erreicht."));
-        if(traffic.recentFailures(now)>=p.failures)
+        if(window.failures()>=p.failures)
             issues.put(new Cause("failures",""),new Issue("","critical","Zu viele HTTP-5xx-Fehler in den letzten fünf Minuten."));
         if(p.backupHours>0 && (backup==null || !backup.plusSeconds(3600L*p.backupHours).isAfter(now)))
             issues.put(new Cause("backup",""),new Issue("","warning","Keine ausreichend aktuelle Sicherung verfügbar."));
@@ -164,6 +180,7 @@ class Monitoring {
         if(c.db.queryForObject("select days>0 and last_failed from storage_policy",Boolean.class))
             issues.put(new Cause("cleanup",""),new Issue("","warning","Letzte automatische Bereinigung mit Fehlern. Speicherverwaltung prüfen."));
         reconcile(issues);
+        if(persist) MonitoringHistory.store(c.db,now,load,heapUsed,diskUsed,health.databaseMs,window,issues.size());
         var alerts=alerts(full);
         var unread=alerts.stream().filter(a->a.resolved==null && a.acknowledged==null).count();
         String status=issues.isEmpty()?"ok":issues.values().stream().anyMatch(a->a.severity.equals("critical"))?"critical":"warning";
@@ -177,7 +194,12 @@ class Monitoring {
             detail.put("ready",health.ready());
             detail.put("databaseMs",health.databaseMs);
             detail.put("storeReady",health.storeReady);
-            detail.put("cpuPercent",cpuPercent());
+            detail.put("cpuPercent",load);
+            detail.put("heapPercent",heapUsed);
+            detail.put("diskPercent",diskUsed);
+            detail.put("requests5m",window.requests());
+            detail.put("errors5xx5m",window.failures());
+            detail.put("activeAlerts",issues.size());
             detail.put("heapBytes",heap);
             detail.put("heapMaxBytes",max);
             detail.put("threads",ManagementFactory.getThreadMXBean().getThreadCount());
@@ -208,20 +230,20 @@ class Monitoring {
         }
         return new Summary(status,unread);
     }
-    private Summary sample(Map<String,Object> detail,boolean full){
+    private Summary sample(Map<String,Object> detail,boolean full,boolean persist){
         // Queue concurrent polls before borrowing a database connection.
         sampling.lock();
-        try{return tx.execute(s->evaluate(detail,full));}
+        try{return tx.execute(s->evaluate(detail,full,persist));}
         finally{sampling.unlock();}
     }
-    Summary summary(){return sample(null,false);}
+    Summary summary(){return sample(null,false,false);}
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Performance performance(){return Performance.snapshot(c.db);}
     Map<String,Object> dashboard(boolean full){
         var data=new LinkedHashMap<String,Object>();
-        sample(data,full);
+        sample(data,full,false);
         return data;
     }
     @Scheduled(initialDelay=15000,fixedDelay=30000)
-    public void check(){summary();}
+    public void check(){sample(null,false,true);}
 }

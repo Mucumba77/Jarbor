@@ -4,7 +4,7 @@ import {message, type Artifact, type ArtifactPage, type Overview} from './api'
 import {ArtifactDialog} from './ArtifactActions'
 import {bytes, date, ErrorNote, Heading, number, type Workspace} from './shared'
 import {JarborScene} from './JarborBrand'
-import type {LiveSummary, MonitoringSummary} from './Monitoring'
+import type {LiveSummary, MonitoringSummary} from './NotificationBell'
 import './dashboard.css'
 
 type Run={id:string,name:string,number:string,created:string,artifacts:number,promotions:number}

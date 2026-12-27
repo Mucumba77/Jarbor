@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'release'
-NAME = 'Jarbor-3.1.0'
+NAME = 'Jarbor-3.2.0'
 JRE = 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/'
 PG = 'https://repo.maven.apache.org/maven2/io/zonky/test/postgres/'
 JRE_HASH = {
@@ -50,6 +50,7 @@ def common():
     yield 'depot.jar', ROOT / 'target/depot.jar'
     yield 'README.md', ROOT / 'README.md'
     yield 'licenses/Nimbus.txt', ROOT / 'packaging/Nimbus-LICENSE'
+    yield 'docs/Monitoring-API.md', ROOT / 'docs/Monitoring-API.md'
     yield 'docs/Systemkonfiguration-API.md', ROOT / 'docs/Systemkonfiguration-API.md'
     yield 'docs/Teamfreigabe-API.md', ROOT / 'docs/Teamfreigabe-API.md'
     yield 'licenses/PostgreSQL.txt', ROOT / 'packaging/PostgreSQL-LICENSE'

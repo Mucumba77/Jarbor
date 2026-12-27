@@ -105,7 +105,9 @@ jobs:
                 await test('remote')
                 env.DEPOT_QA_SLOW = '1'
                 await test('performance', 'pause')
+                await test('monitoring-history', 'prepare')
               } else {
+                await test('monitoring-history', 'restart')
                 await test('performance', 'restart')
                 await test('maven-catalog')
                 await test('impact')

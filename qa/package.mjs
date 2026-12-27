@@ -1,5 +1,5 @@
 // Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.1.0> [trusted unpacked Jarbor 3.0.0]
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.2.0> [trusted unpacked Jarbor 3.1.0]
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
@@ -15,13 +15,14 @@ assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length)
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.0.0',toVersion='3.1.0'
+const fromVersion='3.1.0',toVersion='3.2.0'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
 const source=await realpath(process.argv[2])
 const previous=process.argv[3]?await realpath(process.argv[3]):null
 const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
     !/^(DEPOT_|SPRING_|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS|_JAVA_OPTIONS)/i.test(key)))
 env.DEPOT_QA_FIXTURE='1'
+let policyBeforeUpdate
 async function available(port) {
   const socket=createServer()
   socket.listen(port,'127.0.0.1')
@@ -450,6 +451,25 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
     assert.equal(info.mode,windows?'windows-service':'console')
     assert.equal(await realpath(info.dataPath),database)
     assert.equal(await realpath(info.programPath),root)
+    if(!rollback){
+      const readPolicy=async()=> (await (await call('monitoring',{headers})).json()).settings
+      const policy=await readPolicy()
+      if(previous && first){
+        const change=await call('monitoring/settings',{method:'PUT',headers,body:JSON.stringify({...policy,heapPercent:94,failures:19})})
+        assert.equal(change.status,204)
+        policyBeforeUpdate=await readPolicy()
+        assert.equal(policyBeforeUpdate.heapPercent,94)
+        assert.equal(policyBeforeUpdate.failures,19)
+      }else{
+        const defaults={cpuPercent:0,databaseMs:0,requests5m:0}
+        if(previous)assert.deepEqual(policy,{...policyBeforeUpdate,...defaults})
+        for(const field of Object.keys(defaults))assert.equal(policy[field],0)
+        const response=await call('monitoring/history?range=7d',{headers})
+        assert.equal(response.status,200)
+        assert.equal((await response.json()).points.length,168)
+        console.log('Monitoring auf '+toVersion+' mit '+(previous?'übernommenen Werten und Revision':'Werkseinstellungen')+' OK')
+      }
+    }
     if(rollback)await verifyFallback(headers)
     else if(previous)await verifyUpgradeData(headers,first)
     else {

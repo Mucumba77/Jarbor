@@ -1,13 +1,16 @@
 import {useIntent,PageSections} from './Guide'
 import { useState, useEffect, type FormEvent } from 'react'
-import { AlertTriangle, Bell, Check, CheckCircle2, CircleAlert, Clock3, Cpu, Database, HardDrive, HeartPulse, MemoryStick, SlidersHorizontal } from 'lucide-react'
-import { message, RequestError, watchVisible, type Overview, type RepoType, type Session } from './api'
+import { AlertTriangle, ChartNoAxesCombined, Check, CheckCircle2, CircleAlert, Clock3, Cpu, Database, HardDrive, HeartPulse, MemoryStick, SlidersHorizontal } from 'lucide-react'
+import { message, RequestError, type RepoType, type Session } from './api'
 import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, SearchBox, bytes, number, repoTypes, type Workspace } from './shared'
-import './monitoring.css'
+import {health,useLive,type MonitoringSummary} from './NotificationBell'
 import { Performance, type PerformanceReport } from './Performance'
+import { MonitoringHistory, Prometheus, type HistoryReport, type Metric, type Period } from './MonitoringHistory'
 
-export type MonitoringSummary={status:'ok'|'warning'|'critical',unread:number}
-type Settings={revision:string,heapPercent:number,diskPercent:number,quotaPercent:number,failures:number,backupHours:number}
+type Settings={
+  revision:string,heapPercent:number,diskPercent:number,quotaPercent:number,failures:number,backupHours:number,
+  cpuPercent:number,databaseMs:number,requests5m:number
+}
 type Alert={
   id:string,code:string,repo:string,severity:'warning'|'critical',message:string,opened:string,
   acknowledged:string|null,acknowledgedBy:string,resolved:string|null
@@ -19,11 +22,11 @@ type Sample=Counts & {time:string}
 type Source=Traffic & {key:string,type:RepoType,enabled:boolean,files:number,bytes:number,quotaBytes:number}
 type Report=MonitoringSummary & Traffic & {
   time:string,started:string,uptimeSeconds:number,version:string,ready:boolean,databaseMs:number|null,storeReady:boolean,
+  requests5m:number,errors5xx5m:number,
   cpuPercent:number|null,heapBytes:number,heapMaxBytes:number,freeBytes:number,totalBytes:number,threads:number,backupAt:string|null,
   series:Sample[],repositories:Source[],alerts:Alert[],errors:Failure[],settings:Settings,performance:PerformanceReport
 }
 
-const health={ok:'Normal',warning:'Warnung',critical:'Kritisch'}
 const zones={maven:'Maven',api:'API',auth:'Anmeldung'}
 const full=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'medium',timeZone:'UTC'})
 const clock=new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})
@@ -36,50 +39,14 @@ const since=(total:number)=>{
   return total<60?number(total)+' s':(days?number(days)+' T ':'')+(hours||days?hours+' h ':'')+minutes+' min'
 }
 
-function useLive<T>(api:Session|undefined,info:Overview|undefined,endpoint:string,interval:number){
-  const [data,setData]=useState<T>()
-  const [error,setError]=useState('')
-  const [generation,reload]=useState(0)
-  useEffect(()=>{
-    if(!api||info?.role!=='admin'){setData(undefined);setError('');return}
-    return watchVisible(async signal=>{
-      try{
-        const result=await api.get<T>(endpoint,signal)
-        if(signal.aborted) return interval
-        setData(result)
-        setError('')
-      }catch(e){
-        if(signal.aborted) return interval
-        if(e instanceof RequestError&&(e.status===401||e.status===403)) setData(undefined)
-        setError(message(e))
-      }
-      return interval
-    })
-  },[api,info,endpoint,interval,generation])
-  return {data,error,refresh:()=>reload(n=>n+1)}
-}
-
-export function useMonitoringSummary(session:{api:Session,info:Overview}|null){
-  return useLive<MonitoringSummary>(session?.api,session?.info,'/monitoring/summary',30000)
-}
-export type LiveSummary=ReturnType<typeof useMonitoringSummary>
-
-export function NotificationBell({summary,dashboard}:{summary:LiveSummary,dashboard?:MonitoringSummary}){
-  const data=dashboard??summary.data
-  const error=!dashboard&&summary.error
-  const title=error?'Benachrichtigungen nicht verfügbar':data?
-    'Benachrichtigungen · '+number(data.unread)+' offen · '+health[data.status]:'Benachrichtigungen'
-  return <a className={'monitor-bell '+(error?'unknown':data?.status||'')} href="#monitoring" aria-label={title} title={title}
-    onClick={()=>{if(location.hash==='#monitoring') window.scrollTo(0,0)}}>
-    <Bell size={18}/><span aria-live="polite">{error?'?':data?number(data.unread):'…'}</span>
-  </a>
-}
-
 const limits=[
   {id:'heapPercent',label:'JVM-Heap belegt (%)',min:1,max:100},
   {id:'diskPercent',label:'Dateisystem belegt (%)',min:1,max:100},
-  {id:'quotaPercent',label:'Repository-Quote belegt (%)',min:1,max:100},
+  {id:'cpuPercent',label:'Prozess-CPU (%)',min:0,max:100},
+  {id:'databaseMs',label:'Datenbank-Antwortzeit (ms)',min:0,max:60000},
+  {id:'requests5m',label:'HTTP-Anfragen in 5 Minuten',min:0,max:1000000000},
   {id:'failures',label:'HTTP-5xx in 5 Minuten',min:1,max:10000},
+  {id:'quotaPercent',label:'Repository-Quote belegt (%)',min:1,max:100},
   {id:'backupHours',label:'Alter der Sicherung (Stunden)',min:0,max:8760}
 ] as const
 
@@ -126,13 +93,13 @@ function Thresholds({api,initial,close,changed}:{
   }
   return <Dialog title="Grenzwerte bearbeiten" wide close={close} locked={busy}>
     <form className="stack threshold-form" onSubmit={form}>
-      <p>Diese Grenzen gelten für die gesamte Instanz. Sie steuern die Benachrichtigungen und ändern keine Speicherquoten.</p>
+      <p>Jarbor meldet, sobald ein Wert die Grenze erreicht. Die Grenzen gelten für die gesamte Instanz. Speicherquoten bleiben unverändert.</p>
       <div key={settings.revision} className="threshold-fields">
         {limits.map(({id,label,min,max})=><div key={id}>
           <label htmlFor={id}>{label}</label>
           <input type="number" id={id} name={id} inputMode="numeric" min={min} max={max} step={1} required disabled={busy}
             aria-describedby={id+'-hint'} defaultValue={settings[id]}/>
-          <p className="hint" id={id+'-hint'}>{number(min)} bis {number(max)}{id==='backupHours'?' · 0 schaltet den Hinweis auf fehlende oder alte Sicherungen aus.':''}</p>
+          <p className="hint" id={id+'-hint'}>{number(Math.max(1,min))} bis {number(max)}{min===0&&' · 0 = aus'}</p>
         </div>)}
       </div>
       <ErrorNote text={error}/>
@@ -157,7 +124,10 @@ function AlertContext({alert,data}:{alert:Alert,data:Report}){
     }
     case 'heap':return <p className="hint">{usage(data.heapBytes,data.heapMaxBytes,settings.heapPercent)}</p>
     case 'disk':return <p className="hint">{usage(data.totalBytes-data.freeBytes,data.totalBytes,settings.diskPercent)}</p>
-    case 'failures':return <p className="hint">Grenze · {number(settings.failures)} HTTP-5xx in fünf Minuten</p>
+    case 'cpu':return <p className="hint">{data.cpuPercent!==null&&pct(data.cpuPercent)+' · '}Grenze {pct(settings.cpuPercent)}</p>
+    case 'database':return <p className="hint">{data.databaseMs!==null&&number(data.databaseMs)+' ms · '}Grenze {number(settings.databaseMs)} ms</p>
+    case 'requests':return <p className="hint">{number(data.requests5m)} HTTP-Anfragen in fünf Minuten · Grenze {number(settings.requests5m)}</p>
+    case 'failures':return <p className="hint">{number(data.errors5xx5m)} HTTP 5xx in fünf Minuten · Grenze {number(settings.failures)}</p>
     case 'backup':return <p className="hint">Altersgrenze · {number(settings.backupHours)} h · <a href="#backups">Sicherungen ansehen</a></p>
     case 'backup_job':return <p className="hint"><a href="#backups">Aufträge ansehen</a></p>
     case 'cleanup':return <p className="hint"><a href="#storage">Bereinigung ansehen</a></p>
@@ -167,7 +137,14 @@ function AlertContext({alert,data}:{alert:Alert,data:Report}){
   }
 }
 
-function Alerts({data,api,changed,stale}:{data:Report,api:Session,changed:()=>void,stale:boolean}){
+const alertMetrics=new Map<string,Metric>([
+  ['heap','heapPercent'],['disk','diskPercent'],['cpu','cpuPercent'],['database','databaseMs'],
+  ['requests','requests5m'],['failures','errors5xx5m']
+])
+
+function Alerts({data,api,changed,stale,inspect}:{
+  data:Report,api:Session,changed:()=>void,stale:boolean,inspect:(metric:Metric)=>void
+}){
   const [pending,wait]=useState('')
   const [error,setError]=useState('')
   const active=data.alerts.filter(a=>!a.resolved)
@@ -190,6 +167,9 @@ function Alerts({data,api,changed,stale}:{data:Report,api:Session,changed:()=>vo
       <strong>{a.resolved?'Behoben':health[a.severity]}{a.repo?' · '+a.repo:''}</strong>
       <p>{a.message}</p>
       <AlertContext alert={a} data={data}/>
+      {!a.resolved&&alertMetrics.has(a.code)&&<Button className="history-jump" onClick={()=>inspect(alertMetrics.get(a.code)!)}>
+        <ChartNoAxesCombined aria-hidden="true"/>Im Verlauf ansehen
+      </Button>}
       <p className="hint">Beginn · {stamp(a.opened)} UTC</p>
       {a.acknowledged&&<p className="hint">Quittiert von {a.acknowledgedBy} · {stamp(a.acknowledged)} UTC</p>}
       {a.resolved&&<p className="hint">Behoben · {stamp(a.resolved)} UTC</p>}
@@ -233,9 +213,9 @@ function Resources({data:d}:{data:Report}){
       <div><h3><HardDrive/>Dateisystem</h3><Capacity label="Dateisystem belegt" used={d.totalBytes-d.freeBytes} total={d.totalBytes} limit={d.settings.diskPercent}/>
         {d.totalBytes>0&&<span className="hint">{bytes(d.freeBytes)} frei</span>}</div>
       <div><h3><Cpu/>Prozess-CPU</h3><strong>{d.cpuPercent==null?'Keine Messung':pct(d.cpuPercent)}</strong>
-        <span className="hint">{number(d.threads)} Threads</span></div>
-      <div><h3><Database/>Datenbank</h3><strong>{d.databaseMs==null?'Keine Messung':decimal(d.databaseMs)+' ms'}</strong>
-        <span className="hint">Antwortzeit</span></div>
+        <span className="hint">{number(d.threads)} Threads{d.settings.cpuPercent>0&&' · Grenze '+pct(d.settings.cpuPercent)}</span></div>
+      <div><h3><Database/>Datenbank</h3><strong>{d.databaseMs==null?'Keine Messung':number(d.databaseMs)+' ms'}</strong>
+        <span className="hint">Antwortzeit{d.settings.databaseMs>0&&' · Grenze '+number(d.settings.databaseMs)+' ms'}</span></div>
     </div>
     <div className="monitor-service">
       <span>Dienst · <strong>{d.ready?'Bereit':'Nicht bereit'}</strong></span>
@@ -390,6 +370,15 @@ function ErrorLog({errors}:{errors:Failure[]}){
 
 export function Monitoring({api,info,refresh,notify,publishSummary}:Workspace & {publishSummary:(value?:MonitoringSummary)=>void}){
   const {data,error,refresh:reload}=useLive<Report>(api,info,'/monitoring',15000)
+  const [period,setPeriod]=useState<Period>('24h')
+  const [metric,setMetric]=useState<Metric>('heapPercent')
+  const history=useLive<HistoryReport>(api,info,'/monitoring/history?range='+period,30000)
+  const inspect=(field:Metric)=>{
+    setMetric(field)
+    const heading=document.getElementById('monitoring-history')
+    heading?.focus({preventScroll:true})
+    heading?.scrollIntoView({block:'start'})
+  }
   const [editing,edit]=useState<Settings>()
   useIntent('monitoring',action=>{if(action==='thresholds'&&!error)edit(data?.settings)},!!data,action=>action==='thresholds')
   useEffect(()=>{
@@ -419,12 +408,15 @@ export function Monitoring({api,info,refresh,notify,publishSummary}:Workspace & 
           <strong>Systemzustand · {error?'Veraltet':health[data.status]}</strong>
           <span>{number(data.unread)} {data.unread===1?'offene Meldung':'offene Meldungen'}</span>
         </div>
-        <Alerts data={data} api={api} stale={!!error} changed={()=>changed('Meldung quittiert. Der Zustand wird weiter überwacht.')}/>
+        <Alerts data={data} api={api} stale={!!error} inspect={inspect} changed={()=>changed('Meldung quittiert. Der Zustand wird weiter überwacht.')}/>
         <Resources data={data}/>
+        <MonitoringHistory history={history} period={period} setPeriod={setPeriod} metric={metric} setMetric={setMetric}
+          limits={{...data.settings,errors5xx5m:data.settings.failures}} stale={!!error} edit={()=>edit(data.settings)}/>
         <Performance data={data.performance} api={api} reload={reload} stale={!!error}/>
         <History data={data}/>
         <RepositoryStats data={data}/>
         <ErrorLog errors={data.errors}/>
+        <Prometheus/>
         {editing&&<Thresholds api={api} initial={editing} close={()=>edit(undefined)} changed={()=>changed('Grenzwerte gespeichert.')}/>}
       </>}
     </div>

@@ -1,6 +1,6 @@
 // Node 24, playwright-core, Chrome and axe-core via NODE_PATH. Use an existing local QA account.
 // DEPOT_UX_BASELINE=1 measures the original 1.2 UI and reports findings without expecting the new navigation.
-// DEPOT_UX_BASELINE=guided retains the intermediate 12-page navigation. ux2 retains 1.3. Default: 16 / 7 pages.
+// DEPOT_UX_BASELINE=guided retains the intermediate 12-page navigation. ux2 retains 1.3. Default: 18 / 7 pages.
 // Optional DEPOT_QA_GRAPH=<test ID from qa/dependencies.mjs> also opens the fixture's seven-edge graph.
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
@@ -15,6 +15,7 @@ assert(['http:', 'https:'].includes(url.protocol) && ['127.0.0.1', '[::1]', 'loc
   && !url.search && !url.username && !url.password && !url.hash && url.pathname === '/')
 const baseline = env.DEPOT_UX_BASELINE === '1'
 const expanded=!baseline && env.DEPOT_UX_BASELINE!=='guided'
+const current=expanded && env.DEPOT_UX_BASELINE!=='ux2'
 const graph=env.DEPOT_QA_GRAPH
 if(graph) assert(/^qa-deps-[0-9a-f]{8}$/.test(graph))
 const axe = require.resolve('axe-core/axe.min.js')
@@ -22,7 +23,9 @@ const views = {
   ...(expanded?{dashboard:'Übersicht',connections:'Verbindungen',dependencies:'Abhängigkeiten'}:{}),
   repositories:'Repositories', artifacts:'Artefakte', builds:'Builds', activities:'Aktivitäten',
   users:'Benutzer', groups:'Gruppen', permissions:'Berechtigungen', tokens:'Zugriffstokens',
-  storage:'Speicher', backups:'Sicherungen', monitoring:'Monitoring', ...(expanded&&env.DEPOT_UX_BASELINE!=='ux2'?{retrievals:'Abrufe'}:{}), operations:'Serverbetrieb'
+  storage:'Speicher', backups:'Sicherungen', monitoring:'Monitoring',
+  ...(current?{retrievals:'Abrufe',integrations:'Webhooks'}:{}), operations:'Serverbetrieb',
+  ...(current?{settings:'Einstellungen'}:{})
 }
 const editors = {
   repositories:'Repository anlegen', artifacts:'Datei hochladen', builds:'CI einrichten',
@@ -30,7 +33,7 @@ const editors = {
   tokens:'Token erstellen', storage:'Automatik einstellen', backups:'Zeitplan bearbeiten', monitoring:'Grenzwerte'
 }
 const sections={storage:['cleanup','integrity','quotas'], monitoring:[
-  ...(['guided','ux2'].includes(env.DEPOT_UX_BASELINE)?[]:['performance']),'traffic','usage','errors'
+  ...(current?['history','performance']:[]),'traffic','usage','errors',...(current?['prometheus']:[])
 ], backups:['archives','jobs']}
 const browser = await chromium.launch({
   headless:true, channel:env.DEPOT_BROWSER || 'chrome',

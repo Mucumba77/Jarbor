@@ -42,7 +42,8 @@ class Traffic extends OncePerRequestFilter {
     private final Counts all=new Counts();
     private final Map<UUID,Counts> repos=new HashMap<>();
     private final NavigableMap<Long,Counts> minutes=new TreeMap<>();
-    private final NavigableMap<Long,Long> failures=new TreeMap<>();
+    record Window(long requests,long failures){}
+    private final NavigableMap<Long,Counts> seconds=new TreeMap<>();
     private final Deque<Error> errors=new ArrayDeque<>();
 
     @Override protected boolean shouldNotFilter(HttpServletRequest req){
@@ -73,19 +74,22 @@ class Traffic extends OncePerRequestFilter {
         if(route!=null) repos.computeIfAbsent(route.instance,k->new Counts()).add(status,route);
         minutes.computeIfAbsent(minute,k->new Counts()).add(status,null);
         minutes.headMap(minute-59,false).clear();
-        if(status>=500){
-            failures.merge(second,1L,Long::sum);
-            failures.headMap(second-299,false).clear();
-        }
+        seconds.computeIfAbsent(second,k->new Counts()).add(status,null);
+        seconds.headMap(second-299,false).clear();
         if(status>=400){
             errors.addFirst(new Error(now,requestId,area,METHODS.contains(method)?method:"OTHER",status,
                     route==null?"":route.key,description(status),duration));
             if(errors.size()>200) errors.removeLast();
         }
     }
-    synchronized long recentFailures(Instant now){
+    synchronized Window recent(Instant now){
         long second=now.getEpochSecond();
-        return failures.subMap(second-299,true,second,true).values().stream().mapToLong(Long::longValue).sum();
+        long requests=0,failures=0;
+        for(var counts:seconds.subMap(second-299,true,second,true).values()){
+            requests+=counts.requests;
+            failures+=counts.errors5xx;
+        }
+        return new Window(requests,failures);
     }
 
     synchronized Map<String,Long> totals(){return all.data();}

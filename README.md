@@ -1,6 +1,16 @@
-# Jarbor 3.1.0
+# Jarbor 3.2.0
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Für externe Maven-Quellen, Webhooks und die optionale Firmenanmeldung muss der jeweilige Dienst erreichbar sein.
+
+## Neu in 3.2
+
+Unter **Monitoring → Messverlauf** kannst du die Höchstwerte der letzten Stunde, 24 Stunden, sieben oder 30 Tage vergleichen. Die Daten bleiben bei einem Neustart erhalten. Eine Schraffur markiert Zeiträume ohne Messung. Wähle die Messgröße und bewege den Zeiger über das Diagramm. Per Tastatur erreichst du die Werte mit den Pfeiltasten sowie Pos1 und Ende. Die Tabelle zeigt zusätzlich die Anzahl der Messungen je Intervall.
+
+Unter **Grenzwerte** kannst du Warnungen für Prozess-CPU, Dauer der Datenbankabfrage und HTTP-Anfragen in fünf Minuten aktivieren. Der Wert 0 lässt die jeweilige Warnung ausgeschaltet. Bei einer Warnung führt **Im Verlauf ansehen** direkt zur passenden Messgröße.
+
+Unter **Monitoring → Prometheus** findest du die Adresse und eine kopierbare Konfiguration. Verwende für den Netzwerkzugriff HTTPS und verwahre das Passwort getrennt von der Konfiguration. Der Endpunkt erfordert Administrationsrechte.
+
+[Messverfahren und Prometheus](docs/Monitoring-API.md) · [Prüfbericht](docs/QS-3.2.0.md) · [OpenAPI](docs/OpenAPI-3.2.json)
 
 ## Neu in 3.1
 
@@ -199,7 +209,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-3.1.0-linux-x64.tar.gz
+tar -xzf Jarbor-3.2.0-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -266,7 +276,7 @@ tls=true
 
 ### Update und Rückkehr zum vorherigen Stand
 
-Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0 und 3.1.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
+Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0 und 3.2.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
 
 1. Schreibzugriffe und Jobs anhalten. Aktuelle Sicherung unter **Sicherungen** erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` unter dem Datenordner liegen. Beide zusätzlich geschützt separat aufbewahren.
 2. Programm und Datenbank vollständig stoppen. Den gesamten Datenordner einschließlich versteckter Dateien im gestoppten Zustand separat sichern. Den tatsächlichen Programm- und Datenpfad aus **Serverbetrieb** verwenden. Der Assistent kann die Zuordnung dieser beiden Pfade und die Aktualität des letzten Backups nicht selbst feststellen.
@@ -530,7 +540,8 @@ Maven und API-Clients können HTTP Basic mit Kontoname und Passwort oder ein sep
 | /api/v1/operations | GET für den Serverstand mit Pfaden, Startart, TLS und Sicherungsstatus. Nur für Administratoren. |
 | /api/v1/monitoring | GET für das Dashboard. Alle Monitoring-Routen erfordern Administrationsrechte. |
 | /api/v1/monitoring/summary und /api/v1/monitoring/metrics | GET für den Meldungszähler und Prometheus-Textmetriken. |
-| /api/v1/monitoring/settings | PUT mit revision, heapPercent, diskPercent, quotaPercent, failures und backupHours. |
+| /api/v1/monitoring/history | GET mit range (1h, 24h, 7d oder 30d) für gespeicherte Messwerte. |
+| /api/v1/monitoring/settings | PUT mit revision, heapPercent, diskPercent, quotaPercent, failures und backupHours. Optional cpuPercent, databaseMs und requests5m. |
 | /api/v1/monitoring/alerts/{id}/ack | POST zum Quittieren eines aktiven Vorfalls. |
 | /api/v1/backups | GET für Verlauf, Zeitplan und Aufträge. POST für eine sofortige Sicherung. Nur Administratoren. |
 | /api/v1/backups/schedule | PUT mit enabled, time im Format HH:mm sowie revision. |
@@ -565,9 +576,9 @@ Die Pakete erstellt `python packaging/package.py` mit Python ab 3.11 und einem C
 
 ### Optionale Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.1.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.2.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.1.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.2.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 
@@ -577,6 +588,7 @@ Die Java-Tests laufen mit Maven. Für die zusätzlichen Prüfungen immer eine le
 - `node qa/maven-search.mjs`, `node qa/build-links.mjs` und `node qa/maven-search-browser.mjs` prüfen Maven-Filter, Fundorte und Build-Verweise auf einer isolierten Testinstanz.
 - `node qa/properties.mjs` und `node qa/properties-browser.mjs` prüfen Eigenschaften, exakte Maven-Suche, Bearbeitungskonflikte und Zugriffsrechte auf einer isolierten Instanz mit DEPOT_QA_FIXTURE=1.
 - `node qa/operations-browser.mjs` prüft die Anleitungen auf Desktop und Mobilgeräten. `node qa/https.mjs` benötigt eine lokale HTTPS-Testinstanz und eine vertrauenswürdige Test-CA über NODE_EXTRA_CA_CERTS. `node qa/load.mjs` misst den isolierten Betrieb ohne weitere Clients für 10 bis 300 Sekunden mit 2 bis 32 Clients (DEPOT_LOAD_SECONDS und DEPOT_LOAD_WORKERS). Alle drei erfordern DEPOT_QA_FIXTURE=1.
+- `node qa/monitoring-history.mjs prepare` und nach dem Neustart `node qa/monitoring-history.mjs restart` prüfen die Speicherung der Messwerte und Grenzwerte. `node qa/monitoring-history-browser.mjs` prüft die Oberfläche. Für einen lokalen Prometheus-Test siehe [Prüfbericht 3.2](docs/QS-3.2.0.md).
 - `node qa/monitoring.mjs` und `node qa/monitoring-browser.mjs` seriell mit DEPOT_QA_FIXTURE=1 auf einer lokalen Wegwerfinstanz starten. Sie ändern Grenzwerte vorübergehend und erzeugen absichtlich HTTP-Fehler, Meldungen und Testbestände.
 - `node qa/backups.mjs` und `node qa/backups-browser.mjs` nacheinander auf einer Wegwerfinstanz mit DEPOT_QA_FIXTURE=1, absolutem DEPOT_DATA, Standardsicherungsordner, ausgeschaltetem Zeitplan und freiem Port 55439 ausführen. Die Tests erzeugen vollständige Kopien. Vor dem HTTPS-Quellentest ausführen, da dieser sein temporäres Zertifikat nach dem Test entfernt.
 - `node qa/storage.mjs` prüft Quoten, Parallelzugriffe und endgültiges Löschen in eigenen Test-Repositories. Mit DEPOT_QA_FIXTURE=1 prüft es zusätzlich die Haltefrist und die globale Objektbereinigung. Nur auf einem Wegwerfsystem und ohne parallele Tests ausführen.
@@ -602,7 +614,7 @@ Die Java-Tests laufen mit Maven. Für die zusätzlichen Prüfungen immer eine le
 - `node qa/ci-contract.mjs`, `node qa/integrations.mjs`, `node qa/integrations-browser.mjs` und `node qa/webhook-recovery.mjs <PostgreSQL-Ordner>` prüfen getrennt das CI-Profil, die HTTPS-Zustellung, die Bedienung und den Wiederanlauf. Die [Testvoraussetzungen](docs/QS-2.9.0.md) beachten.
 - `node qa/remote.mjs` benötigt JDK keytool und eine isolierte Instanz. Nur dafür zusätzlich localhost:18444 in DEPOT_HOSTS und DEPOT_PRIVATE_HOSTS freigeben. Für den CONNECT-Test DEPOT_PROXIES=http://127.0.0.1:18445 setzen. Im Testprozess DEPOT_QA_FIXTURE=1, dieselben Proxy-Einstellungen und den absoluten DEPOT_DATA-Pfad dieser Testinstanz verwenden. Das Skript erstellt und entfernt ein temporäres Zertifikatsprofil.
 - `node qa/maven/pilot.mjs` führt Maven und Gradle aus. Details unter qa/maven/README.md im Quellcode.
-- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 3.0.0 aktiviert die Prüfung des Updates auf 3.1 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
+- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 3.1.0 aktiviert die Prüfung des Updates auf 3.2 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
 - `node qa/resolution.mjs` vergleicht die Klassenpfade mit dem offline ausgeführten Maven Dependency Plugin 3.8.1. Benötigt eine eigene lokale Testinstanz mit DEPOT_QA_FIXTURE=1, DEPOT_DATA, MAVEN_HOME, JAVA_HOME und dem bereits zwischengespeicherten Plugin. Mit der ausgegebenen DEPOT_RESOLUTION_ID prüft `node qa/resolution-browser.mjs` den Maven-Reiter.
 - `node qa/transitive.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Pfade und Rechte. DEPOT_TRANSITIVE_LIMIT=1 aktiviert die Belastungsfälle. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_TRANSITIVE_ID setzen. Für den direkten Browserlauf diese Variable wieder entfernen.
 - `node qa/usage.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Verwendung. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_USAGE_ID setzen. Für diese Prüfung werden Chrome, Playwright und axe-core benötigt.

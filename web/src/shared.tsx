@@ -84,5 +84,12 @@ export function Empty({icon:Icon,title,children}:{icon:LucideIcon,title:string,c
   return <div className="empty"><Icon size={28}/><h3>{title}</h3>{children}</div>
 }
 export function Heading({title,subtitle,children}:{title:string,subtitle:string,children?:ReactNode}) {
-  return <header className="page-heading"><div><h1 tabIndex={-1}>{title}</h1><p>{subtitle}</p></div>{children}</header>
+  const heading=useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(()=>{
+    // The navigation effect may have run while Suspense was still showing the loader.
+    const active=document.activeElement
+    if(!document.querySelector('dialog[open]') && (active===document.body || active?.closest('#navigation')))
+      heading.current?.focus({preventScroll:true})
+  },[])
+  return <header className="page-heading"><div><h1 ref={heading} tabIndex={-1}>{title}</h1><p>{subtitle}</p></div>{children}</header>
 }

@@ -51,6 +51,13 @@ class MonitoringController {
         user.admin();
         return monitor.summary();
     }
+    @GetMapping("/monitoring/history")
+    MonitoringHistory.History history(@RequestAttribute Access.User user,HttpServletRequest request){
+        user.admin();
+        var ranges=request.getParameterValues("range");
+        require(ranges==null || ranges.length==1,"Nur einen Zeitraum wählen.");
+        return MonitoringHistory.read(c.db,ranges==null?"24h":ranges[0],java.time.Instant.now());
+    }
     @GetMapping(value="/monitoring/metrics",produces="text/plain;version=0.0.4;charset=UTF-8")
     String metrics(@RequestAttribute Access.User user){
         user.admin();
@@ -65,6 +72,18 @@ class MonitoringController {
         metric(out,"disk_free_bytes","gauge",data.get("freeBytes"));
         metric(out,"disk_total_bytes","gauge",data.get("totalBytes"));
         metric(out,"alerts_unread","gauge",data.get("unread"));
+        metric(out,"alerts_active","gauge",data.get("activeAlerts"));
+        metric(out,"heap_percent","gauge",data.get("heapPercent"));
+        metric(out,"disk_percent","gauge",data.get("diskPercent"));
+        metric(out,"http_requests_5m","gauge",data.get("requests5m"));
+        metric(out,"http_errors_5xx_5m","gauge",data.get("errors5xx5m"));
+        if(data.get("databaseMs") instanceof Number ms)
+            metric(out,"database_seconds","gauge",ms.doubleValue()/1000);
+        if(data.get("settings") instanceof Monitoring.Policy p){
+            metric(out,"threshold_cpu_percent","gauge",p.cpuPercent());
+            metric(out,"threshold_database_seconds","gauge",p.databaseMs()/1000.0);
+            metric(out,"threshold_http_requests_5m","gauge",p.requests5m());
+        }
         metric(out,"http_requests_total","counter",data.get("requests"));
         metric(out,"http_errors_4xx_total","counter",data.get("errors4xx"));
         metric(out,"http_errors_5xx_total","counter",data.get("errors5xx"));
@@ -84,6 +103,9 @@ class MonitoringController {
         require(value>0,"Wert muss positiv sein.");
         return value;
     }
+    private static Long optional(JsonNode body,String field,int max){
+        return body.has(field)?number(body,field,max):null;
+    }
     @PutMapping("/monitoring/settings")
     @ResponseStatus(NO_CONTENT)
     @Transactional
@@ -91,9 +113,11 @@ class MonitoringController {
         user.lockAdmin(c.db);
         changed(c.db.update("""
                 update monitor_policy set revision=gen_random_uuid(),heap_percent=?,disk_percent=?,quota_percent=?,
-                failures=?,backup_hours=? where revision::text=?
+                failures=?,backup_hours=?,cpu_percent=coalesce(?,cpu_percent),
+                database_ms=coalesce(?,database_ms),requests_5m=coalesce(?,requests_5m) where revision::text=?
                 """,positive(body,"heapPercent",100),positive(body,"diskPercent",100),positive(body,"quotaPercent",100),
-                positive(body,"failures",10000),number(body,"backupHours",8760),text(body,"revision"))==0);
+                positive(body,"failures",10000),number(body,"backupHours",8760),optional(body,"cpuPercent",100),
+                optional(body,"databaseMs",60000),optional(body,"requests5m",1000000000),text(body,"revision"))==0);
         c.log(user.name(),"MONITOR_SETTINGS","","");
     }
 

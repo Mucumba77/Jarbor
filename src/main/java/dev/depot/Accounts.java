@@ -110,7 +110,8 @@ class Accounts {
                     return null;
                 }
                 boolean poll="GET".equals(request.getMethod()) && Set.of("/api/v1/monitoring",
-                        "/api/v1/monitoring/summary","/api/v1/monitoring/metrics","/api/v1/backups").contains(request.getRequestURI());
+                        "/api/v1/monitoring/summary","/api/v1/monitoring/metrics","/api/v1/monitoring/history",
+                        "/api/v1/backups").contains(request.getRequestURI());
                 if(!poll) session.setAttribute("activity",Math.max(now,last));
                 return rev;
             }catch(IllegalStateException expired){return null;}

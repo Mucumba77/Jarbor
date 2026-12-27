@@ -1,6 +1,6 @@
 # Jarbor 3.1.0 · Prüfbericht zur Systemkonfiguration
 
-[Einrichtung und Rücknahme](Systemkonfiguration-API.md) · [OpenAPI](OpenAPI-3.1.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS.txt)
+[Einrichtung und Rücknahme](Systemkonfiguration-API.md) · [OpenAPI](OpenAPI-3.1.json) · [Roadmap](Roadmap.md) · [Prüfsummen](../release/SHA256SUMS-3.1.0.txt)
 
 ## Ergebnis und Grenzen
 

@@ -14,7 +14,7 @@ import { PanelLeftClose, PanelLeftOpen, ChevronRight, Webhook, Building2, Settin
 import { Users, UserEditor, Username, Password, NewPassword, credentials } from './Users'
 import { Groups, Permissions } from './Permissions'
 import { Backups } from './Backups'
-import { Monitoring, NotificationBell, useMonitoringSummary, type MonitoringSummary } from './Monitoring'
+import { NotificationBell, useMonitoringSummary, type MonitoringSummary } from './NotificationBell'
 import { Operations } from './Operations'
 import { Dashboard } from './Dashboard'
 import { RepositoryMap } from './RepositoryMap'
@@ -26,6 +26,10 @@ import './desk.css'
 import './flows.css'
 import './governance.css'
 
+const Monitoring=lazy(async()=>{
+  try{return {default:(await import('./Monitoring')).Monitoring}}
+  catch{return {default:()=> <ViewUnavailable title="Monitoring"/>}}
+})
 const Settings=lazy(async()=>{
   try{return {default:(await import('./Settings')).Settings}}
   catch{return {default:()=> <ViewUnavailable title="Einstellungen"/>}}

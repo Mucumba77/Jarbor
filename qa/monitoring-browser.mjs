@@ -75,7 +75,7 @@ async function exercise(width, height) {
       repo, quotaBytes:limited ? row.activeBytes : 0, revision:row.revision
     }, 204);
   };
-  const fields = ['heapPercent','diskPercent','quotaPercent','failures','backupHours'];
+  const fields = ['heapPercent','diskPercent','quotaPercent','failures','backupHours','cpuPercent','databaseMs','requests5m'];
   const matches = (one, other) => fields.every(key => one[key] === other[key]);
   let step = 'Anmeldung', errors = 0, status = 0, original, proposed, revision, ackPath;
   let limited = false, settingsSent = false;

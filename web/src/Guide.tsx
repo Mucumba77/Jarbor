@@ -34,7 +34,7 @@ const tasks:Partial<Record<Page,Tip[]>>={
   tokens:[['Token erstellen','create','Technischen Zugang für eine Pipeline erstellen']],
   backups:[['Sicherungsverlauf','archives','Archiv prüfen oder wiederherstellen'],['Zeitplan bearbeiten','schedule','Automatische Sicherung einrichten']],
   storage:[['Integritätsprüfung','integrity','Größe und SHA-256 prüfen, Zeitplan bearbeiten und JSON-Berichte aus dem Prüfverlauf laden'],['Repository-Quoten','quotas','Speicherlimit eines Repositories ändern'],['Haltefrist ändern','hold','Schutzdauer für verwaiste Binärobjekte und Automatik einstellen']],
-  monitoring:[['Leistung','performance','POM-Index pausieren oder fortsetzen, Cachetreffer und langsame Abrufe prüfen'],['Fehlerprotokoll','errors','Fehlgeschlagene Anfragen und IDs ansehen'],['Grenzwerte einstellen','thresholds','Wann soll Jarbor eine Meldung anzeigen?']],
+  monitoring:[['Messverlauf','history','Spitzen und Messlücken der letzten 30 Tage prüfen'],['Prometheus','prometheus','Adresse und Konfigurationsvorlage kopieren'],['Leistung','performance','POM-Index pausieren oder fortsetzen, Cachetreffer und langsame Abrufe prüfen'],['Fehlerprotokoll','errors','Fehlgeschlagene Anfragen und IDs ansehen'],['Grenzwerte einstellen','thresholds','Wann soll Jarbor eine Meldung anzeigen?']],
   integrations:[['Webhook einrichten','create','Eine Pipeline bei Änderungen benachrichtigen']],
   settings:[['Einrichtung starten','setup','Jarbor Schritt für Schritt einrichten'],['Firmenanmeldung','oidc','Anbieter und Gruppen zuordnen'],['Konfigurationsverlauf','history','Einen früheren Stand prüfen und wiederherstellen']],
   operations:[['HTTPS einrichten','https','Anleitung zu Zertifikat und Verbindung'],['Jarbor aktualisieren','update','Anleitung für ein Update auf dem Server']]
@@ -69,7 +69,7 @@ export function useIntent(page:Page,open:(action:string)=>void,ready=true,accept
 
 const sections={
   storage:{cleanup:'Bereinigung',integrity:'Integritätsprüfung',quotas:'Repository-Quoten'},
-  monitoring:{performance:'Leistung',traffic:'HTTP-Verlauf',usage:'Zugriffe je Repository',errors:'Fehlerprotokoll'},
+  monitoring:{history:'Messverlauf',performance:'Leistung',traffic:'HTTP-Verlauf',usage:'Zugriffe je Repository',errors:'Fehlerprotokoll',prometheus:'Prometheus'},
   backups:{archives:'Sicherungsverlauf',jobs:'Aufträge'}
 }
 

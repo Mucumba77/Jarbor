@@ -1,6 +1,8 @@
-# Jarbor 2.7 · Monitoring
+# Jarbor 3.2 · Monitoring
 
 [Dashboard](Monitoring.png) · [Meldungen](Meldungen.png) · [Betrieb](../README.md)
+
+[Messverlauf](3.2/1440-verlauf.png) · [Grenzwerte](3.2/1440-grenzwerte.png) · [Prometheus](3.2/390-prometheus.png) · [OpenAPI](OpenAPI-3.2.json)
 
 ## Betriebsbereitschaft
 
@@ -24,15 +26,16 @@ Alle folgenden Pfade beginnen mit `/api/v1/monitoring`. Anmeldung als Administra
 | GET auf dem Basispfad | Messzeit `time`, Version, Startzeit, Laufzeit, Bereitschaft, Ressourcen, Zähler, `series`, `repositories`, `errors`, `alerts`, `settings` und `performance` |
 | POST /index | POM-Auswertung mit `{"paused":true}` pausieren oder mit `{"paused":false}` fortsetzen. Erfolg liefert HTTP 204. |
 | GET /summary | `status` mit ok, warning oder critical und `unread` als Anzahl aktiver, noch unquittierter Meldungen |
+| GET /history | Messverlauf der Instanz, optional mit `range` |
 | GET /metrics | Prometheus-Textformat mit Typdeklarationen für Prozess, Speicher, globale Zähler und offene Meldungen |
-| PUT /settings | Alle Grenzwerte ersetzen, bei Erfolg HTTP 204 |
+| PUT /settings | Grenzwerte mit Revision ändern, bei Erfolg HTTP 204 |
 | POST /alerts/{id}/ack | Aktive Meldung für alle Administratoren quittieren, bei Erfolg HTTP 204 |
 
 ### Leistung
 
 [Desktop](2.7/1440-performance.png) · [Mobil](2.7/390-performance.png) · [OpenAPI](OpenAPI-2.8.json)
 
-Das Objekt `performance` ist Teil der vollständigen Dashboard-Antwort. Die Kurzabfrage und die Prometheus-Ausgabe bleiben unverändert.
+Das Objekt `performance` ist Teil der vollständigen Dashboard-Antwort. Kurzabfrage und Prometheus-Ausgabe verzichten auf die ausführliche Leistungsanalyse.
 
 - `index.total` zählt physische Haupt-POMs. `pending` zählt noch offene Dateien. Von den bearbeiteten POMs sind `partial` nur teilweise ausgewertet und `failed` fehlgeschlagen. Solche Lücken sind bei der Verwendungsanalyse zu berücksichtigen.
 - `index.paused` gilt für alle Repositories. Eine laufende Gruppe von höchstens 64 POMs darf abschließen. Während der Pause sind neue Dateien suchbar. Nach Fortsetzung holt der Dienst die offenen Auswertungen nach. Ein Neustart erhält die Pause. Diese betriebliche Einstellung ist kein Bestandteil einer exportierten Datensicherung. Wiederholte Anweisungen mit demselben Wert haben keine weitere Wirkung. Änderungen erscheinen als `PAUSE_INDEX` und `RESUME_INDEX` im Admin-Protokoll. Zusätzliche Felder oder ein falscher Datentyp ergeben HTTP 400.
@@ -47,7 +50,54 @@ Das Dashboard aktualisiert sich alle 15 Sekunden, die Kurzabfrage alle 30 Sekund
 - Die Zähler je Repository umfassen Maven-Dateianfragen ab der Zuordnung zu einem bekannten Repository. Frühe Ablehnungen zählen nur global. Virtuelle Gruppen zählen die angefragte Gruppe einmal. `files` und `bytes` sind aktive logische Bestände, keine Messung der physischen Belegung. Neu angelegte Repositories erhalten eigene Zähler.
 - `downloads` und `uploads` zählen erfolgreiche Maven-Dateiübertragungen einschließlich Metadaten. HEAD, HTTP 304 und separate Prüfsummen zählen nur als Anfragen. `sentBytes` und `receivedBytes` sind Nutzdaten ohne HTTP-Header. Ein erfolgreicher Upload per Prüfsumme zählt mit null empfangenen Bytes.
 - `errors` umfasst die letzten 200 HTTP-Fehler, neueste zuerst. Das Feld `requestId` entspricht dem Antwortheader `X-Request-Id`. Enthalten sind feste Kurztexte, Methode, Bereich, Status, gegebenenfalls Repository, Zeitpunkt und Dauer. Das Protokoll speichert weder vollständige Pfade noch Parameter, Anfrageinhalte oder Zugangsdaten. Die regulären Serverprotokolle sind davon unabhängig.
-- Zähler, Minutenverlauf und Fehlerliste beginnen nach einem Neustart neu. Für Langzeitverläufe die Metriken regelmäßig extern erfassen. `depot_up` bezeichnet die Betriebsbereitschaft. Die sieben Verkehrszähler haben das Präfix `depot_` und enden auf `_total`. Bei fehlender CPU-Messung entfällt `depot_process_cpu_percent`.
+- Prozesszähler, Live-Minutenverlauf und Fehlerliste beginnen nach einem Neustart neu. Der gespeicherte Messverlauf bleibt erhalten. `depot_up` bezeichnet die Betriebsbereitschaft. Die sieben Verkehrszähler haben das Präfix `depot_` und enden auf `_total`. Bei fehlender CPU-Messung entfällt `depot_process_cpu_percent`.
+
+## Gespeicherter Messverlauf
+
+`GET /api/v1/monitoring/history?range=24h` liefert `range`, den Abfragezeitpunkt `time`, die Intervalllänge `stepSeconds` und aufsteigend sortierte `points`. Ohne Angabe gilt 24h. Ein leerer, mehrfach angegebener oder unbekannter Zeitraum ergibt HTTP 400.
+
+| range | Intervalle inkl. des laufenden | Länge |
+| --- | ---: | --- |
+| 1h | 60 | 1 Minute |
+| 24h | 144 | 10 Minuten |
+| 7d | 168 | 1 Stunde |
+| 30d | 120 | 6 Stunden |
+
+`time` eines Punkts ist der Intervallbeginn in UTC. `samples` zählt alle planmäßigen Messungen im Intervall. Pro Messgröße gilt der höchste verfügbare Wert. Diese Spitzen können zu unterschiedlichen Zeitpunkten aufgetreten sein. Bei null Messungen bleiben die Werte `null`. Fehlt nur ein bestimmter Wert wie die CPU-Auslastung während des gesamten Intervalls, bleibt nur dieses Feld `null`. Auch ein teilweise beobachtetes Intervall kann einen Wert haben.
+
+- `heapPercent`, `diskPercent`, `cpuPercent` und `databaseMs` messen JVM-Heap, Dateisystembelegung, Prozess-CPU und die Dauer der Datenbankabfrage zur Speicherzuordnung.
+- `requests5m` und `errors5xx5m` sind die jeweiligen Spitzen der gleitenden 300-Sekunden-Zähler (aktuelle und 299 vorherige Sekunden). Nach einem Neustart enthalten neue Beobachtungen nur Anfragen des neuen Prozesses. Die überlappenden Fenster nicht addieren.
+- `alerts` zählt alle aktiven Meldungen, einschließlich der quittierten. Im Dashboard heißt diese Anzahl `activeAlerts`. Die eingezeichnete Grenze entspricht der heutigen Einstellung. Frühere Grenzwerte lassen sich daraus nicht ableiten.
+
+Die erste Messung beginnt etwa 15 Sekunden nach dem Start. Zwischen zwei Prüfungen liegen etwa 30 Sekunden. Dashboard, Kurzabfragen und Prometheus lösen keine zusätzlichen Einträge aus. Daher kann eine kurzzeitige Warnung zwischen zwei Messungen im Meldungsverlauf stehen, ohne im Diagramm sichtbar zu sein. Jede planmäßige Speicherung entfernt Beobachtungen, die älter als 30 Tage sind. Bei einem Ausfall bleiben Lücken. Die Messdaten gehören zur Instanz und werden bei einer Rücksicherung auf ein neues Ziel nicht übernommen.
+
+## Prometheus
+
+`GET /api/v1/monitoring/metrics` liefert Text in Version 0.0.4. Beispiel für eine eigene [Prometheus-Konfiguration](https://prometheus.io/docs/prometheus/latest/configuration/configuration/). Bei vorhandener Konfiguration nur den Job unter `scrape_configs` ergänzen.
+
+```yaml
+scrape_configs:
+  - job_name: jarbor
+    scheme: https
+    metrics_path: /api/v1/monitoring/metrics
+    basic_auth:
+      username: JARBOR_ADMIN
+      password_file: /etc/prometheus/jarbor.password
+    static_configs:
+      - targets: ['jarbor.example.org:443']
+```
+
+Ziel, Zugang und ggf. Proxy-Pfad anpassen. Das lokale Administratorkonto hat umfassende Rechte. Die Passwortdatei nur dem vorgesehenen Dienst zugänglich machen. Vor dem Laden mit `promtool check config prometheus.yml` prüfen. In Prometheus zeigen `up{job="jarbor"}` den erfolgreichen Abruf und `depot_up{job="jarbor"}` die Betriebsbereitschaft an. Für den Ausfall auch fehlende Messreihen überwachen.
+
+Neue Gauges ohne dynamische Labels, jeweils mit Präfix `depot_`
+
+| Name | Bedeutung |
+| --- | --- |
+| `database_seconds` | Abfragedauer in Sekunden |
+| `heap_percent`, `disk_percent` | Belegung in Prozent |
+| `alerts_active` | Aktive Meldungen einschließlich quittierter |
+| `http_requests_5m`, `http_errors_5xx_5m` | Anfragen und HTTP 5xx in den letzten fünf Minuten |
+| `threshold_cpu_percent`, `threshold_database_seconds`, `threshold_http_requests_5m` | Konfigurierte Grenzen, 0 bedeutet aus |
 
 ## Schwellen und Meldungen
 
@@ -60,14 +110,25 @@ Vor PUT die `settings` aus der aktuellen Antwort lesen und deren Revision unver�
   "diskPercent": 90,
   "quotaPercent": 90,
   "failures": 3,
-  "backupHours": 0
+  "backupHours": 0,
+  "cpuPercent": 0,
+  "databaseMs": 0,
+  "requests5m": 0
 }
 ```
 
-Ganzzahlige Belegungsgrenzen von 1 bis 100 Prozent gelten ab Erreichen der Grenze. Die Quotenwarnung bezieht sich auf die jeweils konfigurierte [Repository-Quote](Speicher-API.md). `failures` erlaubt 1 bis 10.000 HTTP-5xx-Antworten im gleitenden Zeitfenster von 300 Sekunden. Bei `backupHours` von 1 bis 8.760 Stunden warnt Depot ab dem angegebenen Alter oder bei fehlender Sicherung. Null schaltet diese Prüfung aus. Ungültige Werte führen zu 400, eine überholte Revision zu 409.
+Ab 3.2 sind drei zusätzliche optionale Warnschwellen verfügbar. Der Dienst warnt ab Erreichen der jeweiligen Grenze. Null schaltet die Prüfung aus. Fehlt eines dieser Felder im PUT eines älteren Clients, bleibt sein Wert erhalten. Nur ganze Zahlen sind zulässig.
+
+| Feld | Bereich bei aktivierter Warnung | Meldungscode |
+| --- | --- | --- |
+| `cpuPercent` | 1 bis 100 Prozent Prozess-CPU | `cpu` |
+| `databaseMs` | 1 bis 60.000 Millisekunden | `database` |
+| `requests5m` | 1 bis 1.000.000.000 Anfragen in fünf Minuten | `requests` |
+
+Ganzzahlige Belegungsgrenzen von 1 bis 100 Prozent gelten ab Erreichen der Grenze. Die Quotenwarnung bezieht sich auf die jeweils konfigurierte [Repository-Quote](Speicher-API.md). `failures` erlaubt 1 bis 10.000 HTTP-5xx-Antworten im gleitenden Zeitfenster von 300 Sekunden. Bei `backupHours` von 1 bis 8.760 Stunden warnt Jarbor ab dem angegebenen Alter oder bei fehlender Sicherung. Null schaltet diese Prüfung aus. Ungültige Werte führen zu 400, eine überholte Revision zu 409.
 
 Eine vollständig abgeschlossene [Integritätsprüfung](Integritaet-API.md) mit Befund erzeugt eine kritische Meldung `integrity`. Quittieren, Abbruch, Fehllauf oder Einzelreparatur heben sie nicht auf. Erst eine vollständige Prüfung ohne Fehler löst sie. Ein fehlgeschlagener Lauf oder verpasster Termin meldet `integrity_job` als Warnung, bis eine Prüfung vollständig abschließt. Der Zustand bleibt unabhängig von der Länge des Prüfverlaufs gespeichert.
 
 Eine gestörte Speicherzuordnung oder das Erreichen der Fehlergrenze führt zu critical. Die übrigen Schwellen, der zuletzt abgeschlossene fehlgeschlagene Sicherungsauftrag und Fehler der letzten aktiven automatischen Bereinigung führen zu warning. Die höchste aktive Stufe gilt auch nach Quittierung. Der Wert ok bezeichnet einen Zustand ohne aktive Meldungen.
 
-Quittieren erfasst Konto und Zeitpunkt. Ein zweiter Versuch oder ein inzwischen behobener Vorfall ergibt 409, eine unbekannte ID 404. Sobald die Ursache entfällt, setzt Depot `resolved`. Bei erneutem Auftreten entsteht eine neue ID. Grenzwerte, aktive Meldungen und die letzten 50 behobenen Vorfälle bleiben innerhalb der Instanz gespeichert. Ein [Wiederherstellungsziel](Sicherungs-API.md) startet mit eigener Überwachung. Die Aktivitäten enthalten `MONITOR_SETTINGS` und `ACK_ALERT`. Die Meldungen erscheinen in Depot. Für die Benachrichtigung bei einem vollständigen Dienstausfall ist eine unabhängige Überwachung erforderlich.
+Quittieren erfasst Konto und Zeitpunkt. Ein zweiter Versuch oder ein inzwischen behobener Vorfall ergibt 409, eine unbekannte ID 404. Sobald die Ursache entfällt, setzt Jarbor `resolved`. Bei erneutem Auftreten entsteht eine neue ID. Grenzwerte, aktive Meldungen und die letzten 50 behobenen Vorfälle bleiben innerhalb der Instanz gespeichert. Ein [Wiederherstellungsziel](Sicherungs-API.md) startet mit eigener Überwachung. Die Aktivitäten enthalten `MONITOR_SETTINGS` und `ACK_ALERT`. Die Meldungen erscheinen in Jarbor. Für die Benachrichtigung bei einem vollständigen Dienstausfall ist eine unabhängige Überwachung erforderlich.

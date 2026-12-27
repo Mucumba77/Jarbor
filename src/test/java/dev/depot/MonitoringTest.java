@@ -10,6 +10,45 @@ import static org.mockito.Mockito.*;
 
 class MonitoringTest {
     private static final Instant NOW=Instant.parse("2026-01-01T10:00:00Z");
+    @Test void historyUsesAlignedIntervalsAndExplicitGaps(){
+        for(var name:List.of("1h","24h","7d","30d")){
+            var range=MonitoringHistory.Range.parse(name);
+            var now=NOW.plusSeconds(17);
+            long first=range.start(now),last=first+(long)(range.count()-1)*range.step();
+            assertEquals(0,first%range.step());
+            assertTrue(last<=now.getEpochSecond() && last+range.step()>now.getEpochSecond());
+            assertEquals(first+range.step(),range.start(Instant.ofEpochSecond(last+range.step())));
+            var realZero=new MonitoringHistory.Point(Instant.ofEpochSecond(last),1,null,0d,0d,0d,0L,0L,0);
+            var rows=range.fill(now,Map.of(last,realZero));
+            assertEquals(range.count(),rows.size());
+            assertEquals(realZero,rows.getLast());
+            assertNull(rows.getFirst().requests5m());
+            assertEquals(0,rows.getFirst().samples());
+            assertEquals(Instant.ofEpochSecond(first),rows.getFirst().time());
+        }
+        assertThrows(ResponseStatusException.class,()->MonitoringHistory.Range.parse("31d"));
+    }
+
+    @Test void optionalLimitsIgnoreUnavailableMetricsAndRespectExactBoundaries(){
+        assertFalse(Monitoring.exceeded(null,1));
+        assertFalse(Monitoring.exceeded(100,0));
+        assertFalse(Monitoring.exceeded(99.999,100));
+        assertTrue(Monitoring.exceeded(100,100));
+        assertTrue(Monitoring.exceeded(1000000001L,1000000000));
+        assertNull(Monitoring.percent(0,0));
+        assertEquals(50d,Monitoring.percent(Long.MAX_VALUE/2,Long.MAX_VALUE),1e-8);
+    }
+
+    @Test void requestsAndErrorsShareTheSameFiveMinuteWindow(){
+        var traffic=new Traffic();
+        traffic.record(NOW,null,200,"a","api","GET",1);
+        traffic.record(NOW,null,503,"b","api","GET",1);
+        traffic.record(NOW.plusSeconds(1),null,404,"c","api","GET",1);
+        assertEquals(new Traffic.Window(2,1),traffic.recent(NOW));
+        assertEquals(new Traffic.Window(3,1),traffic.recent(NOW.plusSeconds(299)));
+        assertEquals(new Traffic.Window(1,0),traffic.recent(NOW.plusSeconds(300)));
+        assertEquals(new Traffic.Window(0,0),traffic.recent(NOW.plusSeconds(301)));
+    }
     @Test void thresholdsDoNotRoundUpOrOverflow(){
         assertFalse(Monitoring.reached(100,0,50));
         assertFalse(Monitoring.reached(3074,6149,50));
@@ -22,9 +61,9 @@ class MonitoringTest {
         var traffic=new Traffic();
         traffic.record(NOW,null,503,"a","api","GET",1);
         traffic.record(NOW.plusSeconds(1),null,500,"b","api","GET",3);
-        assertEquals(2,traffic.recentFailures(NOW.plusSeconds(299)));
-        assertEquals(1,traffic.recentFailures(NOW.plusSeconds(300)));
-        assertEquals(0,traffic.recentFailures(NOW.plusSeconds(301)));
+        assertEquals(2,traffic.recent(NOW.plusSeconds(299)).failures());
+        assertEquals(1,traffic.recent(NOW.plusSeconds(300)).failures());
+        assertEquals(0,traffic.recent(NOW.plusSeconds(301)).failures());
         var snapshot=traffic.snapshot(NOW.plusSeconds(3599),Set.of());
         assertEquals(60,snapshot.series().size());
         assertEquals(2,snapshot.series().getFirst().errors5xx());
@@ -94,7 +133,7 @@ class MonitoringTest {
         assertEquals(revision,Accounts.activeRevision(req,start+30000));
         // A delayed request must not move the activity timestamp backwards.
         assertEquals(revision,Accounts.activeRevision(req,start+10000));
-        for(String path:List.of("backups","monitoring","monitoring/summary","monitoring/metrics")){
+        for(String path:List.of("backups","monitoring","monitoring/summary","monitoring/metrics","monitoring/history")){
             req.setRequestURI("/api/v1/"+path);
             assertEquals(revision,Accounts.activeRevision(req,start+89999));
         }

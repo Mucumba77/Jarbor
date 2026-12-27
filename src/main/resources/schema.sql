@@ -216,6 +216,14 @@ create table if not exists monitor_policy(
  backup_hours int not null default 0 check(backup_hours between 0 and 8760)
 );
 insert into monitor_policy default values on conflict do nothing;
+alter table monitor_policy add column if not exists cpu_percent int not null default 0 check(cpu_percent between 0 and 100);
+alter table monitor_policy add column if not exists database_ms int not null default 0 check(database_ms between 0 and 60000);
+alter table monitor_policy add column if not exists requests_5m int not null default 0 check(requests_5m between 0 and 1000000000);
+create table if not exists monitor_samples(
+ measured timestamptz primary key, cpu_percent double precision, heap_percent double precision,
+ disk_percent double precision, database_ms double precision,
+ requests_5m bigint not null, errors_5xx_5m bigint not null, alerts int not null
+);
 create table if not exists monitor_alerts(
  id uuid primary key default gen_random_uuid(), code text not null, source text not null,
  repo text not null, severity text not null, message text not null,
