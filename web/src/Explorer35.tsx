@@ -35,6 +35,7 @@ function Versions({api,item,filters,select,openFolder,start,remember}:RowProps){
   params.set('offset',String(offset))
   params.set('limit',String(limit))
   const url='/artifacts/modules?'+params
+  const direction=params.get('sort')==='oldest'?'aufsteigend':'absteigend'
   useEffect(()=>{
     const request=new AbortController()
     api.get<Page>(url,request.signal).then(result=>{
@@ -62,7 +63,7 @@ function Versions({api,item,filters,select,openFolder,start,remember}:RowProps){
     <div className="module-lead">
       <span ref={lead} role="status" aria-atomic="true" tabIndex={-1}>
         {error?'Versionen nicht verfügbar':!page?'Versionen werden geladen …':!page.total?'Keine passenden Versionen mehr':
-          page.total===1?'Ein Eintrag':(page.total>limit?range+' Einträgen':number(page.total)+' Einträge')+' · Nach Speicherzeit absteigend'}
+          page.total===1?'Ein Eintrag':(page.total>limit?range+' Einträgen':number(page.total)+' Einträge')+' · Nach Speicherzeit '+direction}
       </span>
       {!!page?.total&&<span className="hint">Pro Version und Quelle siehst du eine passende Datei.</span>}
     </div>

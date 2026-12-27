@@ -12,7 +12,7 @@ final class ModuleExplorer {
     record Source(String version,String repo,long files,Instant created,String path,String sha256){}
 
     static Map<String,Object> list(JdbcTemplate db,String where,List<Object> args,String group,String artifact,
-                                   int offset,int limit){
+                                   int offset,int limit,AdvancedSearch.Order order){
         if(group==null && artifact==null){
             String query="""
                 select maven->>'groupId' as g,maven->>'artifactId' as a,
@@ -20,7 +20,7 @@ final class ModuleExplorer {
                        count(*) as files,max(created) as latest
                 from artifacts
                 """+where+" and maven->>'version' is not null group by 1,2";
-            return page(db,query,"latest desc,g,a",args,offset,limit,(r,i)->
+            return page(db,query,order.modules,args,offset,limit,(r,i)->
                     new Module(r.getString("g"),r.getString("a"),r.getLong("versions"),r.getLong("sources"),
                             r.getLong("files"),r.getTimestamp("latest").toInstant()));
         }
@@ -41,7 +41,7 @@ final class ModuleExplorer {
                    when maven->>'classifier'='' and maven->>'extension'='pom' then 1 else 2 end,
               created desc,path
             """;
-        return page(db,query,"latest desc,v,repo",args,offset,limit,(r,i)->
+        return page(db,query,order.sources,args,offset,limit,(r,i)->
                 new Source(r.getString("v"),r.getString("repo"),r.getLong("files"),
                         r.getTimestamp("latest").toInstant(),r.getString("path"),r.getString("sha256")));
     }

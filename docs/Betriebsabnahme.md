@@ -1,4 +1,4 @@
-# Jarbor 3.5 · Signierte Updates und Betriebsabnahme
+# Jarbor 3.6 · Signierte Updates und Betriebsabnahme
 
 Unter **Serverbetrieb → Betriebsabnahme** das Zielsystem wählen und die Vorlage herunterladen. Vor dem Test die vereinbarten Grenzwerte für Ausfallzeit, Datenverlust, Durchsatz, Antwortzeiten und Fehlerrate eintragen. Das Formular enthält weder Serverpfade noch Zugangsdaten. Die Angaben zum Betriebszustand gelten nur für die gerade geöffnete Instanz.
 
@@ -13,14 +13,14 @@ Unter **Serverbetrieb → Betriebsabnahme** das Zielsystem wählen und die Vorla
 
 ```powershell
 Set-Location -LiteralPath 'C:\Jarbor\Pruefer'
-.\Setup.cmd verify-release 'C:\Jarbor\Pakete' 3.5.0 'C:\Jarbor\Schluessel\release.pem'
+.\Setup.cmd verify-release 'C:\Jarbor\Pakete' 3.6.0 'C:\Jarbor\Schluessel\release.pem'
 ```
 
 ### Linux x64
 
 ```sh
 cd /srv/jarbor/verifier
-./setup verify-release /srv/jarbor/packages 3.5.0 /etc/jarbor/release.pem
+./setup verify-release /srv/jarbor/packages 3.6.0 /etc/jarbor/release.pem
 ```
 
 Für den eigentlichen Wechsel sind unter Windows das Systemprogramm `System32\tar.exe` mit ZIP-Unterstützung und unter Linux `/usr/bin/tar` mit gzip erforderlich. Platz für die private Archivkopie, die entpackten Dateien, den neuen Programmordner und die Sicherung einplanen. Der Dienstbenutzer benötigt keine Schreibrechte im Programmordner.
@@ -30,11 +30,11 @@ Für den eigentlichen Wechsel sind unter Windows das Systemprogramm `System32\ta
 Nur für einen neuen, noch nicht existierenden Zielordner. Die Befehle installieren Programmdateien. Die Dienstregistrierung und die erste Kontoanlage folgen separat gemäß README.
 
 ```powershell
-.\Setup.cmd install-signed 'C:\Jarbor\Pakete' 3.5.0 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot'
+.\Setup.cmd install-signed 'C:\Jarbor\Pakete' 3.6.0 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot'
 ```
 
 ```sh
-sudo ./setup install-signed /srv/jarbor/packages 3.5.0 /etc/jarbor/release.pem /opt/depot
+sudo ./setup install-signed /srv/jarbor/packages 3.6.0 /etc/jarbor/release.pem /opt/depot
 ```
 
 ## Bestehende Installation aktualisieren
@@ -47,11 +47,11 @@ Dieser Weg setzt das integrierte PostgreSQL 17 voraus. Externe Datenbanken erfor
 4. Aus dem separaten Prüferordner genau den passenden Befehl für den gestoppten Dienst ausführen. Bei vom Standard abweichenden Pfaden die tatsächlichen Verzeichnisse einsetzen.
 
 ```powershell
-.\Setup.cmd update-signed 'C:\Jarbor\Pakete' 3.5.0 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot' 'C:\ProgramData\Depot\data'
+.\Setup.cmd update-signed 'C:\Jarbor\Pakete' 3.6.0 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot' 'C:\ProgramData\Depot\data'
 ```
 
 ```sh
-sudo ./setup update-signed /srv/jarbor/packages 3.5.0 /etc/jarbor/release.pem /opt/depot /var/lib/depot
+sudo ./setup update-signed /srv/jarbor/packages 3.6.0 /etc/jarbor/release.pem /opt/depot /var/lib/depot
 ```
 
 Das Setup prüft die Signatur erneut und entpackt nur die geprüfte private Kopie. Es kontrolliert die Version im JAR, die interne Dateiliste, die gestoppte Installation sowie die letzte Sicherung. Der signierte Updatepfad weist ältere Versionen ab. Die vorherigen Programmdateien bleiben in einem benachbarten Ordner mit dem Zusatz `.previous-` und einer Kennung erhalten.

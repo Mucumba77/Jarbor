@@ -192,6 +192,13 @@ async function changeDuringFetch() {
 
 async function coldReleaseBurst() {
     const path = file(cold)
+    const matches = async (source, modules = false) => {
+        const query = new URLSearchParams({repo: basic.key, source, kind:'release', folder:'org/example',fileName:cold})
+        const result = await request('GET','/api/v1/artifacts'+(modules?'/modules':'')+'?'+query,200)
+        return JSON.parse(result.body)
+    }
+    assert.equal((await matches('remote')).total,0)
+    assert.equal((await matches('remote',true)).total,0)
     const storage = '/artifactory/api/storage/' + basic.key + '/' + path
     await request('GET', storage, 404)
     assert.equal(requests(basic, path).length, 0)
@@ -237,6 +244,10 @@ async function coldReleaseBurst() {
     }
     const info = JSON.parse((await request('GET', storage, 200)).body)
     assert.equal(info.checksums.sha256, expected)
+    assert.equal((await matches('local')).total,0)
+    assert.equal((await matches('remote')).items[0].sha256,expected)
+    assert.equal((await matches('remote',true)).items[0].artifactId,cold)
+    console.log('Quellenfilter für leeren und gefüllten Remote-Cache in Datei- und Modulansicht OK')
     assert.equal(requests(basic, path).length, 1, 'Bei 50 kalten GETs genau ein Abruf an der Quelle.')
     const ms = results.map(r => Math.round(r.ms)).sort((a,b) => a-b)
     console.log('50 gleichzeitige GETs, einmaliger HTTPS-Abruf, 50 korrekte Antworten. ' +

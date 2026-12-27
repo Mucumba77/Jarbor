@@ -1,4 +1,4 @@
-// Node 24. DEPOT_QA_FIXTURE=1 node qa/signed-update.mjs <trusted unpacked Jarbor 3.5.0>
+// Node 24. DEPOT_QA_FIXTURE=1 node qa/signed-update.mjs <trusted unpacked Jarbor 3.6.0>
 // Uses only the local release archive. No service is started and no private key is written.
 import assert from 'node:assert/strict'
 import {execFile} from 'node:child_process'
@@ -12,7 +12,7 @@ import {promisify} from 'node:util'
 
 const windows=process.platform==='win32'
 const release=fileURLToPath(new URL('../release/',import.meta.url))
-export const version='3.5.0'
+export const version='3.6.0'
 const archiveName='Jarbor-'+version+(windows?'-windows-x64.zip':'-linux-x64.tar.gz')
 const publicPem=key=>key.export({type:'spki',format:'pem'})
 
@@ -76,7 +76,7 @@ async function check(){
     }
     await verify()
     await reject(/Schl.ssel|Signatur/,'install-signed',dir,version,other,target)
-    await reject(/Version/,'verify-release',dir,'3.4.0',key)
+    await reject(/Version/,'verify-release',dir,'3.5.0',key)
     const nested=join(dir,'Installation')
     await reject(/getrennt/,'install-signed',...args,nested)
     await assert.rejects(lstat(nested),{code:'ENOENT'})
@@ -101,7 +101,7 @@ async function check(){
     await verify()
     // A valid QA signature for a deliberately incorrect label must not install
     // an archive whose internal Jarbor version differs from the signed version.
-    const older='3.4.0', renamed=join(dir,archiveName.replace(version,older))
+    const older='3.5.0', renamed=join(dir,archiveName.replace(version,older))
     const relabelled=Buffer.from(manifest.toString().replaceAll(version,older))
     const second=join(work,'Zweiter Testschluessel.pem')
     await rename(archive,renamed)

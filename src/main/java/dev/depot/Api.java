@@ -120,6 +120,8 @@ class Api {
         String group=modules?fields.remove("moduleGroup"):null;
         String artifact=modules?fields.remove("moduleArtifact"):null;
         boolean exact=match.equals("exact");
+        var advanced=AdvancedSearch.take(fields,args);
+        where+=advanced.condition();
         where+=MavenCoordinates.condition(fields,exact,args);
         if(q.contains(":")){
             where+=MavenCoordinates.condition(MavenCoordinates.fragments(q),exact,args);
@@ -137,11 +139,11 @@ class Api {
         }
         // A generic plan cannot distinguish a rare trigram from a fragment matching the entire catalog.
         if(!exact && (!fields.isEmpty() || !q.isBlank()))c.db.execute("set local plan_cache_mode=force_custom_plan");
-        if(modules)return ModuleExplorer.list(c.db,where,args,group,artifact,offset,limit);
+        if(modules)return ModuleExplorer.list(c.db,where,args,group,artifact,offset,limit,advanced.order());
         var page=new ArrayList<>(args);
         page.add(limit+1);page.add(offset);
         var items=c.db.query("select "+Storage.SUMMARY+" from artifacts"+where+
-                " order by created desc,repo,path limit ? offset ?",Storage::row,page.toArray());
+                " order by "+advanced.order().files+" limit ? offset ?",Storage::row,page.toArray());
         // The last non-empty page already gives the exact count in this snapshot.
         long total=items.size()<=limit && (offset==0 || !items.isEmpty()) ? (long)offset+items.size()
                 : c.db.queryForObject("select count(*) from artifacts"+where,Long.class,args.toArray());

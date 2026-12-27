@@ -1,5 +1,5 @@
 // Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.5.0> [trusted unpacked Jarbor 3.4.0]
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.6.0> [trusted unpacked Jarbor 3.5.0]
 // DEPOT_QA_SIGNED=1 also requires the native archive and SHA256SUMS.txt under release/.
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
@@ -17,7 +17,7 @@ assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length)
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.4.0'
+const fromVersion='3.5.0'
 assert([undefined,'0','1'].includes(process.env.DEPOT_QA_SIGNED))
 const signed=process.env.DEPOT_QA_SIGNED==='1'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
@@ -398,6 +398,17 @@ async function verifyUpgradeData(headers,create) {
           assert.deepEqual([entry.repo,entry.files,entry.sha256],[repo,files,hash(xml)])
         }
         console.log('Modul-Explorer nach Update mit Pfadrecht, beiden Versionen und Prüfsummen OK')
+        const criteria=new URLSearchParams({repo,folder:'org/qa/upgrade',fileName:'-SOURCES.jar',
+          kind:'release',source:'local',minBytes:String(Buffer.byteLength(sources)),
+          maxBytes:String(Buffer.byteLength(sources)),sort:'name'})
+        const filtered=await get('artifacts/modules?'+criteria,reader)
+        assert.equal(filtered.total,1)
+        const [hit]=filtered.items
+        assert.deepEqual([hit.groupId,hit.artifactId,hit.versions,hit.sources,hit.files],['org.qa','upgrade',1,1,1])
+        const found=await get('artifacts?'+criteria,reader)
+        assert.equal(found.total,1)
+        assert.deepEqual([found.items[0].path,found.items[0].sha256],[path.replace('.pom','-sources.jar'),hash(sources)])
+        console.log('Erweiterte Suche nach Update mit exakten Bytegrenzen, Ordner und Dateinamen OK')
         console.log('Beide übernommenen POM-Quelltexte und Pfadrechte auf '+toVersion+' geprüft')
       }
       console.log('Moduldateien einschließlich Erstellzeit, SHA-256, Classifier und Pfadgrenzen OK')

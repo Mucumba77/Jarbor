@@ -20,6 +20,10 @@ Diese Vorschau liest den Katalog und löst keine externen Downloads aus. Ein Abr
 
 Ab 2.0 unter **Weitere Versionen** eine passende Datei auswählen und **Vergleichen** öffnen. Über **Alle Quellen und Snapshots** lassen sich auch dieselbe Version in verschiedenen Repositories und zeitgestempelte Dateien vergleichen. Die [Vergleichs-API](Versionsvergleich-API.md) beschreibt Versionsreihenfolge, Dateiprüfsummen, Eigenschaften und direkte POM-Abhängigkeiten.
 
+## Erweiterte Filter ab 3.6
+
+Über **Weitere Filter** lassen sich Dateiname, Ordner, Versionstyp, Herkunft, Speicherzeitpunkt und Dateigröße mit den bisherigen Kriterien kombinieren. Die [erweiterte Suche](Erweiterte-Suche.md) beschreibt die Parameter und die Sortierung für Dateien und Module.
+
 ## Suche per HTTP
 
 Für die folgenden GET-Anfragen ein Konto mit Leserechten verwenden. Die Webanwendung verwendet eine Sitzung. Das Beispiel mit curl fragt das Kennwort interaktiv ab. Den Namen und die lokale Adresse an die Installation anpassen. Über das Netzwerk HTTPS verwenden.

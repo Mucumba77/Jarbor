@@ -1,5 +1,5 @@
 import { useState, useEffect, lazy, useRef, Fragment, Suspense } from 'react'
-import { Cable, ChevronLeft, ChevronRight, CircleCheck, FileBox, FileCode2, Folder, FolderOpen, FolderTree, GitCompareArrows, Layers, ListFilter, Package, Search, Tags, Trash2, Upload, Undo2, X } from 'lucide-react'
+import { Cable, ChevronLeft, ChevronRight, CircleCheck, FileBox, FileCode2, Folder, FolderOpen, FolderTree, GitCompareArrows, Layers, ListFilter, Package, Search, SlidersHorizontal, Tags, Trash2, Upload, Undo2, X } from 'lucide-react'
 import { type Artifact, type ArtifactPage, type Repo, type TreeEntry, type TreePage, type TrashEntry, type TrashPage, artifactUrl, message, validPath } from './api'
 import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, IconButton, SearchBox, bytes, date, number, repoIcons, type Workspace } from './shared'
 import { ArtifactDialog, RestoreDialog } from './ArtifactActions'
@@ -8,6 +8,7 @@ import { MavenCriteria, MavenFilter, type MavenQuery } from './MavenArtifacts'
 import './artifacts.css'
 import './artifact-experience.css'
 import { ModuleExplorer, type ModuleSummary, type ModuleSelection } from './Explorer35'
+import { AdvancedSearch, AdvancedCriteria, type AdvancedQuery } from './AdvancedSearch'
 
 const UploadForm=lazy(()=>import('./UploadForm').catch(()=>({
   default:({close}:{close:()=>void})=><Dialog title="Datei hochladen" close={close}>
@@ -119,7 +120,8 @@ function TrashList({items,releaseProtected,restore}:{items:TrashEntry[],releaseP
 }
 
 type Listing = {total:number,rows:TreeEntry[],removed:TrashEntry[],modules?:ModuleSummary[],moduleKey?:string}
-type SearchSnapshot={query:string,property?:PropertyQuery,maven?:MavenQuery,offset:number,pageSize:number,activeModule?:ModuleSelection}
+type FilterKind='property'|'maven'|'advanced'
+type SearchSnapshot={query:string,property?:PropertyQuery,maven?:MavenQuery,advanced?:AdvancedQuery,offset:number,pageSize:number,activeModule?:ModuleSelection}
 const searches=new WeakMap<Workspace['api'],Map<number,SearchSnapshot>>()
 let lastView=0
 function entryNumber(){
@@ -156,7 +158,11 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
   const [path,setPath]=useState(()=>repo&&validPath(params.get('path')||'')?params.get('path')!:'')
   const [query,search]=useState(saved?.query??params.get('q')?.slice(0,511)??'')
   const [property,setProperty]=useState<PropertyQuery|undefined>(saved?.property)
-  const [filterOpen,setFilterOpen]=useState<'property'|'maven'|undefined>(params.get('filter')==='maven'?'maven':undefined)
+  const [advanced,setAdvanced]=useState<AdvancedQuery|undefined>(saved?.advanced)
+  const [filterOpen,setFilterOpen]=useState<FilterKind|undefined>(()=>{
+    const kind=params.get('filter')
+    return kind==='maven'||kind==='advanced'?kind:undefined
+  })
   const [maven,setMaven]=useState<MavenQuery|undefined>(saved?.maven)
   const [pageSize,setPageSize]=useState(saved?.pageSize??50)
   const [trashQuery,searchTrash]=useState('')
@@ -173,7 +179,7 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
   const region=useRef<HTMLElement>(null)
   const focusRow=useRef<number|null>(null)
   const q=(trash?trashQuery:query).trim()
-  const searching=!!q||(!trash&&(!!property||!!maven))
+  const searching=!!q||(!trash&&(!!property||!!maven||!!advanced))
   const browsing=!trash&&!modules&&!!repo&&!searching
   const limit=browsing?100:trash?50:pageSize
   const criteria=new URLSearchParams({repo,q})
@@ -182,6 +188,7 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     if(property.value) criteria.set('value',property.value)
   }
   if(maven) for(const [key,value] of Object.entries(maven)) if(value) criteria.set(key,value)
+  if(advanced) for(const [key,value] of Object.entries(advanced)) if(value) criteria.set(key,value)
   const filters=criteria.toString()
   const moduleKey=filters+'|'+offset+'|'+limit
   const page=modules&&response?.moduleKey!==moduleKey?undefined:response
@@ -203,13 +210,13 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     }
     const views=searches.get(api)??new Map<number,SearchSnapshot>()
     const previous=views.get(entry)
-    const activeModule=modules&&previous?.query===query&&previous.property===property&&previous.maven===maven&&
+    const activeModule=modules&&previous?.query===query&&previous.property===property&&previous.maven===maven&&previous.advanced===advanced&&
       previous.offset===offset&&previous.pageSize===pageSize?previous.activeModule:undefined
-    views.set(entry,{query,property,maven,pageSize,offset:trash?0:offset,activeModule})
+    views.set(entry,{query,property,maven,advanced,pageSize,offset:trash?0:offset,activeModule})
     if(views.size>12) views.delete(views.keys().next().value!)
     searches.set(api,views)
-  },[api,entry,repo,path,query,property,maven,pageSize,offset,trash,modules])
-  const closeFilter=(kind:'property'|'maven')=>{
+  },[api,entry,repo,path,query,property,maven,advanced,pageSize,offset,trash,modules])
+  const closeFilter=(kind:FilterKind)=>{
     setFilterOpen(undefined)
     region.current?.querySelector<HTMLButtonElement>('.'+kind+'-toggle')?.focus()
   }
@@ -223,9 +230,14 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     setOffset(0)
     closeFilter('maven')
   }
+  const applyAdvanced=(value?:AdvancedQuery)=>{
+    setAdvanced(value)
+    setOffset(0)
+    closeFilter('advanced')
+  }
   const reset=()=>{
     if(trash) searchTrash('')
-    else {search('');setProperty(undefined);setMaven(undefined);setFilterOpen(undefined)}
+    else {search('');setProperty(undefined);setMaven(undefined);setAdvanced(undefined);setFilterOpen(undefined)}
     setOffset(0)
     region.current?.querySelector<HTMLInputElement>('input[type=search]')?.focus()
   }
@@ -242,8 +254,8 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     const params=new URLSearchParams({repo:item.repo})
     if(folder) params.set('path',folder)
     const hash='#artifacts?'+params
-    if(location.hash===hash) reset()
-    else location.hash=hash
+    // When the result is in this very folder, still give Back a distinct search entry.
+    location.hash=location.hash===hash?hash+'&view=files':hash
   }
   const switchView=(view:'files'|'modules'|'trash')=>{
     if(view===(trash?'trash':modules?'modules':'files'))return
@@ -319,7 +331,7 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     'Geschützte Repositories erlauben nur die Freigabe über Builds. Für andere Ziele kannst du hier entfernte Dateien wiederherstellen.':
     'Entfernte Dateien lassen sich wiederherstellen, bis der Papierkorb geleert wird.'
   const resultCount=page&&!error?number(page.total)+' '+(modules?(page.total===1?'Modul':'Module'):searching?'Treffer':page.total===1?'Eintrag':'Einträge'):''
-  const treeNote=searching?'Suche im gesamten Repository':error?'Ordner nicht verfügbar':!page?'Ordner werden geladen …':
+  const treeNote=searching?(advanced?.folder?'Der Ordnerfilter gilt auch für Unterordner.':'Suche im gesamten Repository'):error?'Ordner nicht verfügbar':!page?'Ordner werden geladen …':
     page.total>limit?'Ordner der aktuellen Seite':!folders.length?'Keine Unterordner':''
   return <>
     <Heading title="Artefakte" subtitle={trash?trashHint:modules?'Öffne ein Modul, um Versionen und ihre physischen Repositories zu sehen.':'Lokale Dateien und zwischengespeicherte Pakete durchsuchen und vergleichen.'}>
@@ -355,15 +367,21 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
         {!trash&&<select aria-label="Repository" value={repo} onChange={e=>go(e.target.value)}>
           <option value="">Alle Repositories</option>{info.repositories.map(r=><option key={r.key} value={r.key} disabled={!r.enabled}>{r.key}{r.enabled?'':' · Deaktiviert'}</option>)}
         </select>}
-        {!trash&&<div className="file-filter-buttons">
-          <Button className="secondary maven-toggle" data-active={!!maven} aria-expanded={filterOpen==='maven'} aria-controls={filterOpen==='maven'?'maven-filter':undefined}
-            onClick={()=>setFilterOpen(filterOpen==='maven'?undefined:'maven')}><ListFilter/>Maven-Filter</Button>
-          <Button className="secondary property-toggle" data-active={!!property} aria-expanded={filterOpen==='property'} aria-controls={filterOpen==='property'?'property-filter':undefined}
-            onClick={()=>setFilterOpen(filterOpen==='property'?undefined:'property')}><Tags/>Eigenschaften</Button>
+        {!trash&&<div className="file-filter-buttons with-advanced">
+          <Button className="secondary maven-toggle" aria-label="Maven-Filter" data-active={!!maven} aria-expanded={filterOpen==='maven'} aria-controls={filterOpen==='maven'?'maven-filter':undefined}
+            onClick={()=>setFilterOpen(filterOpen==='maven'?undefined:'maven')}><ListFilter/><span>Maven<span className="filter-suffix">-Filter</span></span></Button>
+          <Button className="secondary property-toggle" aria-label="Eigenschaften" data-active={!!property} aria-expanded={filterOpen==='property'} aria-controls={filterOpen==='property'?'property-filter':undefined}
+            onClick={()=>setFilterOpen(filterOpen==='property'?undefined:'property')}><Tags/><span>Eigenschaften</span></Button>
+          <Button className="secondary advanced-toggle" aria-label="Weitere Filter" data-active={!!advanced} aria-expanded={filterOpen==='advanced'}
+            aria-controls={filterOpen==='advanced'?'advanced-filter':undefined} onClick={()=>setFilterOpen(filterOpen==='advanced'?undefined:'advanced')}>
+            <SlidersHorizontal/><span>Weitere<span className="filter-suffix"> Filter</span></span>
+          </Button>
         </div>}
       </div>
       {!trash&&filterOpen==='property'&&<PropertyFilter active={property} change={applyFilter} close={()=>closeFilter('property')}/>}
       {!trash&&filterOpen==='maven'&&<MavenFilter active={maven} change={applyMaven} close={()=>closeFilter('maven')}/>}
+      {!trash&&filterOpen==='advanced'&&<AdvancedSearch active={advanced} folder={path} change={applyAdvanced} close={()=>closeFilter('advanced')}/>}
+      {!trash&&advanced&&<AdvancedCriteria active={advanced} change={applyAdvanced}/>}
       {!trash&&maven&&<MavenCriteria active={maven} change={applyMaven}/>}
       {!trash&&property&&<div className="property-applied">
         <Button aria-label="Eigenschaftsfilter entfernen" onClick={()=>applyFilter()}>
@@ -374,7 +392,7 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
         {!trash&&!modules&&<RepositoryTree {...locationProps} open={open} repositories={info.repositories} folders={folders} note={treeNote}/>}
         <div className="file-pane">
           {!trash&&<div className="file-context">{searching?<div className="search-status"><div><strong>Suche in {repo||'allen Repositories'}</strong>
-            {path&&!modules&&<p className="hint">Alle Ordner durchsucht. Zurück zu <Button className="restore-folder" onClick={reset}><FolderOpen/>{path}</Button></p>}</div>
+            {path&&!modules&&<p className="hint">{advanced?.folder?'Mit Unterordnern.':'Alle Ordner durchsucht.'} Zurück zu <Button className="restore-folder" onClick={reset}><FolderOpen/>{path}</Button></p>}</div>
             <Button className="secondary" onClick={reset}><X/>Suche leeren</Button></div>:
             modules?<strong className="file-location-title">{repo||'Alle Repositories'}</strong>:
             repo?<Breadcrumbs {...locationProps}/>:<strong className="file-location-title">Dateibestand</strong>}

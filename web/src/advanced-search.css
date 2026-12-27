@@ -1,0 +1,114 @@
+/* Die drei Filter teilen sich eine Leiste, auch bei ausgeblendetem Ordnerbaum. */
+.explorer .file-filter-buttons.with-advanced {
+  display:flex;
+  gap:0;
+}
+.explorer .file-filter-buttons.with-advanced .secondary {
+  position:relative;
+  gap:7px;
+  padding-inline:11px;
+  border-radius:0;
+}
+.explorer .with-advanced .secondary:first-child {border-radius:6px 0 0 6px}
+.explorer .with-advanced .secondary:last-child {border-radius:0 6px 6px 0}
+.explorer .with-advanced .secondary + .secondary {margin-left:-1px}
+.explorer .with-advanced [data-active=true] {z-index:1}
+.explorer .with-advanced [aria-expanded=true] {z-index:2;box-shadow:inset 0 -2px var(--accent)}
+.explorer .with-advanced .secondary:focus-visible {z-index:3}
+@media(max-width:840px) {
+  .explorer .file-filter-buttons.with-advanced .secondary {padding-inline:7px;gap:5px}
+}
+@media(max-width:705px) {
+  .explorer .file-filter-buttons.with-advanced .secondary {flex:1 0 auto}
+}
+@media(max-width:445px) {
+  .explorer .with-advanced .secondary svg {display:none}
+}
+@media(max-width:375px) {
+  .explorer .with-advanced .filter-suffix {display:none}
+}
+
+/* Dateiname und Ordner sind zwei eigenständige Ziele in der Trefferzeile. */
+@media(min-width:841px) {
+  .explorer :is(.name-btn,.result-folder,.source-link) {min-height:24px;min-width:24px}
+  .explorer .result-folder {margin-top:0}
+}
+
+.advanced-filter {
+  container:advanced / inline-size;
+  padding:15px 16px;
+  background:var(--subtle);
+  border-bottom:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
+.advanced-filter header>div,.advanced-filter footer,.advanced-actions,.advanced-path {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.advanced-filter header>div {flex-wrap:wrap;gap:4px 14px}
+.advanced-filter h2 {font-size:15px;letter-spacing:-.01em}
+.advanced-filter .hint {font-size:12.5px}
+.advanced-fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px 20px;
+  margin-block:14px 16px;
+}
+.advanced-fields :is(input,select) {height:40px;padding:0 10px;font-variant-numeric:tabular-nums}
+.advanced-fields label {margin-bottom:5px}
+.advanced-fields [aria-invalid=true] {border-color:var(--danger)}
+.advanced-error {display:block;margin-top:5px;font-size:12.5px;color:var(--danger)}
+.advanced-path button.secondary {padding-inline:11px}
+.advanced-selects,.advanced-range {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.advanced-selects {grid-column:1/-1;gap:12px 20px}
+.advanced-filter fieldset {min-width:0;margin:0;padding:0;border:0}
+.advanced-filter legend {padding:0;font-size:13px;font-weight:600}
+.advanced-range {margin-top:5px}
+.advanced-range label {color:var(--muted);font-size:12px;font-weight:500}
+.advanced-dates .advanced-range {grid-template-columns:repeat(2,minmax(0,1fr))}
+.advanced-sizes .advanced-range {grid-template-columns:repeat(2,minmax(0,1fr)) minmax(84px,24%)}
+.advanced-filter footer {
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+}
+.advanced-filter footer p {flex:1;min-width:min(100%,250px)}
+.advanced-actions {margin-left:auto}
+.advanced-applied.property-applied {flex-wrap:wrap;gap:8px;padding:10px 16px}
+.advanced-applied.property-applied button {background:var(--tint)}
+.advanced-applied.property-applied button:hover {text-decoration:underline;text-underline-offset:3px}
+.advanced-applied.property-applied .remove-advanced {background:transparent;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:840px) {
+  .advanced-filter,.property-applied.advanced-applied {padding-inline:12px}
+  .advanced-fields :is(input,select) {height:44px;font-size:16px}
+}
+@container advanced (max-width:679px) {
+  .advanced-fields {grid-template-columns:minmax(0,1fr)}
+  .advanced-selects {column-gap:10px}
+}
+@container advanced (max-width:535px) {
+  .advanced-fields {gap:12px}
+  .advanced-selects {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .advanced-selects>div:last-child {grid-column:1/-1}
+  .advanced-path button.secondary {width:44px;padding:0}
+  .advanced-path button span {display:none}
+  .advanced-filter footer {gap:12px}
+  .advanced-actions {width:100%}
+  .advanced-actions :is(.primary,.secondary) {flex:1 0 auto;padding-inline:8px}
+}
+@container advanced (max-width:365px) {
+  .advanced-fields :is(input,select) {padding-inline:6px}
+  .advanced-sizes .advanced-range {gap:6px;grid-template-columns:repeat(2,minmax(0,1fr)) 75px}
+  .advanced-dates .advanced-range {gap:6px}
+  .advanced-dates input {padding-inline:3px}
+}
+@container advanced (max-width:259px) {
+  .advanced-dates .advanced-range {grid-template-columns:minmax(0,1fr)}
+}

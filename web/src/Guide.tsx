@@ -161,6 +161,9 @@ export function Guide({mode,page,destinations,info,close,password}:GuideProps){
   if(help?page==='artifacts':text&&match('Maven-Filter Koordinaten groupId artifactId Version Classifier Dateiendung vergleichen')){
     actions.push({name:'Maven-Filter öffnen',description:'Nach Koordinaten oder Teilen davon suchen',icon:PackageSearch,target:'#artifacts?filter=maven'})
   }
+  if(help?page==='artifacts':text&&match('Weitere Filter Erweiterte Suche Ordner Dateiname Größe Zeitraum Remote-Cache Releases Snapshots Sortierung')){
+    actions.push({name:'Weitere Filter öffnen',description:'Nach Ordner, Dateiname, Quelle, Zeitraum und Größe suchen',icon:PackageSearch,target:'#artifacts?filter=advanced'})
+  }
   if(help?page==='artifacts':text&&match('Maven-Module Modul Explorer Versionen Quellen Repository')){
     actions.push({name:'Maven-Module öffnen',description:'Versionen und physische Repositories je Modul ansehen',icon:PackageSearch,target:'#artifacts?view=modules'})
   }
@@ -194,7 +197,7 @@ export function Guide({mode,page,destinations,info,close,password}:GuideProps){
   }
   return <Dialog title={help?'Hilfe · '+destinations.find(d=>d.id===page)?.label:'Suchen und öffnen'} close={close} wide>
     {help?<div className="guide-tip"><h3>{guide[page][0]}</h3><p>{guide[page][1]}</p>
-      {page==='artifacts'&&<p>Für die direkte Suche genügt etwa <code>org.slf4j:slf4j-api</code>. Unter „Maven-Module“ siehst du die Quellen je Version. Wähle zum Vergleichen die Basisdatei und öffne „Weitere Versionen“. Mit „Auswirkungen prüfen“ siehst du vor einer Änderung, welche Projekte die Version verwenden könnten. Wähle dazu bis zu sechs Projekt-POMs und bei Bedarf Maven-Profile aus.</p>}
+      {page==='artifacts'&&<p>Für die direkte Suche genügt etwa <code>org.slf4j:slf4j-api</code>. Unter „Weitere Filter“ grenzt du etwa den Ordner, die Dateigröße und den Speicherzeitraum ein. Unter „Maven-Module“ siehst du die Quellen je Version. Wähle zum Vergleichen die Basisdatei und öffne „Weitere Versionen“. Mit „Auswirkungen prüfen“ siehst du vor einer Änderung, welche Projekte die Version verwenden könnten. Wähle dazu bis zu sechs Projekt-POMs und bei Bedarf Maven-Profile aus.</p>}
       {page==='repositories'&&info.role==='admin'&&<p>Öffne „Bearbeiten“ und dann „Auswirkungen prüfen“. Gib einen Maven-Pfad ein, um die Quelle vor und nach deiner Änderung anhand des lokalen Bestands zu vergleichen.</p>}
       {page==='storage'&&info.role==='admin'&&<p>Plane die Integritätsprüfung täglich oder wöchentlich in Serverzeit. Im Verlauf bleiben die letzten 30 beendeten Prüfungen zum Lesen verfügbar. Eine Reparatur aus einer Sicherung ist nur aus dem aktuellen, vollständig abgeschlossenen Bericht möglich und gilt für alle Verweise auf das Objekt.</p>}
     </div>:

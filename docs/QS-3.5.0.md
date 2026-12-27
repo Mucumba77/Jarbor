@@ -1,6 +1,6 @@
 # Jarbor 3.5.0 · Prüfbericht zum Modul-Explorer
 
-[Bedienung und API](Modul-Explorer.md) · [OpenAPI](OpenAPI-3.5.json) · [Prüfsummen](../release/SHA256SUMS.txt) · [Roadmap](Roadmap.md)
+[Bedienung und API](Modul-Explorer.md) · [OpenAPI](OpenAPI-3.5.json) · [Prüfsummen](../release/SHA256SUMS-3.5.0.txt) · [Roadmap](Roadmap.md)
 
 **Lokaler Teststand.** Die Ergebnisse beziehen sich auf isolierte Testinstanzen. Die [Betriebsabnahme aus 3.4](QS-3.4.0.md#linux) bleibt offen. Die Archive sind unsignierte Testpakete. Für die Installations- und Updateprüfungen wurde die Prüfsummenliste mit temporären Ed25519-Testschlüsseln signiert.
 

@@ -1,4 +1,4 @@
-# Jarbor 3.5 · Maven-Module
+# Jarbor 3.6 · Maven-Module
 
 ## Ein Modul finden
 
@@ -19,7 +19,7 @@ Bei virtuellen Repositories erscheinen die sichtbaren physischen Kandidaten. Wel
 
 ## HTTP-Schnittstelle
 
-`GET /api/v1/artifacts/modules` akzeptiert die [Filter der Dateisuche](Maven-Suche-API.md) einschließlich `mainPom`. Die Antwort enthält `total` vor der Seitenauswahl und `items`. Standard sind `offset=0` und `limit=50`, höchstens 200 Einträge pro Seite. Die Reihenfolge ist absteigend nach letzter Speicherung, dann aufsteigend nach Group-ID und Artifact-ID bzw. Version und Repository. Jede Anfrage liest einen konsistenten Datenstand. Zwischen zwei Seiten können sich Bestand und Berechtigungen ändern.
+`GET /api/v1/artifacts/modules` akzeptiert die [Filter der Dateisuche](Maven-Suche-API.md) einschließlich `mainPom`. Die Antwort enthält `total` vor der Seitenauswahl und `items`. Standard sind `offset=0` und `limit=50`, höchstens 200 Einträge pro Seite. Die Standardreihenfolge ist absteigend nach letzter Speicherung, dann aufsteigend nach Group-ID und Artifact-ID bzw. Version und Repository. Jede Anfrage liest einen konsistenten Datenstand. Zwischen zwei Seiten können sich Bestand und Berechtigungen ändern.
 
 | Anfrage | Inhalt je Treffer |
 | --- | --- |
@@ -28,4 +28,4 @@ Bei virtuellen Repositories erscheinen die sichtbaren physischen Kandidaten. Wel
 
 `moduleGroup` und `moduleArtifact` immer gemeinsam übergeben. Die zusätzliche Auswahl ist exakt und berücksichtigt Groß- und Kleinschreibung. Für dieselbe Ergebnismenge alle ursprünglichen Filter erneut senden. Ungültige, unbekannte oder doppelte Parameter führen zu HTTP 400. Eine gültige Auswahl ohne lesbare Treffer liefert eine leere Liste.
 
-[OpenAPI 3.5](OpenAPI-3.5.json) · [Moduldateien](Moduldateien-API.md) · [Versionsvergleich](Versionsvergleich-API.md)
+[Erweiterte Suche](Erweiterte-Suche.md) · [OpenAPI 3.6](OpenAPI-3.6.json) · [Moduldateien](Moduldateien-API.md) · [Versionsvergleich](Versionsvergleich-API.md)

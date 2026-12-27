@@ -1,6 +1,6 @@
 # Jarbor · Produktroadmap
 
-**Stand 3.5.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.5](QS-3.5.0.md)
+**Stand 3.6.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.6](QS-3.6.0.md)
 
 Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
 
@@ -32,6 +32,8 @@ In **3.4** ergänzt die [Betriebsabnahme](Betriebsabnahme.md) die Anleitungen un
 
 In **3.5** gruppiert der [Modul-Explorer](Modul-Explorer.md) die sichtbaren Maven-Treffer nach Group-ID und Artifact-ID. Pro Version und physischer Quelle führen die Treffer zu Details, Ordner und Vergleich. Die Dateisuche und die Modulansicht teilen sich die Filter.
 
+In **3.6** erweitert die [Suche](Erweiterte-Suche.md) beide Artefaktansichten um Ordner, Dateiname, lokale oder zwischengespeicherte Quellen, Releases und Snapshots, UTC-Kalendertage und Größenbereiche. Die Reihenfolge lässt sich nach Speicherzeit oder Name ändern.
+
 ## Stand der Abnahme
 
 Seit **3.0** sind [Firmenanmeldung und geschützte Releases](Teamfreigabe-API.md) optional verfügbar. Die technische Umsetzung ist lokal prüfbar. Die Freigabe für den Produktivbetrieb bleibt von der Betriebsabnahme abhängig.
@@ -48,6 +50,7 @@ Seit **3.0** sind [Firmenanmeldung und geschützte Releases](Teamfreigabe-API.md
 | **3.3 · Wartung** | [Zeitpläne, Bereinigung und Verlauf](QS-3.3.0.md) mit Neustart und Update. | Zeitfenster und Aufbewahrung unter realer Last prüfen. |
 | **3.4 · Betriebsabnahme** | [Signierte Updates, Wiederanlauf, Last und Dienstprüfung](QS-3.4.0.md) mit Protokollvorlage. | Auf den Zielsystemen mit eigenen Betriebszielen, Freigabeschlüssel, repräsentativem Datenbestand und Dauerlast abnehmen. |
 | **3.5 · Artefakt-Explorer** | [Maven-Module, Versionen und physische Quellen](QS-3.5.0.md) mit pfadbeschränktem Zugriff. | Den [API-Vertrag](OpenAPI-3.5.json) und das Verhalten bei großen Beständen auch mit dem eigenen Katalog prüfen. |
+| **3.6 · Erweiterte Suche** | [Filter kombinieren und Treffer sortieren](QS-3.6.0.md). | Mit dem eigenen Katalog die [Suchkriterien](OpenAPI-3.6.json), Rechte und Laufzeiten für die häufigsten Abfragen prüfen. |
 
 Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Änderungen der Oberfläche kommen Design, UI/UX, Tastaturbedienung und Tests bei kleinen Fensterbreiten hinzu. Eine manuelle Kontrast- und Screenreaderprüfung bleibt offen.
 
@@ -59,7 +62,6 @@ Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Ä
 
 | Version | Schwerpunkt |
 | --- | --- |
-| 3.6 | Erweiterte Suche |
 | 3.7 | Abhängigkeitsgraphen und Versionskonflikte |
 | 3.8–3.9 | Entwicklerportal, CLI und weitere nachgewiesene Artifactory-Kompatibilität |
 

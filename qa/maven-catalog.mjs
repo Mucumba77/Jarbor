@@ -80,6 +80,15 @@ try{
   assert.equal(detail.total,1)
   assert.equal(detail.items[0].path,path(1234))
   console.log(count,'Module über alle Ergebnisseiten vollständig und ohne Duplikate')
+  const narrow=new URLSearchParams({repo,kind:'release',source:'local',folder:prefix,fileName:'MOD-1',
+    sort:'name',minBytes:'1',maxBytes:'100',offset:'990',limit:'20'})
+  for(const endpoint of ['artifacts','artifacts/modules']){
+    const page=await request(api+endpoint+'?'+narrow)
+    assert.equal(page.total,1000)
+    assert.deepEqual(page.items.map(row=>row.artifactId??row.path.split('/').at(-3)),
+      Array.from({length:10},(_,i)=>name(1990+i)))
+  }
+  console.log('Kombinierte Filter und letzte Namensseite aus 1000 Treffern in beiden Ansichten OK')
   if(process.env.DEPOT_QA_PREVIEW_CATALOG==='1'){
     const groups=Array.from({length:12},(_,i)=>repo+'-group-'+i)
     for(const key of groups)await request(api+'repositories','POST',201,{key,type:'virtual',members:[repo]})
