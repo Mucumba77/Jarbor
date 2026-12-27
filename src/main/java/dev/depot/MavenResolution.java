@@ -88,7 +88,7 @@ class MavenResolution {
         return new Request(Catalog.json.convertValue(node.get("target"),Ref.class),
                 Catalog.json.convertValue(node.get("project"),Ref.class),List.copyOf(ids),scope,values);
     }
-    private Storage.Item selected(Access.User user,Ref ref){
+    Storage.Item selected(Access.User user,Ref ref){
         user.rights().requireVisible(ref.repo());
         var repo=c.get(ref.repo());
         require(!repo.virtual(),"Bitte die physische Quelle auswählen.");
@@ -107,13 +107,44 @@ class MavenResolution {
         var mv=MavenCoordinates.of(project.path());
         require(target!=null&&mv!=null&&mv.extension().equals("pom")&&mv.classifier().isEmpty(),
                 "Maven-Datei und Haupt-POM auswählen.");
+        return withSlot(()->evaluate(request,project,target,user.rights(),new Run()));
+    }
+
+    <T> T withSlot(java.util.function.Supplier<T> action){
         if(!slots.tryAcquire())throw new ResponseStatusException(TOO_MANY_REQUESTS,"Maven-Prüfungen belegt. Bitte erneut versuchen.");
+        try{return action.get();}finally{slots.release();}
+    }
+
+    /** One request, at most one live Maven process. Cancellation can race with process startup. */
+    static final class Run {
+        private final long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(60);
+        private boolean cancelled;
+        private Process current;
+        synchronized void cancel(){
+            cancelled=true;
+            if(current!=null)current.destroyForcibly();
+        }
+        synchronized void check(){
+            if(cancelled || Thread.currentThread().isInterrupted())
+                throw new ResponseStatusException(CONFLICT,"Prüfung abgebrochen. Die Auswirkungen sind offen.");
+        }
+        synchronized void attach(Process process){
+            current=process;
+            if(cancelled)process.destroyForcibly();
+        }
+        synchronized void detach(){current=null;}
+        long remaining(){return deadline-System.nanoTime();}
+    }
+
+    Report evaluate(Request request,Storage.Item project,MavenCoordinates target,Rights rights,Run control){
+        control.check();
+        if(control.remaining()<=0)return Report.failed("Zeitlimit erreicht. Bitte weniger Projekte auswählen.");
         try{
             var input=new Input(target,request.target().path(),document(project),request.profiles(),request.scope(),request.properties());
-            return run(input,user.rights());
+            return run(input,rights,control);
         }catch(IOException e){
             return Report.failed("Die POM ist nicht lesbar oder die isolierte Maven-Prüfung wurde abgebrochen.");
-        }finally{slots.release();}
+        }
     }
 
     private Document document(Storage.Item item)throws IOException{
@@ -176,7 +207,7 @@ class MavenResolution {
         }
         return Report.failed("Suchgrenze für POMs erreicht. Bitte ein kleineres Teilprojekt wählen.");
     }
-    private Report run(Input input,Rights rights)throws IOException{
+    private Report run(Input input,Rights rights,Run control)throws IOException{
         String exe=System.getProperty("os.name").startsWith("Windows")?"java.exe":"java";
         String java=Path.of(System.getProperty("java.home"),"bin",exe).toString();
         var command=new ArrayList<>(List.of(java,"-Xmx192m","-XX:+ExitOnOutOfMemoryError","-XX:ActiveProcessorCount=2"));
@@ -188,15 +219,21 @@ class MavenResolution {
         command.add("--maven-model");
         var builder=new ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.DISCARD);
         builder.environment().keySet().removeIf(k->!k.equalsIgnoreCase("SystemRoot"));
+        control.check();
         Process worker=builder.start();
+        control.attach(worker);
         var timer=Thread.startVirtualThread(()->{
-            try{if(!worker.waitFor(30,TimeUnit.SECONDS))worker.destroyForcibly();}
+            try{
+                long timeout=Math.min(TimeUnit.SECONDS.toNanos(30),control.remaining());
+                if(!worker.waitFor(timeout,TimeUnit.NANOSECONDS))worker.destroyForcibly();
+            }
             catch(InterruptedException ignored){Thread.currentThread().interrupt();}
         });
         try(var in=new DataInputStream(worker.getInputStream());var out=new DataOutputStream(worker.getOutputStream())){
             send(out,input);
             return exchange(in,out,input.project().bytes().length,key->lookup(key,rights,input.project().pom().repo()));
         }finally{
+            control.detach();
             worker.destroyForcibly();
             timer.interrupt();
         }

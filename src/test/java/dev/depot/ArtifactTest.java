@@ -46,12 +46,12 @@ class ArtifactTest {
     }
 
     @Test void wholeVersionPreservesEveryPath(){
-        var move=new ArtifactOperations.Request("move","libs",JAR,"version","other",JAR,null);
+        var move=new ArtifactOperations.Request("move","libs",JAR,"version","other",JAR,null,null);
         assertTrue(move.removes());
         assertTrue(move.transfers());
         String pom=JAR.replace(".jar",".pom");
         assertEquals(pom,move.destination(pom));
-        var copy=new ArtifactOperations.Request("copy","libs",JAR,"file","other","renamed.jar",null);
+        var copy=new ArtifactOperations.Request("copy","libs",JAR,"file","other","renamed.jar",null,null);
         assertEquals("renamed.jar",copy.destination(JAR));
         assertFalse(copy.removes());
     }

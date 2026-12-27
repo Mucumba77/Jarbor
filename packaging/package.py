@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'release'
-NAME = 'Jarbor-2.7.0'
+NAME = 'Jarbor-2.8.0'
 JRE = 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/'
 PG = 'https://repo.maven.apache.org/maven2/io/zonky/test/postgres/'
 JRE_HASH = {

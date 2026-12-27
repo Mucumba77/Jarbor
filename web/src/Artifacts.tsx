@@ -1,100 +1,18 @@
-import { useState, useEffect, useRef, Fragment, type FormEvent } from 'react'
+import { useState, useEffect, lazy, useRef, Fragment, Suspense } from 'react'
 import { Cable, ChevronLeft, ChevronRight, CircleCheck, FileBox, FileCode2, Folder, FolderOpen, FolderTree, GitCompareArrows, ListFilter, Package, Search, Tags, Trash2, Upload, Undo2, X } from 'lucide-react'
-import { type Artifact, type ArtifactPage, type MavenCoordinates, type Repo, type TreeEntry, type TreePage, type TrashEntry, type TrashPage, artifactUrl, message, validPath } from './api'
-import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, IconButton, SearchBox, bytes, date, number, policyNames, repoIcons, type Workspace } from './shared'
+import { type Artifact, type ArtifactPage, type Repo, type TreeEntry, type TreePage, type TrashEntry, type TrashPage, artifactUrl, message, validPath } from './api'
+import { Button, CopyButton, Dialog, Empty, ErrorNote, Heading, IconButton, SearchBox, bytes, date, number, repoIcons, type Workspace } from './shared'
 import { ArtifactDialog, RestoreDialog } from './ArtifactActions'
 import { PropertyFilter, type PropertyQuery } from './ArtifactProperties'
 import { MavenCriteria, MavenFilter, type MavenQuery } from './MavenArtifacts'
 import './artifacts.css'
 import './artifact-experience.css'
 
-const extensionOf=(name:string)=>['tar.bz2','tar.gz','tar.xz','jar.asc','pom.asc'].find(ext=>name.endsWith('.'+ext))
-  ??(name.includes('.')?name.split('.').at(-1)!:'')
-
-function mavenPath(m:MavenCoordinates){
-  const {groupId,artifactId,version,classifier,extension}=m
-  const segment=(value:string)=>validPath(value)&&!value.includes('/')
-  if(!groupId.split('.').every(segment)||!segment(artifactId)||!segment(version)||
-     (classifier&&!segment(classifier))||!segment(extension)||extension.startsWith('.')) return ''
-  return groupId.replaceAll('.','/')+'/'+artifactId+'/'+version+'/'+artifactId+'-'+version+(classifier?'-'+classifier:'')+'.'+extension
-}
-
-type ArtifactDialogProps = {workspace:Workspace,close:()=>void}
-function UploadForm({workspace:{api,info,refresh,notify},close,initial,folder,finished,local}:ArtifactDialogProps & {
-  initial:string,folder:string,finished:(repo:string,path:string)=>void,local:Repo[]
-}){
-  const [repo,choose]=useState(local.find(r=>r.key===initial)?.key || local[0].key)
-  const target=local.find(r=>r.key===repo)
-  const allowed=!!target
-  const [file,setFile]=useState<File|null>(null)
-  const [customPath,setPath]=useState<string>()
-  const [guided,guide]=useState(false)
-  const [coords,setCoords]=useState({groupId:'',artifactId:'',version:'',classifier:'',extension:''})
-  const prefix=repo===initial&&folder?folder+'/':''
-  const path=guided?mavenPath(coords):customPath??(file?prefix+file.name:'')
-  const [error,setError]=useState('')
-  const [task,track]=useState<AbortController|null>(null)
-  const submit=async(e:FormEvent)=>{
-    e.preventDefault()
-    if(!file || task || !allowed) return
-    if(guided&&!path) return setError('Prüfe die Maven-Koordinaten. Verwende keine Schrägstriche oder Leerzeichen. Gib die Dateiendung ohne führenden Punkt an.')
-    if(!validPath(path)) return setError('Der Zielpfad darf nur Buchstaben A–Z, Ziffern und _ + @ . ~ - / enthalten. Leere und relative Segmente sind unzulässig.')
-    if(file.size>1024**3 || (path.split('/').at(-1)==='maven-metadata.xml' && file.size>4*1024**2)) return setError('Die Datei überschreitet das Größenlimit.')
-    const job=new AbortController()
-    track(job)
-    setError('')
-    try{
-      await api.upload(repo,path,file,job.signal)
-      notify('Datei hochgeladen.')
-      refresh()
-      finished(repo,path)
-      close()
-    }catch(error){setError(job.signal.aborted?'Upload abgebrochen. Bitte überprüfe den Zielpfad.':message(error))}
-    finally{track(null)}
-  }
-  const coordinate=(key:keyof typeof coords,label:string,example:string)=><label>{label}
-    <input required={key!=='classifier'} disabled={!!task} value={coords[key]} placeholder={example} autoCapitalize="none" spellCheck={false}
-      onChange={e=>setCoords({...coords,[key]:e.target.value})}/>
-  </label>
-  return <Dialog wide title="Datei hochladen" locked={!!task} close={close}>
-    <form className="stack upload-file" onSubmit={submit} onChange={()=>setError('')}>
-      <label>Lokales Repository<select required disabled={!!task} value={allowed?repo:''} onChange={e=>choose(e.target.value)}>
-        {!allowed&&<option value="" disabled>Neues Ziel auswählen</option>}
-        {local.map(r=><option key={r.key} value={r.key}>{r.key} · {policyNames[r.policy]}</option>)}
-      </select></label>
-      <label>Datei<input type="file" required disabled={!!task} onChange={e=>{
-        const next=e.target.files?.[0] || null
-        if(!path) setPath(undefined)
-        if(next) setCoords({...coords,extension:extensionOf(next.name)})
-        setFile(next)
-      }}/><span className="hint">Bis zu 1 GiB je Datei, 4 MiB für maven-metadata.xml.</span></label>
-      <div className="segments" role="group" aria-label="Zielpfad festlegen">
-        <Button aria-pressed={!guided} disabled={!!task} onClick={()=>{guide(false);setError('')}}>Pfad eingeben</Button>
-        <Button aria-pressed={guided} disabled={!!task} onClick={()=>{guide(true);setError('')}}>Aus Maven-Koordinaten</Button>
-      </div>
-      {guided?<div className="upload-coordinates">
-        {coordinate('groupId','groupId','com.firma')}
-        {coordinate('artifactId','artifactId','demo')}
-        {coordinate('version','Version','1.0')}
-        {coordinate('extension','Dateiendung','jar')}
-        {coordinate('classifier','Classifier (optional)','sources')}
-      </div>:<label>Zielpfad mit Dateiname
-        <input disabled={!!task} required value={path} maxLength={1500} placeholder="com/firma/demo/1.0/demo-1.0.jar" onChange={e=>setPath(e.target.value)}/>
-        <span className="hint">Beginne im Repository ohne führenden Schrägstrich, z. B. com/firma/demo/1.0/demo-1.0.jar.</span>
-      </label>}
-      {file&&allowed&&<div className="upload-preview" role="status">
-        <strong>{bytes(file.size)} · Ziel im Repository</strong>
-        {path?<code>{repo}/{path}</code>:<p>{guided?'Ergänze die Koordinaten für den Zielpfad.':'Gib den Zielpfad ein.'}</p>}
-      </div>}
-      {info.role==='scoped'&&<p className="hint">Verwende einen für dein Konto freigegebenen Pfad. Die Berechtigung wird beim Upload geprüft.</p>}
-      <p className="hint">Für eine vollständige Veröffentlichung mit POM und Metadaten nutze Maven oder Gradle.</p>
-      <ErrorNote text={error}/>
-      <footer><Button className="secondary" onClick={()=>task?task.abort():close()}>Abbrechen</Button>
-        <Button type="submit" className="primary" disabled={!allowed} busy={!!task}>Hochladen</Button>
-      </footer>
-    </form>
+const UploadForm=lazy(()=>import('./UploadForm').catch(()=>({
+  default:({close}:{close:()=>void})=><Dialog title="Datei hochladen" close={close}>
+    <ErrorNote text="Das Uploadformular konnte nicht geladen werden. Lade die Seite neu."/>
   </Dialog>
-}
+})))
 
 
 type LocationProps = {
@@ -453,7 +371,9 @@ function ArtifactBrowser(workspace:Workspace & {entry:number}){
     </section>
     {selected&&<ArtifactDialog workspace={workspace} item={selected} versions={selected.versions} close={()=>select(null)} finished={finished}/>}
     {removed&&<RestoreDialog workspace={workspace} item={removed} close={()=>restore(null)} finished={finished}/>}
-    {upload&&local.length>0&&<UploadForm workspace={workspace} local={local} initial={repo} folder={browsing?path:''} close={()=>showUpload(false)}
-      finished={(key,path)=>{reset();go(key,path.split('/').slice(0,-1).join('/'));setUploaded({repo:key,path})}}/>}
+    {upload&&local.length>0&&<Suspense fallback={<Dialog title="Datei hochladen" close={()=>showUpload(false)}><p role="status">Formular wird geladen …</p></Dialog>}>
+      <UploadForm workspace={workspace} local={local} initial={repo} folder={browsing?path:''} close={()=>showUpload(false)}
+        finished={(key,path)=>{reset();go(key,path.split('/').slice(0,-1).join('/'));setUploaded({repo:key,path})}}/>
+    </Suspense>}
   </>
 }

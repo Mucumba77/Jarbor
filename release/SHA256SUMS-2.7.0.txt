@@ -1,0 +1,2 @@
+c77e5e522e4b036dd1884fabbeeb5d01aab1a7c28ba62851aa6214ff11262a17  Jarbor-2.7.0-windows-x64.zip
+897f6177737d6a9302a5d43ce82ab8a9fef34221fbbe4927ca818f086471c9bd  Jarbor-2.7.0-linux-x64.tar.gz

@@ -2,6 +2,8 @@
 
 [Anleitung](../README.md) · [Verwendungsanalyse](Verwendungsanalyse-API.md) · [OpenAPI](OpenAPI-2.5.json) · [Prüfbericht](QS-2.5.0.md)
 
+Seit Jarbor 2.8 lassen sich [mehrere Projekte gemeinsam prüfen](Auswirkungsanalyse-API.md). Die Einzelprüfung und die bestehenden Verweislisten bleiben verfügbar.
+
 ## Welche Version verwendet das Hafenportal?
 
 In diesem Beispiel möchtest du die JAR `seekarten-1.8.2.jar` ablösen. Das Hafenportal bindet den Routenplaner ein. Der Routenplaner fordert die Seekarten in Version 1.8.2 an. Für den Flottenbetrieb gilt zusätzlich eine zentrale Versionsvorgabe.

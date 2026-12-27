@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 const dir=await mkdtemp(join(tmpdir(),'jarbor-sign-test-'))
 const tool=fileURLToPath(new URL('../packaging/release-signature.mjs',import.meta.url))
-const version='2.7.0', win='Jarbor-'+version+'-windows-x64.zip'
+const version='2.8.0', win='Jarbor-'+version+'-windows-x64.zip'
 const run=(action,name,release=version)=>execFileSync(process.execPath,[tool,action,dir,release,join(dir,name)],{stdio:'pipe'})
 try{
   for(const name of ['SHA256SUMS.txt',win,'Jarbor-'+version+'-linux-x64.tar.gz'])
@@ -22,7 +22,7 @@ try{
   assert.throws(()=>run('sign','secret'))
   run('verify','public')
   assert.throws(()=>run('verify','other'),/Signatur der Prüfsummen ungültig/)
-  assert.throws(()=>run('verify','public','2.6.0'))
+  assert.throws(()=>run('verify','public','2.7.0'))
   const manifest=join(dir,'SHA256SUMS.txt'), original=await readFile(manifest)
   await appendFile(manifest,' ')
   assert.throws(()=>run('verify','public'),/Signatur der Prüfsummen ungültig/)

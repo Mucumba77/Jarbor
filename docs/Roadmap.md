@@ -1,6 +1,6 @@
 # Jarbor · Produktroadmap
 
-**Stand 2.7.0** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 2.7](QS-2.7.0.md)
+**Stand 2.8.0** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 2.8](QS-2.8.0.md)
 
 Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
 
@@ -20,7 +20,7 @@ Die Auflösung in 2.5 nutzt lesbare POMs einschließlich bereits gespeicherter R
 
 Seit **2.6** heißt das Produkt Jarbor. In **2.7** beschleunigen neue Indizes die Maven-Suche. Unter [Monitoring → Leistung](Monitoring-API.md) lässt sich die POM-Auswertung pausieren und fortsetzen. Cachetreffer und langsame Abrufe führen zur historischen Diagnose.
 
-## Stand der Abnahme und Reihenfolge ab 2.8
+## Stand der Abnahme und Reihenfolge ab 2.9
 
 Die folgenden Versionsnummern sind ein Planungsvorschlag. Das ursprüngliche Konzept legt keine Termine oder Versionsnummern für diese Arbeiten fest.
 
@@ -28,8 +28,8 @@ Die folgenden Versionsnummern sind ein Planungsvorschlag. Das ursprüngliche Kon
 | --- | --- | --- |
 | **2.6 · Jarbor und Betriebsabnahme** | Die Pakete heißen Jarbor. Die neue Oberfläche und der kompatible Wechsel von Depot sind umgesetzt. Die vollständige [Betriebsabnahme](QS-2.6.0.md) bleibt offen. | [Dienstabnahme](Serverbetrieb-API.md) auf Windows und Linux mit systemd samt Rechnerneustart, Update, Rücksicherung und Testbuild mit eingeschränkten Rechten. Wiederanlaufzeit und möglichen Datenverlust messen und mit den Betriebszielen vergleichen. Signaturen und Herkunft der Pakete vor externer Verteilung prüfen. |
 | **2.7 · Große Bestände** | [Lokale QS für Suche, POM-Index und parallele Downloads](QS-2.7.0.md) bestanden. Messungen mit realen Beständen und Langzeittest stehen aus. | Indizierung unterbrechen und fortsetzen. Suchzeiten für GAV, Fragmente und Rechtefilter am repräsentativen Bestand dokumentieren. Bei 50 gleichzeitigen Anfragen auf dieselbe neue Release-Datei nur einen Abruf an der gesunden Quelle messen. Abbrüche dürfen keine Teildateien hinterlassen. |
-| **2.8 · Auswirkungen einer Änderung** | Vor dem Ersetzen, Verschieben oder Löschen sehen, welche Projekte betroffen sein könnten. | Mehrere ausgewählte Projekt-POMs mit Profilen prüfen. Berechnete Treffer, Build-Nachweise und offene Fälle getrennt ausweisen. Bei fehlenden POMs, beschränkten Rechten oder abgebrochenen Prüfungen keine Entwarnung geben. |
-| **2.9 · Schnittstellen und Automatisierung** | Vorhandene CI-Pipelines gezielt anbinden. | Pflichtaufrufe und Referenzversion für Artifactory festlegen. Status, Header, Nutzdaten und Auswirkungen vergleichen. [OpenAPI](OpenAPI-2.7.json) für die benötigten Routen ergänzen. Signierte Webhooks mit Ereignis-ID und wiederholbarer Zustellung testen. |
+| **2.8 · Auswirkungen einer Änderung** | [Auswirkungsanalyse](Auswirkungsanalyse-API.md) für bis zu sechs auswählbare Projekte vor dem Ersetzen, Verschieben oder Löschen. [Prüfbericht](QS-2.8.0.md). | Mehrere ausgewählte Projekt-POMs mit Profilen prüfen. Berechnete Treffer, Build-Nachweise und offene Fälle getrennt ausweisen. Bei fehlenden POMs, beschränkten Rechten oder abgebrochenen Prüfungen keine Entwarnung geben. |
+| **2.9 · Schnittstellen und Automatisierung** | Vorhandene CI-Pipelines gezielt anbinden. | Pflichtaufrufe und Referenzversion für Artifactory festlegen. Status, Header, Nutzdaten und Auswirkungen vergleichen. [OpenAPI](OpenAPI-2.8.json) für die benötigten Routen ergänzen. Signierte Webhooks mit Ereignis-ID und wiederholbarer Zustellung testen. |
 | **3.0 · Freigabe für den Teambetrieb** | Releases mit nachvollziehbaren Regeln und Identitäten freigeben. | Firmenanmeldung über OIDC, Zuordnung von Gruppen und Rechteentzug prüfen. Scannerbefunde zu Schwachstellen und Lizenzen an Prüfsummen binden. Freigabe und Sperre derselben Binärdatei ohne Neubau mit Testprojekten nachweisen. Die Betriebsabnahme aus 2.6 und 2.7 muss bestanden sein. |
 
 Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Änderungen der Oberfläche kommen Design, UI/UX, Tastaturbedienung und Tests bei kleinen Fensterbreiten hinzu. Eine manuelle Kontrast- und Screenreaderprüfung bleibt offen.

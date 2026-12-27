@@ -2,6 +2,8 @@
 
 [Anleitung](../README.md) · [Buildberichte](Build-API.md) · [POM-Quelltext](POM-Quelltext-API.md) · [Maven-Auflösung](Maven-Aufloesung-API.md) · [OpenAPI](OpenAPI-2.5.json) · [Prüfbericht](QS-2.5.0.md)
 
+Seit Jarbor 2.8 lassen sich [mehrere Projekte gemeinsam prüfen](Auswirkungsanalyse-API.md). Die Einzelprüfung und die bestehenden Verweislisten bleiben verfügbar.
+
 ## Eine Version ablösen
 
 Öffne unter **Artefakte** die tatsächlich verteilte Datei, zum Beispiel `seekarten-1.8.2.jar`, und wähle **Verwendung prüfen**. Bei einer Modulversion mit mehreren Dateien kann die JAR andere Verwender haben als die POM oder die Test-JAR.

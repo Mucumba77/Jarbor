@@ -1,8 +1,18 @@
-# Jarbor 2.7.0
+# Jarbor 2.8.0
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Nur der Abruf externer Abhängigkeiten erfordert Internetzugriff.
 
-## Neu in 2.7
+## Neu in 2.8
+
+**Welche Projekte könnten von einer Änderung betroffen sein?** Öffne unter **Artefakte** die betroffene Maven-Datei und wähle **Auswirkungen prüfen**. Wähle bis zu sechs Projekt-POMs. Nach **Auswahl prüfen** siehst du die berechneten Treffer, Buildberichte zur konkreten Datei und die Projekte, deren Auflösung offenbleibt. Du kannst dieselbe Auswahl mit anderen Profilen, Maven-Properties oder einem anderen Scope erneut prüfen.
+
+- Der Einstieg ist auch vor dem Verschieben und Löschen sowie beim Ersetzen eines vorhandenen Snapshots im Browser verfügbar. Bei einer ganzen Version bezieht sich die Analyse nur auf die geöffnete Datei.
+- Die Anwendung berücksichtigt direkte und indirekte Abhängigkeiten sowie tatsächlich als Modellquelle gelesene POMs. Sie nutzt dafür ausschließlich lesbare, bereits gespeicherte Dateien. Ein leerer Bericht gibt keine Änderung frei.
+- Die Weboberfläche bindet die Vorschau und Ausführung an die SHA-256 der Ausgangsdatei. Beim Snapshot-Upload erkennt Jarbor auch eine konkurrierende Änderung während der Übertragung.
+
+[Anleitung und API](docs/Auswirkungsanalyse-API.md) · [Prüfbericht](docs/QS-2.8.0.md) · [OpenAPI](docs/OpenAPI-2.8.json)
+
+## Seit 2.7
 
 - **Monitoring → Leistung** zeigt offene, teilweise ausgewertete und fehlgeschlagene Projekt-POMs. Administratoren können die Auswertung aller Repositories pausieren und fortsetzen. Ein laufender Stapel von bis zu 64 POMs darf abschließen. Die Pause gilt auch nach dem Neustart. Neue Artefakte bleiben über ihre Koordinaten auffindbar.
 - Die Cachequote berücksichtigt erfolgreiche Treffer und Abrufe von der Quelle. Offline- und veraltete Antworten erscheinen daneben. Die fünf langsamsten Abrufe ab einer Sekunde führen zur Diagnose. Das Zeitfenster umfasst höchstens 60 Minuten und die letzten 100.000 protokollierten Anfragen.
@@ -157,7 +167,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-2.7.0-linux-x64.tar.gz
+tar -xzf Jarbor-2.8.0-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -224,7 +234,7 @@ tls=true
 
 ### Update und Rückkehr zum vorherigen Stand
 
-Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0 und 2.7.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
+Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0 und 2.8.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
 
 1. Schreibzugriffe und Jobs anhalten. Aktuelle Sicherung unter **Sicherungen** erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` unter dem Datenordner liegen. Beide zusätzlich geschützt separat aufbewahren.
 2. Programm und Datenbank vollständig stoppen. Den gesamten Datenordner einschließlich versteckter Dateien im gestoppten Zustand separat sichern. Den tatsächlichen Programm- und Datenpfad aus **Serverbetrieb** verwenden. Der Assistent kann die Zuordnung dieser beiden Pfade und die Aktualität des letzten Backups nicht selbst feststellen.
@@ -514,9 +524,9 @@ Die Pakete erstellt `python packaging/package.py` mit Python ab 3.11 und einem C
 
 ### Optionale Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 2.7.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 2.8.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 2.7.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 2.8.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 
@@ -548,7 +558,7 @@ Die Java-Tests laufen mit Maven. Für die zusätzlichen Prüfungen immer eine le
 - `node qa/snapshots.mjs` prüft zusammengehörige Veröffentlichungen und parallele Versionslisten.
 - `node qa/remote.mjs` benötigt JDK keytool und eine isolierte Instanz. Nur dafür zusätzlich localhost:18444 in DEPOT_HOSTS und DEPOT_PRIVATE_HOSTS freigeben. Für den CONNECT-Test DEPOT_PROXIES=http://127.0.0.1:18445 setzen. Im Testprozess DEPOT_QA_FIXTURE=1, dieselben Proxy-Einstellungen und den absoluten DEPOT_DATA-Pfad dieser Testinstanz verwenden. Das Skript erstellt und entfernt ein temporäres Zertifikatsprofil.
 - `node qa/maven/pilot.mjs` führt Maven und Gradle aus. Details unter qa/maven/README.md im Quellcode.
-- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 2.6.0 aktiviert die Prüfung des Updates auf 2.7 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
+- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 2.7.0 aktiviert die Prüfung des Updates auf 2.8 einschließlich Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
 - `node qa/resolution.mjs` vergleicht die Klassenpfade mit dem offline ausgeführten Maven Dependency Plugin 3.8.1. Benötigt eine eigene lokale Testinstanz mit DEPOT_QA_FIXTURE=1, DEPOT_DATA, MAVEN_HOME, JAVA_HOME und dem bereits zwischengespeicherten Plugin. Mit der ausgegebenen DEPOT_RESOLUTION_ID prüft `node qa/resolution-browser.mjs` den Maven-Reiter.
 - `node qa/transitive.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Pfade und Rechte. DEPOT_TRANSITIVE_LIMIT=1 aktiviert die Belastungsfälle. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_TRANSITIVE_ID setzen. Für den direkten Browserlauf diese Variable wieder entfernen.
 - `node qa/usage.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Verwendung. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_USAGE_ID setzen. Für diese Prüfung werden Chrome, Playwright und axe-core benötigt.

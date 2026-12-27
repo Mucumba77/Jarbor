@@ -119,6 +119,12 @@ class MavenController {
         if(!repo.local()) throw new ResponseStatusException(METHOD_NOT_ALLOWED,"Nur lokale Ziele sind beschreibbar");
         if(!acceptsVersion(repo,path))
             throw new ResponseStatusException(CONFLICT,"Version passt nicht zur Richtlinie des Repositories");
+        var conditions=Collections.list(req.getHeaders("X-Depot-Expected-Sha256"));
+        String condition=conditions.isEmpty()?null:conditions.getFirst();
+        Catalog.require(condition==null || conditions.size()==1 && ext.isEmpty() && Storage.snapshot(path)
+                        && !Storage.metadata(path) && condition.matches("missing|[0-9a-f]{64}"),
+                "Als Vorbedingung für Snapshot-Dateien SHA-256 oder missing angeben.");
+        if(condition!=null)store.checkExpected(key,path,condition);
         if(!ext.isEmpty()){
             var existing=store.find(key,path);
             if(existing==null) throw new ResponseStatusException(NOT_FOUND,"Zugehörige Datei fehlt");
@@ -149,7 +155,7 @@ class MavenController {
             item=store.store(repo,path,req.getInputStream(),req.getContentLengthLong(),checks);
             received=item.size();
         }
-        item=store.upload(item,repo,user);
+        item=store.upload(item,repo,user,condition);
         Traffic.route(req,repo,-1,received);
         return info(item,req);
     }

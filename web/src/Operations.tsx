@@ -135,7 +135,7 @@ function Update({platform,report:r}:{platform:Platform,report:Report}){
     Sichere Datenbank und Datenordner gemeinsam im gestoppten Zustand und plane das Update mit der Datenbankadministration.</p>
   return <ol>
     <Step title="Sicherung erstellen und prüfen">
-      <p>Setup {r.version} unterstützt die veröffentlichten Versionen von Depot 0.9.0 bis 2.5.0 und Jarbor 2.6.0 mit eingebettetem PostgreSQL 17. Beende laufende Jobs und unterbrich Schreibzugriffe.
+      <p>Setup {r.version} unterstützt die veröffentlichten Versionen von Depot 0.9.0 bis 2.5.0 und Jarbor 2.6.0 bis 2.8.0 mit eingebettetem PostgreSQL 17. Beende laufende Jobs und unterbrich Schreibzugriffe.
         Erstelle und prüfe eine aktuelle Sicherung unter <a href="#backups">Sicherungen</a>. Für das Update muss sie lokal im Standardordner <code>backups</code> des Datenordners liegen.</p>
       <p>Bewahre ZIP, zugehörige JSON-Datei und die Betriebskonfiguration zusätzlich getrennt und geschützt auf. Die Sicherung enthält Zugangsdaten.</p>
       {(!r.backupAt||!r.backupVerified)&&<p className="access-warning">Für diesen Server ist keine verifizierte letzte Sicherung ausgewiesen. Schließe die Prüfung vor dem Update ab.</p>}

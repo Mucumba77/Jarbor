@@ -8,9 +8,24 @@ import java.security.SecureRandom;
 import java.util.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.boot.web.servlet.filter.OrderedFormContentFilter;
+import org.springframework.context.annotation.Bean;
+import jakarta.servlet.http.HttpServletRequest;
 
 @SpringBootApplication
 public class Depot {
+    // A Maven PUT always carries file bytes, even if a client defaults to a form content type.
+    @Bean
+    @ConditionalOnBooleanProperty(name="spring.mvc.formcontent.filter.enabled",matchIfMissing=true)
+    OrderedFormContentFilter formContentFilter(){
+        return new OrderedFormContentFilter(){
+            @Override protected boolean shouldNotFilter(HttpServletRequest request){
+                return "PUT".equals(request.getMethod()) && request.getServletPath().startsWith("/artifactory/");
+            }
+        };
+    }
+
     static Path program(){
         return new org.springframework.boot.system.ApplicationHome(Depot.class).getDir().toPath().toAbsolutePath().normalize();
     }

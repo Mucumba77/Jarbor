@@ -110,6 +110,13 @@ export type ArtifactUsage = {
   poms:(UsagePom & {scopes:string[]})[],
   transitive:{steps:UsageStep[]}[]
 }
+export type ImpactProject=Pick<UsagePom,'repo'|'path'|'sha256'>
+export type ImpactResult=Pick<MavenResolution,'selectedVersion'|'scope'|'steps'|'activeProfiles'|'issues'> & {
+  project:ImpactProject,status:MavenResolution['status']|'model'
+}
+export type ImpactReport=Pick<ArtifactUsage,'buildCount'|'builds'|'coverage'> & {
+  results:ImpactResult[],matchCount:number,openCount:number,restricted:boolean
+}
 export type ActionPreview = {revision:string,count:number,bytes:number,paths:string[],warnings:string[]}
 export type TrashEntry = {
   id:string,repo:string,path:string,actor:string,deleted:string,count:number,bytes:number,
@@ -182,7 +189,7 @@ export class Session {
     const result = await fetch(url,{...options, headers, credentials:'same-origin', cache:'no-store', mode:'same-origin', redirect:'error'})
     if (!result.ok) {
       if (result.status===401 && url==='/api/v1/auth/login') throw Error('Benutzername oder Passwort ist falsch.')
-      if (result.status===429) throw Error(errors[429])
+      if (result.status===429) throw new RequestError(429,errors[429])
       if (result.status === 401) this.unauthorized?.()
       const info = await result.json().catch(()=>null)
       throw new RequestError(result.status,info?.message || errors[result.status] || 'Anfrage fehlgeschlagen (HTTP ' + result.status + ').')
@@ -202,10 +209,10 @@ export class Session {
     return (body && result.headers.get('content-type')?.includes('json') ? JSON.parse(body) : undefined) as T
   }
 
-  async upload(key:string, path:string, file:File, signal:AbortSignal) {
+  async upload(key:string, path:string, file:File, signal:AbortSignal, expectedSha256?:string) {
     await this.request(artifactUrl(key,path),{
       method:'PUT', body:file, signal,
-      headers:{'Content-Type':'application/octet-stream'}
+      headers:{'Content-Type':'application/octet-stream',...(expectedSha256&&{'X-Depot-Expected-Sha256':expectedSha256})}
     })
   }
 

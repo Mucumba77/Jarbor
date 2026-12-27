@@ -35,7 +35,7 @@ jobs:
       - name: Test and package Jarbor
         run: mvn --batch-mode --no-transfer-progress verify
 
-      - name: Verify local publishing, search, HTTPS caching and index restart
+      - name: Verify publishing, search, HTTPS caching, index restart and Maven impact
         shell: bash
         env:
           DEPOT_QA_FIXTURE: '1'
@@ -101,6 +101,7 @@ jobs:
               } else {
                 await test('performance', 'restart')
                 await test('maven-catalog')
+                await test('impact')
               }
             } finally {
               if (server.exitCode === null) {

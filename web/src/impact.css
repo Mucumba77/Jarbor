@@ -1,0 +1,234 @@
+/* File details, move/delete preview and upload conflict share the same entry. */
+.impact-entry.secondary {
+  min-height:44px;
+  white-space:normal;
+  color:var(--accent);
+  border-color:var(--edge);
+}
+.usage-advice:has(> .usage-open + .impact-entry) > p {flex-basis:100%}
+.usage-advice:has(> .impact-entry) > button {flex:1 1 190px}
+.impact-replace {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  padding:12px;
+  background:var(--warn-wash);
+  border-left:3px solid var(--warn);
+  border-radius:4px 7px 7px 4px;
+  overflow-wrap:anywhere;
+}
+.impact-replace p {flex:1 1 240px;font-size:13px;color:var(--warn)}
+.impact-replace:focus {outline:2px solid var(--accent);outline-offset:3px}
+.impact-replace .impact-entry {flex:1 1 200px}
+@media(min-width:541px) {
+  .file-details .artifact-use:has(> .impact-entry) > .usage-open {grid-column:auto}
+  .file-details .artifact-use > .impact-entry:nth-child(odd) {grid-column:1/-1}
+}
+@media(max-width:540px) {
+  .artifact-use .impact-entry {grid-column:1/-1}
+}
+
+dialog:has(> .dialog-inner > div:not([hidden]) > .impact) {width:min(900px,calc(100vw - 32px))}
+.impact {
+  container-type:inline-size;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.impact :is(a,button,summary,input,select,textarea,[tabindex]) {scroll-margin-block:14px}
+.impact [tabindex="-1"]:focus {outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.impact .usage-head {grid-template-columns:auto minmax(0,1fr)}
+.impact .usage-head > div {grid-row:auto;grid-column:auto}
+.impact .usage-head > button {padding-inline:10px}
+.impact :is(.primary,.secondary,select,input:not([type=checkbox])) {max-width:100%;min-height:44px;white-space:normal}
+.impact .secondary {border-color:var(--edge);text-decoration:none}
+.impact a.secondary svg {width:17px;height:17px}
+.impact .icon-btn {min-width:44px;min-height:44px}
+.impact h3 {font-size:15px;letter-spacing:-.01em}
+.impact h3 + .hint {margin-top:5px}
+.impact ul {list-style:none;padding:0;margin:0}
+.impact li code,.impact-info code {display:block;white-space:normal;margin-top:4px}
+.impact :is(.impact-picked,.impact-candidates,.impact-build) strong {display:block;font-size:13.5px}
+.impact :is(.impact-picked,.impact-candidates,.impact-build) strong + span {
+  display:block;
+  margin-top:2px;
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+/* Keep the search stationary while the selection grows. */
+.impact-form,.impact-result {margin-top:12px}
+.impact-picked > li,.impact-build {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px 14px;
+  align-items:center;
+  padding-block:8px;
+}
+.impact-picked > li + li {border-top:1px solid var(--line)}
+.impact-picked .icon-btn:hover:enabled {color:var(--danger);background:var(--danger-wash)}
+.impact-finder {margin-top:12px}
+.impact-finder .search {max-width:none}
+.impact-finder [role=status] {display:block;padding-block:9px;color:var(--muted);font-size:13px}
+.impact-candidates > li {border-top:1px solid var(--line)}
+.impact-candidates label {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:start;
+  gap:12px;
+  padding:8px;
+  min-height:44px;
+  font-weight:430;
+  border-radius:5px;
+  cursor:pointer;
+}
+.impact-candidates input[type=checkbox] {margin:2px 0 0;width:18px;height:18px;cursor:inherit}
+.impact-candidates label:has(:disabled) {cursor:not-allowed;color:var(--muted)}
+.impact-candidates label:has(:enabled:not(:checked)):hover {background:var(--hover)}
+.impact-candidates label:has(:checked) {background:var(--tint)}
+.impact-candidates label:has(:checked) strong {color:var(--accent)}
+.impact-candidates label:has(:focus-visible) {outline:2px solid var(--accent);outline-offset:-2px}
+.impact-candidates label > div {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:2px 12px;
+  min-width:0;
+}
+.impact-candidates label strong + span {margin-top:0}
+.impact-candidates label code {flex:1 0 100%;min-width:0;margin-top:0;color:var(--muted)}
+.impact .pagination {padding:6px 0 0;background:none;gap:6px}
+.impact .pagination span {margin-right:auto;min-width:0}
+.impact-settings {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(185px,.5fr);
+  gap:8px 14px;
+  margin-top:12px;
+  border-top:1px solid var(--line);
+  padding-top:16px;
+}
+.impact-settings > :is(details,p) {grid-column:1/-1}
+.impact-settings summary {
+  width:fit-content;
+  min-height:44px;
+  padding-block:12px;
+  color:var(--accent);
+  font-size:13px;
+  font-weight:565;
+}
+.impact summary {cursor:pointer;border-radius:4px}
+.impact summary:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:3px}
+.impact-actions {
+  margin-top:14px;
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px 12px;
+}
+.impact-actions p {flex:1 1 200px}
+@container (min-width:700px) {
+  .impact-form {
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+    grid-template-rows:repeat(4,max-content) 1fr;
+    column-gap:22px;
+  }
+  .impact-selection {
+    grid-row:1/-1;
+    padding-right:22px;
+    border-right:1px solid var(--line);
+  }
+  .impact-settings {grid-template-columns:minmax(0,1fr) 126px}
+  .impact-selection + .impact-settings {
+    border-top:0;
+    margin-top:0;
+    padding-top:0;
+  }
+  .impact-form .impact-actions {flex-direction:column;align-items:stretch}
+  .impact-form .impact-actions p {flex:auto}
+}
+
+/* Distinguish evidence and uncertainty without suggesting a release decision. */
+.impact [data-kind=calculated] {--impact-tone:var(--accent)}
+.impact [data-kind=builds] {--impact-tone:var(--blue)}
+.impact [data-kind=open] {--impact-tone:var(--warn)}
+.impact [data-kind=other] {--impact-tone:var(--muted)}
+.impact-totals {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:0;
+  margin:16px 0;
+  padding-block:14px;
+  border-block:1px solid var(--line);
+}
+.impact-totals > div {padding-inline:16px}
+.impact-totals > div:first-child {padding-left:0}
+.impact-totals > div:last-child {padding-right:0}
+.impact-totals > div + div {border-left:1px solid var(--rule)}
+.impact-totals dd {
+  font-size:23px;
+  font-weight:640;
+  line-height:1.35;
+  letter-spacing:-.025em;
+  margin-top:4px;
+  color:var(--impact-tone);
+}
+.impact-result .access-warning {margin-block:12px}
+.impact-group {margin-top:20px}
+.impact-group h4 {
+  margin:0 0 6px;
+  font-weight:620;
+  font-size:14px;
+  color:var(--impact-tone);
+}
+.impact-group .hint + ul {margin-top:9px}
+.impact-group > ul > li {border-top:1px solid var(--line)}
+.impact-group summary {
+  min-height:44px;
+  padding-block:12px;
+  font-size:13.5px;
+}
+.impact-group summary::marker {color:var(--impact-tone)}
+.impact-group summary > span {display:block;margin:3px 0 0 16px;color:var(--muted);font-size:12.5px}
+.impact-info {
+  font-size:13px;
+  background:var(--subtle);
+  padding:10px 14px;
+  border-radius:3px 6px 6px 3px;
+  border-left:2px solid var(--impact-tone);
+  margin-bottom:12px;
+}
+.impact-info > * + * {margin-top:8px}
+.impact-info p {color:var(--text)}
+.impact-info p.hint {color:var(--muted)}
+.impact-build {padding-block:12px}
+@container (max-width:520px) {
+  .impact-form,.impact-result {margin-top:10px}
+  .impact-settings {grid-template-columns:minmax(0,1fr);gap:10px}
+  .impact-candidates label {gap:10px;padding-inline:6px}
+  .impact-actions > button {flex:1 1 180px}
+  .impact-info {padding:10px}
+  .impact-totals {
+    grid-template-columns:minmax(0,1fr);
+    gap:6px;
+    padding-block:10px;
+    margin-block:12px;
+  }
+  .impact-totals > div {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    padding:0;
+  }
+  .impact-totals > div + div {border:0}
+  .impact-totals dd {font-size:17px;margin:0}
+  .impact-build {grid-template-columns:minmax(0,1fr)}
+  .impact-build .secondary {justify-self:start}
+}
+@media(forced-colors:active) {
+  .impact-candidates label:has(:checked) {box-shadow:none;border:1px solid Highlight}
+  .impact-candidates label:has(:focus-visible),.impact [tabindex="-1"]:focus {outline-color:Highlight}
+}

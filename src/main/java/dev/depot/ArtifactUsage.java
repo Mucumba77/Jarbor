@@ -61,30 +61,10 @@ class ArtifactUsage {
 
         boolean projects="poms".equals(view);
         String term=q.strip().toLowerCase(Locale.ROOT);
-        // A report may list the same input for more than one module. Count the report once.
-        var args=new ArrayList<Object>(List.of(repo,source.instanceId(),path,sha256,file.size()));
-        String where="""
-                 from builds b where exists (
-                   select 1 from build_files f where f.build_id=b.id and f.dependency
-                     and f.repo=? and f.instance_id=? and f.path=? and f.sha256=? and f.size=?
-                 ) and
-                """+builds.visible(user,args);
-        if(!term.isEmpty()){
-            where+=" and strpos(lower(b.name||' '||b.number),?)>0";
-            args.add(term);
-        }
-        long count=c.db.queryForObject("select count(*)"+where,Long.class,args.toArray());
-        List<Build> reports=List.of();
-        if(!projects&&!indirect&&offset<count){
-            args.add(limit);
-            args.add(offset);
-            reports=c.db.query("select b.id,b.name,b.number,b.created,b.actor"+where+
-                    " order by b.created desc,b.id limit ? offset ?",
-                    (r,i)->new Build(r.getObject(1,UUID.class),r.getString(2),r.getString(3),
-                            r.getTimestamp(4).toInstant(),r.getString(5)),args.toArray());
-        }
-
-        args.clear();
+        var evidence=evidence(user,source,file,term,!projects&&!indirect,offset,limit);
+        long count=evidence.count();
+        var reports=evidence.rows();
+        var args=new ArrayList<Object>();
         String visible=" from artifacts where "+PomUsageIndex.POMS+" and "+c.visible(null,args,user.rights());
         var coverage=coverage(c.db,visible,args);
         var coordinates=MavenCoordinates.of(path);
@@ -116,5 +96,35 @@ class ArtifactUsage {
         var page=expand?graph.find(term,offset,indirect?limit:0):null;
         return new Usage(count,matches,coverage,reports,poms,
                 expand?page.count():null,expand?page.truncated():null,expand?page.rows():null);
+    }
+
+    record Evidence(long count,List<Build> rows){}
+    Evidence evidence(Access.User user,Catalog.Repo source,Storage.Item file,String term,
+                      boolean includeRows,int offset,int limit){
+        String repo=source.key(),path=file.path(),sha256=file.sha256();
+        // A report may list the same input for more than one module. Count the report once.
+        var args=new ArrayList<Object>(List.of(repo,source.instanceId(),path,sha256,file.size()));
+        String where="""
+                 from builds b where exists (
+                   select 1 from build_files f where f.build_id=b.id and f.dependency
+                     and f.repo=? and f.instance_id=? and f.path=? and f.sha256=? and f.size=?
+                 ) and
+                """+builds.visible(user,args);
+        if(!term.isEmpty()){
+            where+=" and strpos(lower(b.name||' '||b.number),?)>0";
+            args.add(term);
+        }
+        long count=c.db.queryForObject("select count(*)"+where,Long.class,args.toArray());
+        List<Build> reports=List.of();
+        if(includeRows&&offset<count){
+            args.add(limit);
+            args.add(offset);
+            reports=c.db.query("select b.id,b.name,b.number,b.created,b.actor"+where+
+                    " order by b.created desc,b.id limit ? offset ?",
+                    (r,i)->new Build(r.getObject(1,UUID.class),r.getString(2),r.getString(3),
+                            r.getTimestamp(4).toInstant(),r.getString(5)),args.toArray());
+        }
+
+        return new Evidence(count,reports);
     }
 }

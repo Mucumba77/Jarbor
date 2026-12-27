@@ -169,11 +169,11 @@ class Storage {
     @Transactional(rollbackFor=IOException.class)
     public Item cache(Item incoming,Catalog.Repo repo,String actor) throws IOException {
         if(!repo.remote()) throw new IllegalArgumentException("Nur Remote-Cache");
-        return publish(incoming,repo,actor,null,true);
+        return publish(incoming,repo,actor,null,true,null);
     }
 
     @Transactional(rollbackFor=IOException.class)
-    public Item upload(Item incoming,Catalog.Repo repo,Access.User identity) throws IOException {
+    public Item upload(Item incoming,Catalog.Repo repo,Access.User identity,String expected) throws IOException {
         // Re-evaluate the session, token and grants after streaming a possibly large request.
         // Permission writers take SHARE ROW EXCLUSIVE on accounts. Hold a compatible
         // reader lock only for the final commit, never while receiving the request.
@@ -181,7 +181,7 @@ class Storage {
         var current=identity.refresh(catalog.db);
         current.checkPut(repo.key(),incoming.path);
         return publish(incoming,repo,current.name(),current.receiptOwner(),
-                current.rights().replace(repo.key(),incoming.path));
+                current.rights().replace(repo.key(),incoming.path),expected);
     }
 
     void checkReservation(String repo,String path,String hash){
@@ -210,10 +210,18 @@ class Storage {
             throw new ResponseStatusException(INSUFFICIENT_STORAGE,"Speicherquote des Repositories überschritten.");
     }
 
-    private Item publish(Item incoming,Catalog.Repo repo,String actor,String receiptOwner,boolean replace) throws IOException {
+    void checkExpected(String repo,String path,String expected){
+        Item current=find(repo,path);
+        if(!expected.equals(current==null?"missing":current.sha256()))
+            throw new ResponseStatusException(PRECONDITION_FAILED,"Snapshot geändert. Bitte die Datei erneut prüfen.");
+    }
+
+    private Item publish(Item incoming,Catalog.Repo repo,String actor,String receiptOwner,boolean replace,String expected) throws IOException {
         boolean remote=repo.remote();
         boolean merge=!remote && metadata(incoming.path);
         catalog.guard(repo,!remote);
+        // Check again under the repository write lock after the upload stream has completed.
+        if(expected!=null)checkExpected(repo.key(),incoming.path,expected);
         if(!remote) checkReservation(repo.key(),incoming.path,incoming.sha256);
         Item i=merge?combine(repo,incoming):incoming;
         if(merge && !snapshot(i.path)) checkVersionList(i);

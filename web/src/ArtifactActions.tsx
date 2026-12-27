@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useState, useEffect, useLayoutEffect, useRef, type FormEvent } from 'react'
-import { ArrowLeft, ArrowRight, ArrowRightLeft, ArrowUpRight, CopyPlus, Download, FileBox, FileCode2, Files, Network, Search, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowRightLeft, ArrowUpRight, CopyPlus, Download, FileBox, FileCode2, Files, Network, Search, Trash2, Workflow } from 'lucide-react'
 import { type Artifact, type ArtifactAction, type ArtifactDetail, type ActionPreview, type TrashEntry, artifactUrl, message, validPath } from './api'
 import { Button, CopyButton, Dialog, ErrorNote, bytes, date, number, type Workspace } from './shared'
 import { PropertyList, PropertyEditor } from './ArtifactProperties'
@@ -9,6 +9,14 @@ import { ModuleFiles } from './ModuleFiles'
 import type { SourceProps } from './PomSource'
 import './pom-source.css'
 import './usage.css'
+import './impact.css'
+
+export const Impact=lazy(()=>import('./Impact').catch(()=>({
+  default:({close}:{close:()=>void})=><div className="impact">
+    <ErrorNote text="Die Prüfung konnte nicht geladen werden. Lade die Seite neu."/>
+    <Button className="secondary" onClick={close}>Zurück</Button>
+  </div>
+})))
 
 const Usage=lazy(()=>import('./Usage').catch(()=>({
   default:({close}:{close:()=>void})=><div className="usage"><ErrorNote text="Die Ansicht konnte nicht geladen werden. Lade die Seite neu."/>
@@ -21,7 +29,7 @@ const UsageSummary=lazy(()=>import('./Usage').then(m=>({default:m.UsageSummary})
   }
 })))
 type Origin={button:HTMLButtonElement,scroll:number}
-type Inspect=(button:HTMLButtonElement)=>void
+type Inspect=(button:HTMLButtonElement,impact?:boolean,whole?:boolean)=>void
 
 const PomSource=lazy(()=>import('./PomSource').catch(()=>({
   default:({close}:SourceProps)=><div className="pom-source">
@@ -113,6 +121,7 @@ function Details({data,workspace:{api,info},act,setLock,edit,returning,close,com
         }}><Network/>Abhängigkeiten anzeigen</a>}
       {!task&&pom&&<Button className="secondary pom-open" onClick={event=>openSource(pom,event.currentTarget)}><FileCode2/>POM-Quelltext</Button>}
       {!task&&<Button className="secondary usage-open" onClick={event=>inspect(event.currentTarget)}><Search/>Verwendung prüfen</Button>}
+      {!task&&maven&&<Button className="secondary impact-entry" onClick={event=>inspect(event.currentTarget,true)}><Workflow/>Auswirkungen prüfen</Button>}
     </div>
     <ErrorNote text={error}/>
     {maven&&<Versions api={api} repo={item.repo} path={item.path} compare={compare} locked={!!task} initial={versions}/>}
@@ -177,7 +186,7 @@ function ActionForm({workspace:{api,info,notify},data,action,close,finished,setL
     !validPath(destinationPath)?'Gib einen relativen Pfad mit Dateiname ohne leere Abschnitte an.':
     targetRepo===item.repo&&destinationPath===sourcePath?'Quelle und Ziel sind identisch. Ändere das Repository oder den Pfad.':''
   const request={
-    action,repo:item.repo,path:item.path,scope:version?'version':'file',
+    action,repo:item.repo,path:item.path,expectedSha256:item.sha256,scope:version?'version':'file',
     ...(!deleting&&{targetRepo}),...(!deleting&&!version&&{targetPath})
   }
   const run=async(e:FormEvent)=>{
@@ -235,13 +244,14 @@ function ActionForm({workspace:{api,info,notify},data,action,close,finished,setL
       {action==='move'&&<p className="hint">Eine spätere Wiederherstellung der Quelle lässt das Ziel bestehen.</p>}
       <AffectedFiles data={preview}/>
     </>}
-    {action!=='copy'&&(version?<p className="hint">Prüfe die Verwendung für jede Datei dieser Version einzeln.</p>:
+    {action!=='copy'&&(
       <div className="usage-advice" data-kind="warning">
-        <p role="status">{preview&&!checking?
+        <p role="status">{version?'Prüfe die Verwendung für jede Datei dieser Version einzeln.':preview&&!checking?
           checkState==='timeout'?'Zeitüberschreitung. Verwendung nicht ermittelt. Beim Fortfahren können Abrufe fehlschlagen.':
           <Suspense fallback="Verwendung wird geprüft …"><UsageSummary api={api} data={data} invalidate={invalidate} ready={checked}/></Suspense>:
           'Am bisherigen Pfad können Abrufe künftig fehlschlagen.'}</p>
-        <Button className="secondary usage-open" disabled={busy} onClick={event=>{check('pending');inspect(event.currentTarget)}}><Search/>Verwendung prüfen</Button>
+        {!version&&<Button className="secondary usage-open" disabled={busy} onClick={event=>{check('pending');inspect(event.currentTarget)}}><Search/>Verwendung prüfen</Button>}
+        {data.maven&&<Button className="secondary impact-entry" disabled={busy||obsolete} onClick={event=>{check('pending');inspect(event.currentTarget,true,version)}}><Workflow/>Auswirkungen prüfen</Button>}
       </div>)}
     <ErrorNote text={invalid||error}/>
     <footer>
@@ -265,7 +275,7 @@ export function ArtifactDialog(props:Props & {item:Pick<Artifact,'repo'|'path'>,
   const [error,setError]=useState('')
   const [comparison,select]=useState<VersionRef>()
   const [pom,showSource]=useState<SourceProps['pom']>()
-  const [usage,review]=useState<Origin>()
+  const [usage,review]=useState<Origin & {impact?:boolean,whole?:boolean}>()
   const [obsolete,markObsolete]=useState(false)
   const invalidateUsage=useCallback(()=>markObsolete(true),[])
   const [files,showFiles]=useState(false)
@@ -278,7 +288,7 @@ export function ArtifactDialog(props:Props & {item:Pick<Artifact,'repo'|'path'>,
   },[files,data,error])
   const [stale,invalidate]=useState(false)
   const origin=useRef<Origin|undefined>(undefined)
-  const inspect:Inspect=button=>review({button,scroll:button.closest('dialog')?.scrollTop??0})
+  const inspect:Inspect=(button,impact,whole)=>review({button,impact,whole,scroll:button.closest('dialog')?.scrollTop??0})
   const openSource=(target:SourceProps['pom'],button:HTMLButtonElement)=>{
     origin.current={button,scroll:button.closest('dialog')?.scrollTop??0}
     invalidate(false)
@@ -349,7 +359,7 @@ export function ArtifactDialog(props:Props & {item:Pick<Artifact,'repo'|'path'>,
       setError('')
       retry(n=>n+1)
     }}/>
-  return <Dialog wide locked={locked} close={comparison||pom||usage?back:close} title={pom?'POM-Quelltext':usage?'Verwendung prüfen':comparison?'Versionen vergleichen':editing?'Eigenschaften bearbeiten':action?titles[action]:item.path.split('/').at(-1)!}>
+  return <Dialog wide locked={locked} close={comparison||pom||usage?back:close} title={pom?'POM-Quelltext':usage?.impact?'Auswirkungen prüfen':usage?'Verwendung prüfen':comparison?'Versionen vergleichen':editing?'Eigenschaften bearbeiten':action?titles[action]:item.path.split('/').at(-1)!}>
     {props.backLabel&&!comparison&&!pom&&!usage&&!editing&&!action&&<Button className="secondary module-back" disabled={locked} onClick={close}><ArrowLeft/>{props.backLabel}</Button>}
     {error?<ErrorNote text={error}/>:!data?<p role="status">Details werden geladen …</p>:
       editing?<PropertyEditor workspace={props.workspace} data={data} exit={exit} locked={locked} setLock={setLock}/>:
@@ -363,7 +373,8 @@ export function ArtifactDialog(props:Props & {item:Pick<Artifact,'repo'|'path'>,
         </div>
         {usage&&<div hidden={!!pom}>
           <Suspense fallback={<p role="status">Verwendung wird geladen …</p>}>
-            <Usage data={data} api={api} close={back} openSource={openSource} invalidate={invalidateUsage}/>
+            {usage.impact?<Impact api={api} target={data.item} close={back} openSource={openSource} whole={usage.whole}/>:
+              <Usage data={data} api={api} close={back} openSource={openSource} invalidate={invalidateUsage}/>}
           </Suspense>
         </div>}
         {pom&&<SourceView api={api} pom={pom} close={back}/>}

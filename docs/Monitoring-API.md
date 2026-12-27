@@ -30,7 +30,7 @@ Alle folgenden Pfade beginnen mit `/api/v1/monitoring`. Anmeldung als Administra
 
 ### Leistung
 
-[Desktop](2.7/1440-performance.png) · [Mobil](2.7/390-performance.png) · [OpenAPI](OpenAPI-2.7.json)
+[Desktop](2.7/1440-performance.png) · [Mobil](2.7/390-performance.png) · [OpenAPI](OpenAPI-2.8.json)
 
 Das Objekt `performance` ist Teil der vollständigen Dashboard-Antwort. Die Kurzabfrage und die Prometheus-Ausgabe bleiben unverändert.
 

@@ -22,7 +22,8 @@ class ArtifactOperations {
         this.versions=versions;
     }
 
-    record Request(String action,String repo,String path,String scope,String targetRepo,String targetPath,String revision){
+    record Request(String action,String repo,String path,String scope,String targetRepo,String targetPath,String revision,
+                   String expectedSha256){
         boolean whole(){return "version".equals(scope);}
         boolean removes(){return !"copy".equals(action);}
         boolean transfers(){return !"delete".equals(action);}
@@ -114,6 +115,10 @@ class ArtifactOperations {
         }
         if(applying) guard(source,target);
         var selected=ArtifactBrowser.selected(user,source,path,c,store);
+        if(request.expectedSha256!=null){
+            require(request.expectedSha256.matches("[0-9a-f]{64}"),"Ungültige SHA-256 der Ausgangsdatei.");
+            conflict(!request.expectedSha256.equals(selected.sha256()),"Ausgangsdatei geändert. Bitte erneut prüfen.");
+        }
         var version=Versions.of(path);
         require(!request.whole() || version!=null,"Kein Maven-Versionspfad.");
         conflict(!request.whole() && managedSnapshot(source.key(),path),"Diese Snapshot-Version kann nur vollständig bearbeitet werden.");

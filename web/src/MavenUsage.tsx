@@ -14,7 +14,7 @@ const filename=(file:FileRef)=>file.path.split('/').at(-1)!
 const gav=(file:MavenCoordinates,version=file.version)=>[file.groupId,file.artifactId,version].join(':')
 const names=/^[-A-Za-z0-9_.]{1,100}$/
 
-function options(ids:string,properties:string){
+export function options(ids:string,properties:string){
   const profiles=ids.trim().split(/[,\s]+/).filter(Boolean)
   const plain=profiles.map(id=>id.replace(/^!/,''))
   if(profiles.length>20||plain.some(id=>!names.test(id)))return {error:'Bis zu 20 Profile. Je ID sind 1–100 Buchstaben (A–Z, a–z), Ziffern, Punkte, Bindestriche und Unterstriche erlaubt.'}
@@ -32,9 +32,11 @@ function options(ids:string,properties:string){
   return {profiles,properties:Object.fromEntries(entries)}
 }
 
-function Finder({api,selection,filter,select}:{
-  api:Session,selection:Selection,filter:(value:Selection)=>void,select:(file:FileRef)=>void
+export function Finder({api,selection,filter,select,multiple}:{
+  api:Session,selection:Selection,filter:(value:Selection)=>void,select:(file:FileRef)=>void,
+  multiple?:{chosen:FileRef[],max:number,limit:number}
 }){
+  const limit=multiple?.limit??10
   const {query,offset}=selection
   const [attempt,retry]=useState(0)
   const [result,set]=useState<{url:string,page?:ArtifactPage,error?:string}>()
@@ -46,7 +48,7 @@ function Finder({api,selection,filter,select}:{
   const current=result?.url===url&&!invalid?result:undefined
   const page=current?.page
   const error=invalid?'Entferne die Steuerzeichen aus der Suche.':current?.error
-  useLayoutEffect(()=>{tools.current?.querySelector('input')?.focus()},[])
+  useLayoutEffect(()=>{if(!multiple)tools.current?.querySelector('input')?.focus()},[])
   useEffect(()=>{
     if(invalid)return
     const request=new AbortController()
@@ -67,20 +69,25 @@ function Finder({api,selection,filter,select}:{
   },[current])
   const go=(offset:number)=>{focus.current=true;filter({query,offset})}
   return <>
-    <h3>Ausgangsprojekt wählen</h3>
-    <p className="hint">Suche die Haupt-POM des Projekts, dessen Abhängigkeiten du prüfen möchtest.</p>
+    {!multiple&&<><h3>Ausgangsprojekt wählen</h3>
+    <p className="hint">Suche die Haupt-POM des Projekts, dessen Abhängigkeiten du prüfen möchtest.</p></>}
     <div className="resolver-search" ref={tools}>
-      <SearchBox label="Ausgangs-POM suchen" placeholder="Name, Pfad oder GAV" value={query} maxLength={511} change={query=>filter({query,offset:0})}/>
+      <SearchBox label={multiple?'Projekt-POMs suchen':'Ausgangs-POM suchen'} placeholder="Name, Pfad oder GAV" value={query} maxLength={511} change={query=>filter({query,offset:0})}/>
     </div>
     <span ref={status} role="status" tabIndex={-1}>{error?'Suche fehlgeschlagen':!page?'POMs werden geladen …':
       !page.total?'Keine passende POM im sichtbaren Bestand.':page.total>limit?
       number(offset+1)+'–'+number(Math.min(offset+limit,page.total))+' von '+number(page.total)+' POMs':number(page.total)+(page.total===1?' POM':' POMs')}</span>
     {error&&<><ErrorNote text={error}/>{!invalid&&<Button className="secondary" onClick={()=>{set(undefined);focus.current=true;retry(attempt+1)}}>Erneut versuchen</Button>}</>}
-    {page&&!!page.total&&<ul className="resolver-projects">
-      {page.items.map(project=><li key={project.repo+'/'+project.path}>
-        <div><strong>{filename(project)}</strong><span>{project.repo}</span><code>{project.path}</code></div>
-        <Button className="secondary" aria-label={'Auswählen · '+filename(project)+' aus '+project.repo} onClick={()=>select(refOf(project))}>Auswählen</Button>
-      </li>)}
+    {page&&!!page.total&&<ul className={multiple?'impact-candidates':'resolver-projects'}>
+      {page.items.map(project=>{
+        const label=<div><strong>{filename(project)}</strong><span>{project.repo}</span><code>{project.path}</code></div>
+        const checked=multiple?.chosen.some(p=>p.repo===project.repo&&p.path===project.path)
+        return <li key={project.repo+'/'+project.path}>
+          {multiple?<label><input type="checkbox" checked={checked} disabled={!checked&&multiple.chosen.length>=multiple.max}
+            onChange={()=>select(refOf(project))}/>{label}</label>:<>{label}
+          <Button className="secondary" aria-label={'Auswählen · '+filename(project)+' aus '+project.repo} onClick={()=>select(refOf(project))}>Auswählen</Button></>}
+        </li>
+      })}
     </ul>}
     {page&&page.total>limit&&<div className="pagination">
       <span>Seite {number(offset/limit+1)} von {number(Math.ceil(page.total/limit))}</span>
