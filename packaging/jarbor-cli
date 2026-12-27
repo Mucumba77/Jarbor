@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+home=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$home/runtime/bin/java" -jar "$home/depot.jar" cli "$@"

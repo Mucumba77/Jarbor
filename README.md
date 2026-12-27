@@ -1,6 +1,12 @@
-# Jarbor 3.8.0
+# Jarbor 3.9.0
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Für externe Maven-Quellen, Webhooks und die optionale Firmenanmeldung muss der jeweilige Dienst erreichbar sein.
+
+## Neu in 3.9
+
+Im **Entwicklerportal → Jarbor CLI** kannst du Befehle für PowerShell und Linux kopieren. Die Pakete enthalten die CLI und die passende Java-Laufzeit. Du kannst einen Server prüfen, Repositories auflisten, Maven-Koordinaten suchen, Details abrufen und einzelne Dateien übertragen. Der Downloadbefehl aus den JAR-Details prüft auch die bei der Auswahl angezeigte SHA-256-Summe.
+
+[CLI und Beispiele](docs/CLI.md) · [Prüfbericht](docs/QS-3.9.0.md) · [OpenAPI](docs/OpenAPI-3.9.json)
 
 ## Neu in 3.8
 
@@ -82,7 +88,7 @@ Unter **Betrieb → Einstellungen** verwaltest du Netzwerk, Zertifikatsprofile, 
 
 - Neue und geänderte Dateien lösen bei einem erfolgreichen PUT ein signiertes Ereignis aus. Identische Uploads, Maven-Metadaten und Prüfsummendateien bleiben ausgenommen. Der Empfänger prüft die HMAC-Signatur und verarbeitet jede Ereignis-ID nur einmal.
 - Die Ansicht zeigt die letzten 50 Ereignisse je Ziel. Du kannst einen Webhook pausieren und eine abgeschlossene Zustellung wiederholen. Nach einer Rücksicherung sind alle Webhooks pausiert.
-- Das CI-Profil beschreibt 14 Aufrufe für Upload, Prüfsummen-Deploy, Abruf und Suche. Der Referenzvergleich mit Artifactory Self-Managed 7.146.25 ist als separater Test vorbereitet.
+- Das CI-Profil beschreibt 19 Aufrufe für Upload, Prüfsummen-Deploy, Abruf und Suche. Der Referenzvergleich mit Artifactory Self-Managed 7.146.25 ist als separater Test vorbereitet.
 
 [CI-Profil und Webhooks](docs/Integrationen-API.md) · [Prüfbericht](docs/QS-2.9.0.md) · [OpenAPI](docs/OpenAPI-2.9.json)
 
@@ -251,7 +257,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-3.8.0-linux-x64.tar.gz
+tar -xzf Jarbor-3.9.0-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -328,7 +334,7 @@ tls=true
 
 ### Update und Rückkehr zum vorherigen Stand
 
-Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0, 3.6.0, 3.7.0 und 3.8.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
+Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0, 3.6.0, 3.7.0, 3.8.0 und 3.9.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
 
 1. Schreibzugriffe und Jobs anhalten. Aktuelle Sicherung unter **Sicherungen** erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` unter dem Datenordner liegen. Beide zusätzlich geschützt separat aufbewahren.
 2. Programm und Datenbank vollständig stoppen. Den gesamten Datenordner einschließlich versteckter Dateien im gestoppten Zustand separat sichern. Den tatsächlichen Programm- und Datenpfad aus **Serverbetrieb** verwenden. Der Assistent kann die Zuordnung dieser beiden Pfade und die Aktualität des letzten Backups nicht selbst feststellen.
@@ -564,7 +570,7 @@ Maven und API-Clients können HTTP Basic mit Kontoname und Passwort oder ein sep
 | /artifactory/api/storage/{key}/{path} | GET für gespeicherte Dateien und Ordner |
 | /artifactory/api/storage/{key}/{path}?properties | GET für Eigenschaften einer physischen Datei. PUT mit properties=stage=qa%7Cteam=a,b setzt die genannten Schlüssel. DELETE mit properties=stage,team entfernt sie. Lokal, ohne Rekursion. |
 | /artifactory/api/search/prop | GET mit Eigenschaftsnamen als Parametern, etwa ?team=backend&stage=qa. Mehrere Bedingungen müssen gleichzeitig erfüllt sein. |
-| /artifactory/api/search/gavc | GET mit mindestens einem der exakten Filter g, a, v, c. Beide neuen Suchen unterstützen repos mit kommaseparierten physischen Repositories und liefern maximal 1.000 Ergebnisse. |
+| /artifactory/api/search/gavc | GET mit mindestens einem der exakten Filter g, a, v, c. Mit specific=true liefert GAVC kompakte Downloadangaben, mit X-Result-Detail: info stattdessen Dateidetails. Beide Suchen unterstützen repos mit kommaseparierten physischen Repositories und liefern maximal 1.000 Ergebnisse. |
 | /artifactory/api/search/artifact | GET mit name und optional repos. Teilstrings, bis zu 1000 Ergebnisse. |
 | /artifactory/api/search/checksum | GET mit sha256, sha1 oder md5 sowie optional repos |
 | /api/v1/overview und /api/v1/artifacts | GET für die Übersicht und die Suche mit q, repo, property, value, groupId, artifactId, version, classifier, extension, match (contains oder exact), offset und limit |
@@ -630,9 +636,9 @@ Die Pakete erstellt `python packaging/package.py` mit Python ab 3.11 und einem C
 
 ### Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.8.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.9.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.8.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.9.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 
@@ -640,6 +646,7 @@ Die Java-Tests laufen mit Maven. Für die zusätzlichen Prüfungen immer eine le
 
 - `node qa/builds.mjs` und `node qa/builds-browser.mjs` prüfen Registrierung, Rechte, Historie und Freigabe. Mit DEPOT_QA_FIXTURE=1 vor den Sicherungstests ausführen. Die Build-Daten bleiben zur Wiederherstellungsprobe erhalten.
 - `node qa/maven-search.mjs`, `node qa/build-links.mjs` und `node qa/maven-search-browser.mjs` prüfen Maven-Filter, Fundorte und Build-Verweise auf einer isolierten Testinstanz.
+- `node qa/cli39.mjs` prüft CLI-Prozesse und GAVC-Antworten auf einer isolierten lokalen Instanz. Mit DEPOT_CLI_HOME das entpackte Paket prüfen. `node qa/portal39.mjs` prüft die passenden Terminalbefehle im Browser. [Testanleitung](docs/CLI.md)
 - `node qa/properties.mjs` und `node qa/properties-browser.mjs` prüfen Eigenschaften, exakte Maven-Suche, Bearbeitungskonflikte und Zugriffsrechte auf einer isolierten Instanz mit DEPOT_QA_FIXTURE=1.
 - `node qa/operations-browser.mjs` prüft die Anleitungen auf Desktop und Mobilgeräten. `node qa/https.mjs` benötigt eine lokale HTTPS-Testinstanz und eine vertrauenswürdige Test-CA über NODE_EXTRA_CA_CERTS. `node qa/load.mjs` misst den isolierten Betrieb ohne weitere Clients für 10 bis 300 Sekunden mit 2 bis 32 Clients (DEPOT_LOAD_SECONDS und DEPOT_LOAD_WORKERS). Alle drei erfordern DEPOT_QA_FIXTURE=1.
 - Auf einer eigenen Testinstanz prüfen `node qa/maintenance.mjs prepare` und nach dem Neustart `node qa/maintenance.mjs restart` die Wartung. Für `node qa/maintenance-browser.mjs` eine separate, frisch eingerichtete Testinstanz verwenden.

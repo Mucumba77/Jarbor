@@ -85,6 +85,23 @@ async function profile(server,auth,repository){
     return location(o.uri,true)
   }).sort()
   assert.deepEqual(search.result.paths,[copy,source].sort())
+  for(const [query,expected] of [
+    ['g=org.jarbor.ci&a='+key+'&v=1',[source]],
+    ['a='+key,[copy,source].sort()],
+    ['g=org.jarbor.ci&a='+key+'&v=1&c=sources',[]]
+  ]){
+    const gavc=await check('GET','api/search/gavc?'+query+'&repos='+repository,200)
+    gavc.result.paths=gavc.r.json().results.map(o=>location(o.uri,true)).sort()
+    assert.deepEqual(gavc.result.paths,expected)
+  }
+  const query='api/search/gavc?g=org.jarbor.ci&a='+key+'&v=1&repos='+repository
+  const compact=await check('GET',query+'&specific=true',200)
+  compact.result.files=compact.r.json().results.map(o=>({path:location(o.downloadUrl),ext:o.ext,version:o.version,classifier:o.classifier??''}))
+  assert.deepEqual(compact.result.files,[{path:source,ext:'jar',version:'1',classifier:''}])
+  const full=await check('GET',query,200,undefined,{'X-Result-Detail':'info'})
+  const rows=full.r.json().results
+  assert.equal(rows.length,1)
+  info({r:{json:()=>rows[0]},result:full.result},source)
   return results
 }
 

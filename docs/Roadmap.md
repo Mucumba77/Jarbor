@@ -1,6 +1,6 @@
 # Jarbor · Produktroadmap
 
-**Stand 3.8.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.8](QS-3.8.0.md)
+**Stand 3.9.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.9](QS-3.9.0.md)
 
 Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
 
@@ -36,6 +36,8 @@ In **3.6** erweitert die [Suche](Erweiterte-Suche.md) beide Artefaktansichten um
 
 In **3.7** zeigt der [Abhängigkeitsgraph](Abhaengigkeitsgraph.md) die Versionsauswahl von Maven für ein einzelnes Projekt. Die Ansicht vergleicht konkurrierende Pfade und kennzeichnet mehrfache Verweise und geänderte Versionsvorgaben.
 
+In **3.9** ergänzt die [Jarbor CLI](CLI.md) die Projektvorlagen um Befehle für einzelne Dateien. Das CI-Profil umfasst nun 19 Aufrufe einschließlich der GAVC-Suche.
+
 In **3.8** verbindet das [Entwicklerportal](Entwicklerportal.md) eine ausgewählte JAR mit vollständigen Beispieldateien für Maven und Gradle Kotlin. Die Vorlagen berücksichtigen Quelle, Anmeldeart, Veröffentlichungsrechte und Versionsrichtlinie.
 
 ## Stand der Abnahme
@@ -57,20 +59,13 @@ Seit **3.0** sind [Firmenanmeldung und geschützte Releases](Teamfreigabe-API.md
 | **3.6 · Erweiterte Suche** | [Filter kombinieren und Treffer sortieren](QS-3.6.0.md). | Mit dem eigenen Katalog die [Suchkriterien](OpenAPI-3.6.json), Rechte und Laufzeiten für die häufigsten Abfragen prüfen. |
 | **3.7 · Abhängigkeitsgraph** | [Aufgelöste Pfade und Versionskonflikte vergleichen](QS-3.7.0.md). | [Projektgraphen](OpenAPI-3.7.json) mit den Profilen und Klassenpfaden der eigenen Builds abgleichen. |
 | **3.8 · Entwicklerportal** | [Eine Bibliothek einbinden oder ein Projekt veröffentlichen](QS-3.8.0.md). | Die Vorlagen mit den eigenen Build-Werkzeugen und den im Zielnetz erlaubten Paketquellen prüfen. |
+| **3.9 · CLI und CI** | [Terminalbefehle und GAVC-Antworten](QS-3.9.0.md) für Maven-Dateien. | Den Vergleich mit Artifactory Self-Managed 7.146.25 im freigegebenen Testnetz durchführen. |
 
 Für jede Version prüft die QS den Funktionsumfang und die Regressionen. Bei Änderungen der Oberfläche kommen Design, UI/UX, Tastaturbedienung und Tests bei kleinen Fensterbreiten hinzu. Eine manuelle Kontrast- und Screenreaderprüfung bleibt offen.
 
 ## Name und Kompatibilität
 
 **Jarbor** ist seit 2.6 der Produktname. Repository-URLs, API-Pfade, Dienstkennungen, Datenverzeichnisse und `DEPOT_*`-Variablen bleiben erhalten. Die früheren Abnahmeberichte beziehen sich weiterhin auf Depot. Die Umstellung enthält keine Marken- oder Domainprüfung.
-
-## Nächste Schritte als Vorschlag
-
-| Version | Schwerpunkt |
-| --- | --- |
-| 3.9 | CLI und weitere nachgewiesene Artifactory-Kompatibilität |
-
-Die nächsten Versionsnummern sind ein Planungsvorschlag ohne zugesagte Termine.
 
 ## Später nach Bedarf
 

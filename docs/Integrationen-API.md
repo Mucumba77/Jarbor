@@ -86,7 +86,7 @@ Die Aktivitätsliste enthält die administrativen Aktionen mit IDs. Das Zustellp
 
 Als feste Vergleichsbasis dient **Artifactory Self-Managed 7.146.25**. Der Test orientiert sich an der [Versionsliste](https://docs.jfrog.com/releases/docs/artifactory-end-of-life) und der aktuellen JFrog-Dokumentation zu [Upload](https://docs.jfrog.com/artifactory/reference/deployartifact), [Prüfsummen-Deploy](https://docs.jfrog.com/artifactory/reference/deployartifactbychecksum), [Abruf](https://docs.jfrog.com/artifactory/reference/retrieveartifact), [Storage](https://docs.jfrog.com/artifactory/reference/getstorageitem) und [Prüfsummensuche](https://docs.jfrog.com/artifactory/reference/searchchecksum). Diese Seiten sind keine eingefrorene Spezifikation dieser Version. Der direkte Referenzlauf steht noch aus.
 
-Die folgenden 14 Aufrufe bilden den lokalen Vertrag. Alle Pfade beginnen mit `/artifactory`. `A` und `B` stehen jeweils für einen Repository-Schlüssel und einen eigenen vollständigen Maven-Dateipfad. Die Pipeline verwendet einen auf das Ziel beschränkten Zugang.
+Die folgenden 19 Aufrufe bilden den lokalen Vertrag. Alle Pfade beginnen mit `/artifactory`. `A` und `B` stehen jeweils für einen Repository-Schlüssel und einen eigenen vollständigen Maven-Dateipfad. Die Pipeline verwendet einen auf das Ziel beschränkten Zugang.
 
 | Nr. | Aufruf | Erwartetes Ergebnis |
 | --- | --- | --- |
@@ -98,6 +98,11 @@ Die folgenden 14 Aufrufe bilden den lokalen Vertrag. Alle Pfade beginnen mit `/a
 | 9–10 | GET `/api/storage/A` und GET `/A.sha256` | 200, konsistente Metadaten und SHA-256 |
 | 11–13 | PUT `/B/checksum`, HEAD `/B/checksum`, GET `/B` | 201, 404, 200. Nur am echten Ziel liegen die ursprünglichen Bytes |
 | 14 | GET `/api/search/checksum?sha256={hash}&repos={repo}` | 200 mit beiden Storage-URIs |
+| 15–17 | GET `/api/search/gavc` im Testrepository mit Gruppe, Artefakt und Version, dann nur Artefakt, dann zusätzlich Classifier sources zur ersten Abfrage | 200 mit einer, zwei und null Storage-URIs |
+| 18 | Erste GAVC-Abfrage mit `specific=true` | 200 mit Downloadadresse, Endung, Version und Classifier |
+| 19 | Erste GAVC-Abfrage mit `X-Result-Detail: info` | 200 mit Dateidetails und SHA-256 |
+
+Die neuen Aufrufe orientieren sich an der [GAVC-Dokumentation von JFrog](https://docs.jfrog.com/artifactory/reference/searchgavc). Jarbor durchsucht den lesbaren physischen Bestand einschließlich bereits gespeicherter Remote-Dateien. Die [CLI](CLI.md) nutzt die Standardform mit Storage-URIs.
 
 Beim Prüfsummen-Deploy `X-Checksum-Deploy: true` und `X-Checksum-Sha256` mitsenden. Jarbor sucht ausschließlich lesbare Inhalte. Bei 404 die vollständige Datei am regulären Pfad hochladen. Der bisherige direkte PUT ohne das Suffix bleibt unterstützt. Jarbor akzeptiert auch SHA-1 und das allgemeine Feld `X-Checksum` für SHA-256 oder SHA-1. MD5 allein ist für einen Deploy nicht zugelassen. Bei gesetztem Deploy-Header wird das letzte Pfadsegment `/checksum` als Operation behandelt. Für eine Datei, die tatsächlich so heißt, den vollständigen Inhalt ohne diesen Header übertragen.
 

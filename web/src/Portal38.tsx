@@ -3,10 +3,11 @@ import { ArrowDown, ChevronLeft, ChevronRight, Download, FileCode2, FolderOpen, 
 import { message, repoUrl, validPath, type Artifact, type ArtifactPage, type ArtifactDetail, type Overview, type Repo, type Session } from './api'
 import { Button, CopyButton, Empty, ErrorNote, Heading, IconButton, RepoMark, SearchBox, number, policyNames, repoTypes, type Workspace } from './shared'
 import { canPublish, portalConfig, portalJar } from './portalConfig'
+import { TerminalCommands } from './TerminalCommands'
 import './portal38.css'
 
 type Selection=Pick<Artifact,'repo'|'path'|'sha256'>
-type Tool='maven'|'gradle'
+type Tool='maven'|'gradle'|'cli'
 type Config=ReturnType<typeof portalConfig>
 type Check={selection:Selection,info:Overview,detail?:ArtifactDetail,error?:string}
 const limit=5
@@ -152,6 +153,9 @@ export function Portal38({api,info}:Workspace){
   const [initial]=useState(()=>start(repos))
   const [key,chooseRepo]=useState(initial.invalid?'':initial.key)
   const [tool,chooseTool]=useState<Tool>('maven')
+  const [linux,setLinux]=useState(false)
+  const cli=tool==='cli'
+  const title=cli?'Terminalbefehle':'Projektvorlagen'
   const [publish,setPublish]=useState(false)
   const [ci,setCi]=useState(!!info.federated)
   const [selection,choose]=useState(initial.selection)
@@ -177,15 +181,16 @@ export function Portal38({api,info}:Workspace){
     if(location.hash.startsWith('#portal?'))history.replaceState(history.state,'','#portal')
   }
   return <div className="portal38">
-    <Heading title="Entwicklerportal" subtitle="Verbinde ein Maven- oder Gradle-Projekt mit Jarbor."/>
+    <Heading title="Entwicklerportal" subtitle="Richte Maven oder Gradle ein oder nutze Jarbor im Terminal."/>
     {!repos.length?<Empty icon={Package} title="Kein aktives Repository verfügbar">
       {info.role==='admin'?<a href="#repositories">Repositories verwalten</a>:<p>Bitte die Administration um Zugriff auf ein Repository.</p>}
     </Empty>:<div className="portal38-workspace">
       <section className="portal38-selection" aria-label="Projekt einrichten">
         <h2>Projekt einrichten</h2>
-        <div className="segments" role="group" aria-label="Build-Werkzeug">
+        <div className="segments" role="group" aria-label="Werkzeug">
           <Button aria-pressed={tool==='maven'} onClick={()=>chooseTool('maven')}>Maven</Button>
           <Button aria-pressed={tool==='gradle'} onClick={()=>chooseTool('gradle')}>Gradle Kotlin</Button>
+          <Button aria-pressed={cli} onClick={()=>chooseTool('cli')}>Jarbor CLI</Button>
         </div>
         <div className="portal38-fields">
           <label>Repository<select value={repo?.key??''} onChange={e=>{
@@ -205,27 +210,27 @@ export function Portal38({api,info}:Workspace){
             reset()
           }}>
             <option value="read">Pakete abrufen</option>
-            <option value="publish">Veröffentlichen · {policyNames[repo.policy]}</option>
+            <option value="publish">{cli?'Datei hochladen':'Veröffentlichen'} · {policyNames[repo.policy]}</option>
           </select></label>}
           <label>Zugang<select value={access} onChange={e=>setCi(e.target.value==='ci')}>
             {!info.federated&&<option value="account">Konto und Passwort</option>}
             <option value="ci">CI mit Token</option>
           </select></label>
-          {info.federated&&<p className="hint">Für dein Firmenkonto benötigst du im Build einen technischen Zugang.</p>}
+          {info.federated&&<p className="hint">Für dein Firmenkonto benötigst du {cli?'im Terminal':'im Build'} einen technischen Zugang.</p>}
           {repo&&info.releaseProtected?.includes(repo.key)&&<p className="hint">
             Freigabe erforderlich. Veröffentlichungen erfolgen über <a href="#builds">Builds</a>.
           </p>}
           {repo&&(!selection||detail)&&<Button className="portal38-jump secondary" onClick={()=>{
             heading.current?.focus({preventScroll:true})
             heading.current?.scrollIntoView({block:'start'})
-          }}>Zu den Vorlagen <ArrowDown/></Button>}
+          }}>{cli?'Zu den Befehlen':'Zu den Vorlagen'} <ArrowDown/></Button>}
         </div>
         {repo&&!uploading&&<section className="portal38-picker" ref={picker} aria-label="Abhängigkeit auswählen">
-          <h3>Abhängigkeit <span className="hint">· optional</span></h3>
+          <h3>{cli?'JAR auswählen':'Abhängigkeit'} <span className="hint">· optional</span></h3>
           {selection?<div className="portal38-chosen" tabIndex={-1} data-state={detail?'selected':checked?'error':'pending'}>
             <strong role="status">{detail?detail.item.path.split('/').at(-1):checked?'JAR nicht verfügbar':'JAR wird geprüft …'}</strong>
             <small>{detail?detail.maven?.groupId+' · '+detail.item.repo:''}</small>
-            <IconButton label="Abhängigkeit entfernen" onClick={()=>{reset();select()}}><X/></IconButton>
+            <IconButton label={cli?'JAR entfernen':'Abhängigkeit entfernen'} onClick={()=>{reset();select()}}><X/></IconButton>
           </div>:<JarSearch key={repo.key} api={api} info={info} repo={repo} choose={select}/>}
           {detail&&<a href={'#artifacts?'+new URLSearchParams({repo:detail.item.repo,path:detail.item.path.split('/').slice(0,-1).join('/')})}>
             <FolderOpen size={16}/> Ordner öffnen
@@ -234,10 +239,12 @@ export function Portal38({api,info}:Workspace){
             <Button className="secondary" onClick={()=>choose({...checked.selection})}>Erneut versuchen</Button></>}
         </section>}
       </section>
-      <section className="portal38-preview" aria-label="Projektvorlagen">
-        <h2 ref={heading} tabIndex={-1}>Projektvorlagen</h2>
+      <section className="portal38-preview" aria-label={title}>
+        <h2 ref={heading} tabIndex={-1}>{title}</h2>
         {!repo?<ErrorNote text="Diese Auswahl ist ungültig oder nicht verfügbar. Wähle ein Repository."/>:
-          selection&&!detail?<p className="hint">{checked?'Entferne die nicht verfügbare JAR oder prüfe sie erneut.':'Die Vorlage wird nach der Prüfung angezeigt.'}</p>:
+          selection&&!detail?<p className="hint">{checked?'Entferne die nicht verfügbare JAR oder prüfe sie erneut.':'Die Auswahl wird geprüft.'}</p>:
+          cli?<TerminalCommands repo={repo} info={info} access={access} detail={detail} upload={uploading}
+            linux={linux} setLinux={setLinux}/>:
           <Preview key={[repo.key,tool,uploading,access,detail?.item.sha256].join(':')}
             config={portalConfig(repo,info,tool,uploading?'publish':'read',access,detail?.maven??undefined)}
             publish={uploading} dependency={!!detail}/>}

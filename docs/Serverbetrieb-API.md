@@ -1,6 +1,6 @@
-# Jarbor 3.8 · Serverbetrieb
+# Jarbor 3.9 · Serverbetrieb
 
-[Betriebsabnahme](Betriebsabnahme.md) · [OpenAPI](OpenAPI-3.8.json) · [Systemkonfiguration](Systemkonfiguration-API.md) · [Firmenanmeldung und geschützte Ziele](Teamfreigabe-API.md) · [Serveransicht](2.6/1440-operations.png) · [HTTPS](HTTPS.png) · [Update](Update.png) · [Betriebsanleitung](../README.md#installation-und-serverbetrieb)
+[Betriebsabnahme](Betriebsabnahme.md) · [OpenAPI](OpenAPI-3.9.json) · [Systemkonfiguration](Systemkonfiguration-API.md) · [Firmenanmeldung und geschützte Ziele](Teamfreigabe-API.md) · [Serveransicht](2.6/1440-operations.png) · [HTTPS](HTTPS.png) · [Update](Update.png) · [Betriebsanleitung](../README.md#installation-und-serverbetrieb)
 
 ## Serverstand abfragen
 

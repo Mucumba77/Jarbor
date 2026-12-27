@@ -1,4 +1,6 @@
-# Jarbor 3.8 · Entwicklerportal
+# Jarbor 3.9 · Entwicklerportal
+
+Für einzelne Dateien kannst du im Portal **Jarbor CLI** wählen. [Anleitung und Befehle](CLI.md)
 
 ## Eine JAR einbinden
 
@@ -40,4 +42,4 @@ Die Befehle `mvn -s settings.xml deploy` und `gradle publish` veröffentlichen t
 
 Die Vorlagen entstehen im Browser. Der bestehende Dialog **Projekt verbinden** liefert weiterhin kurze Ausschnitte. Über **Zum Entwicklerportal** öffnet sich die vollständige Vorlage für das Repository.
 
-[OpenAPI](OpenAPI-3.8.json) · [Prüfbericht](QS-3.8.0.md) · [Anleitung](../README.md)
+[OpenAPI](OpenAPI-3.9.json) · [Prüfbericht](QS-3.9.0.md) · [Anleitung](../README.md)

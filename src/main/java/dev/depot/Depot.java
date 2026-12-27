@@ -31,6 +31,10 @@ public class Depot {
     }
 
     public static void main(String[] args) throws Exception {
+        if(args.length>0 && args[0].equals("cli")){
+            System.exit(JarborCli.run(Arrays.copyOfRange(args,1,args.length),System.getenv(),System.out,System.err));
+            return;
+        }
         if(args.length==1 && "--maven-model".equals(args[0])){
             MavenWorker.main(args);
             return;

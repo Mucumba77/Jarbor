@@ -114,6 +114,7 @@ jobs:
                 await test('maven-catalog')
                 await test('impact')
                 await test('ci-contract')
+                await test('cli39')
                 await test('integrations')
                 await test('gates')
               }

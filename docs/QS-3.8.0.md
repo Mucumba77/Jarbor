@@ -1,6 +1,6 @@
 # Jarbor 3.8.0 · Prüfbericht zum Entwicklerportal
 
-[Bedienung](Entwicklerportal.md) · [OpenAPI](OpenAPI-3.8.json) · [Prüfsummen](../release/SHA256SUMS.txt) · [Roadmap](Roadmap.md)
+[Bedienung](Entwicklerportal.md) · [OpenAPI](OpenAPI-3.8.json) · [Prüfsummen](../release/SHA256SUMS-3.8.0.txt) · [Roadmap](Roadmap.md)
 
 **Lokaler Teststand.** Die Prüfungen liefen mit eigens angelegten Benutzern, Repositories und Testdaten in isolierten Instanzen. Die Archive sind unsigniert. Signaturprüfungen und Installationen verwendeten temporäre Testschlüssel.
 

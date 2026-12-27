@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'release'
-NAME = 'Jarbor-3.8.0'
+NAME = 'Jarbor-3.9.0'
 JRE = 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/'
 PG = 'https://repo.maven.apache.org/maven2/io/zonky/test/postgres/'
 JRE_HASH = {
@@ -52,9 +52,9 @@ def common():
     yield 'licenses/Nimbus.txt', ROOT / 'packaging/Nimbus-LICENSE'
     yield 'docs/Wartung-API.md', ROOT / 'docs/Wartung-API.md'
     yield 'docs/Betriebsabnahme.md', ROOT / 'docs/Betriebsabnahme.md'
-    for guide in ['Entwicklerportal', 'Abhaengigkeitsgraph', 'Erweiterte-Suche', 'Modul-Explorer', 'Maven-Suche-API', 'Moduldateien-API', 'Versionsvergleich-API']:
+    for guide in ['CLI', 'Entwicklerportal', 'Abhaengigkeitsgraph', 'Erweiterte-Suche', 'Modul-Explorer', 'Maven-Suche-API', 'Moduldateien-API', 'Versionsvergleich-API']:
         yield f'docs/{guide}.md', ROOT / f'docs/{guide}.md'
-    yield 'docs/OpenAPI-3.8.json', ROOT / 'docs/OpenAPI-3.8.json'
+    yield 'docs/OpenAPI-3.9.json', ROOT / 'docs/OpenAPI-3.9.json'
     yield 'docs/Monitoring-API.md', ROOT / 'docs/Monitoring-API.md'
     yield 'docs/Systemkonfiguration-API.md', ROOT / 'docs/Systemkonfiguration-API.md'
     yield 'docs/Teamfreigabe-API.md', ROOT / 'docs/Teamfreigabe-API.md'
@@ -83,7 +83,7 @@ def windows():
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for name,path in common():
             z.write(path,'Jarbor/'+name)
-        for name in ['Depot.cmd','Setup.cmd','DepotService.ps1']:
+        for name in ['Depot.cmd','Jarbor-CLI.cmd','Setup.cmd','DepotService.ps1']:
             content=(ROOT/'packaging'/name).read_text(encoding='utf-8').replace('\n','\r\n')
             z.writestr('Jarbor/'+name,content)
             if name=='Depot.cmd':
@@ -131,7 +131,7 @@ def linux():
             member.uname=member.gname=''
             with path.open('rb') as fp:
                 add(member,fp)
-        for name in ['jarbor','depot','depot.service','setup','service']:
+        for name in ['jarbor','jarbor-cli','depot','depot.service','setup','service']:
             src='depot' if name=='jarbor' else name
             content=(ROOT/'packaging'/src).read_text(encoding='utf-8').encode()
             fi=tarfile.TarInfo('jarbor/'+name)
@@ -159,7 +159,7 @@ def linux():
     with tarfile.open(output) as tar:
         assert tar.getmember('jarbor/depot.jar').mode == 0o644
         assert not any(m.mode & 0o022 for m in tar if not m.issym())
-        for name in ['jarbor','depot','runtime/bin/java','postgres/bin/initdb','postgres/bin/pg_ctl','postgres/bin/postgres']:
+        for name in ['jarbor','jarbor-cli','depot','runtime/bin/java','postgres/bin/initdb','postgres/bin/pg_ctl','postgres/bin/postgres']:
             assert tar.getmember('jarbor/'+name).mode & 0o111, name
     return output
 
@@ -172,6 +172,13 @@ if __name__ == '__main__':
     if os.path.lexists(OUT/'SHA256SUMS.txt.sig'):
         parser.error('Signierte Ausgabe zuerst mit Archiven, Prüfsummen und Signatur separat aufbewahren.')
     with zipfile.ZipFile(ROOT/'target/depot.jar') as jar:
+        prefix = 'BOOT-INF/classes/static/'
+        assets = [f for f in jar.infolist() if f.filename.startswith(prefix) and not f.is_dir()]
+        dist = ROOT / 'web/dist'
+        expected = {p.relative_to(dist).as_posix():p for p in dist.rglob('*') if p.is_file()}
+        if (len(assets) != len(expected) or {f.filename[len(prefix):] for f in assets} != expected.keys()
+                or any(jar.read(f) != expected[f.filename[len(prefix):]].read_bytes() for f in assets)):
+            parser.error('Web assets differ from web/dist. Rebuild the UI and run mvn clean verify before packaging.')
         assert b'Jarbor' in jar.read('BOOT-INF/classes/static/index.html'), 'Build the UI first'
         assert ('Implementation-Version: '+NAME.split('-')[1]).encode() in jar.read('META-INF/MANIFEST.MF'), 'Wrong JAR version'
     paths=[windows(),linux()]
