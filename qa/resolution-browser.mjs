@@ -1,4 +1,5 @@
 // Run on a local test instance with DEPOT_RESOLUTION_ID emitted by qa/resolution.mjs.
+import { sessionRequest } from './session-request.mjs'
 import {createRequire} from 'node:module'
 import {mkdir} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -157,7 +158,7 @@ async function run(width,height){
     await snap('fehler')
     throw e
   }finally{
-    await context.request.post(server.origin+api+'auth/logout',{headers:{Origin:server.origin,'X-Depot-UI':'1'},data:{},maxRedirects:0})
+    await sessionRequest(context, 'post', server.origin+api+'auth/logout',{headers:{Origin:server.origin,'X-Depot-UI':'1'},data:{},maxRedirects:0})
     await context.close()
   }
 }

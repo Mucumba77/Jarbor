@@ -58,7 +58,7 @@ async function request(method, path, expected, headers = {}, body) {
     assert.deepEqual(error.errors, [{status:expected, message:error.message}])
   }
   checks++
-  return {text, cookies}
+  return {text, cookies, csrf:h.get('x-csrf-token')}
 }
 
 const get = (path, code, auth) => request('GET', path, code, auth)
@@ -68,12 +68,20 @@ async function read(path, headers) {
   try { return JSON.parse(text) } catch { throw new Error('Ungültige JSON-Antwort für ' + path) }
 }
 async function signIn(body, prior = {}) {
-  const {cookies} = await post(login, 204, {...browser, ...prior}, body)
+  const current = await get(status, 200, {...prior, 'X-Depot-CSRF':'fetch'})
+  if(prior.Cookie) assert(current.csrf)
+  else assert(!current.csrf)
+  const {cookies} = await post(login, 204, {...browser, ...prior,
+    ...(current.csrf && {'X-CSRF-TOKEN':current.csrf})}, body)
   const cookie = cookies.find(c => /^DEPOT_SESSION_\d+=[^;]+;/.test(c))
   assert(cookie && /;\s*HttpOnly\b/i.test(cookie) && /;\s*SameSite=Strict\b/i.test(cookie), 'Sitzungscookie fehlt oder ist ungeschützt')
   if (server.protocol === 'https:') assert(/;\s*Secure\b/i.test(cookie))
   secrets.add(cookie.split(';')[0].split('=')[1])
-  return {Cookie:cookie.split(';')[0]}
+  const Cookie = cookie.split(';')[0]
+  const {csrf} = await get(status, 200, {...browser, Cookie, 'X-Depot-CSRF':'fetch'})
+  assert(csrf, 'CSRF-Header für die angemeldete Oberfläche fehlt')
+  secrets.add(csrf)
+  return {Cookie, 'X-CSRF-TOKEN':csrf}
 }
 
 // Operational data must only be available through Jarbor's own protected routes.
@@ -133,6 +141,9 @@ async function protectedRoutes() {
   assert(repo, 'Lokales Repository für die Rechteauskunft fehlt')
   const query = {username:view.name, repo, path:'com/firma/qa/' + run + '/1/' + run + '-1.pom'}
   await post(check, 403, session, query)
+  await post(check, 403, {...browser, Cookie:session.Cookie}, query)
+  await post(check, 403, {...browser, ...session, 'X-CSRF-TOKEN':'invalid'}, query)
+  await post(check, 403, {'X-Depot-UI':'1', Cookie:session.Cookie}, query)
   await post(check, 403, {...browser, ...session, Origin:'null'}, query)
   await post(check, 403, {...browser, ...session, 'Sec-Fetch-Site':'cross-site'}, query)
   await post(check, 403, {...admin, Origin:'https://example.invalid'}, query)
@@ -166,9 +177,10 @@ async function protectedRoutes() {
   assert.equal((await read(overview, session)).role, 'admin')
 
   const old = session
-  session = await signIn({username:account.username, password:account.password}, old)
+  session = await signIn({username:account.username, password:account.password}, {Cookie:old.Cookie})
   await noManagementRoutes(session, 404)
   assert(session.Cookie !== old.Cookie, 'Anmeldung muss die Sitzungs-ID wechseln')
+  await post(logout, 403, {...browser, Cookie:session.Cookie, 'X-CSRF-TOKEN':old['X-CSRF-TOKEN']}, {})
   await get(overview, 401, old)
   assert.equal((await read(overview, session)).role, 'read')
   for (const path of ['users','groups','permissions','tokens','storage','settings','operations','webhooks',

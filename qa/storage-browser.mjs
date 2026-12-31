@@ -2,6 +2,7 @@
 // Nur eigene Repositories dieses Laufs werden verändert. Ihre Testdateien bleiben erhalten.
 // Bei deaktivierter Automatik die globale Haltefrist kurz ändern und zurückstellen.
 // Kein paralleler Lauf, keine Löschung bereits verwaister Objekte.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -36,7 +37,7 @@ async function exercise(width, height) {
   const direct = async (endpoint, method, data, status) => {
     const url = new URL(endpoint, server);
     assert.equal(url.origin, server.origin);
-    const response = await context.request.fetch(url.href, { method, data, headers, maxRedirects:0 });
+    const response = await sessionRequest(context, 'fetch', url.href, { method, data, headers, maxRedirects:0 });
     assert.equal(response.status(), status);
     return response;
   };

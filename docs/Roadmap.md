@@ -1,6 +1,6 @@
 # Jarbor · Produktroadmap
 
-**[4.0.0 · Release](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.0) · [Wiki](wiki/Home.md)** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.9](QS-3.9.0.md)
+**[4.0.1 · Release](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.1) · [Wiki](wiki/Home.md)** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.9](QS-3.9.0.md)
 
 Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
 
@@ -8,7 +8,7 @@ Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle un
 
 ### Spring-Plattform
 
-Jarbor 4.0.0 läuft mit Java 21 und [Spring Boot 4.2.1](QS-Spring-Boot-4.2.md). Das Parent-POM verwaltet die Versionen von Spring Framework, Tomcat und Jackson. Flyway ist integriert. Die Repository-Verwaltung, die Identitätsverwaltung, das [Audit-Modul](QS-JPA-Audit-4.0.md), die [Artefaktverwaltung](QS-JPA-Artifacts-4.0.md), das [Maven-Modul](QS-JPA-Maven-4.0.md), das [Build-Modul](QS-JPA-Builds-4.0.md), das [Analyse-Modul](QS-JPA-Analysis-4.0.md), das [Webhook-Modul](QS-JPA-Webhooks-4.0.md), die [Konfiguration](QS-JPA-Configuration-4.0.md) und [Betrieb und Wartung](QS-JPA-Operations-4.0.md) verwenden Hibernate und Spring Data JPA. [Spring Security 7.2.1](QS-Spring-Security-4.0.md) schützt die HTTP-Zugänge und Verwaltungsmethoden. Der OAuth2 Client verarbeitet die OIDC-Firmenanmeldung. Die zehn Fachmodule verwenden JPA. Die statische Prüfung der Modulgrenzen ist eingerichtet. Die Prüfung der modulübergreifenden Datenzugriffe ist dokumentiert. Die [Spring-Integration in Schritt 15](QS-Spring-Integration-4.0.md) ergänzt Actuator, Micrometer, Jakarta Bean Validation und typisierte Laufzeitkonfiguration. Die Paketprüfung des neuen Builds ist in Schritt 17 dokumentiert.
+Jarbor 4.0.1 läuft mit Java 21 und [Spring Boot 4.2.1](QS-Spring-Boot-4.2.md). Das Parent-POM verwaltet die Versionen von Spring Framework, Tomcat und Jackson. Flyway ist integriert. Die Repository-Verwaltung, die Identitätsverwaltung, das [Audit-Modul](QS-JPA-Audit-4.0.md), die [Artefaktverwaltung](QS-JPA-Artifacts-4.0.md), das [Maven-Modul](QS-JPA-Maven-4.0.md), das [Build-Modul](QS-JPA-Builds-4.0.md), das [Analyse-Modul](QS-JPA-Analysis-4.0.md), das [Webhook-Modul](QS-JPA-Webhooks-4.0.md), die [Konfiguration](QS-JPA-Configuration-4.0.md) und [Betrieb und Wartung](QS-JPA-Operations-4.0.md) verwenden Hibernate und Spring Data JPA. [Spring Security 7.2.1](QS-Spring-Security-4.0.md) schützt die HTTP-Zugänge und Verwaltungsmethoden. Der OAuth2 Client verarbeitet die OIDC-Firmenanmeldung. Die zehn Fachmodule verwenden JPA. Die statische Prüfung der Modulgrenzen ist eingerichtet. Die Prüfung der modulübergreifenden Datenzugriffe ist dokumentiert. Die [Spring-Integration in Schritt 15](QS-Spring-Integration-4.0.md) ergänzt Actuator, Micrometer, Jakarta Bean Validation und typisierte Laufzeitkonfiguration. Die Paketprüfung des neuen Builds ist in Schritt 17 dokumentiert.
 
 | Bereich | Beschlossen |
 | --- | --- |

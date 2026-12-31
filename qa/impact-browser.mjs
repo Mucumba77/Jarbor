@@ -1,5 +1,6 @@
 // Run on a loopback QA installation with DEPOT_IMPACT_ID from qa/impact.mjs.
 // Never send actual uploads or destructive requests. Simulate a competing snapshot overwrite.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {createHash} from 'node:crypto'
@@ -235,7 +236,7 @@ async function run(width,height){
     throw e
   }finally{
     release.resolve()
-    if(logged)await context.request.post(server.origin+api+'auth/logout',{headers:{Origin:server.origin,'X-Depot-UI':'1'},data:{}})
+    if(logged)await sessionRequest(context, 'post', server.origin+api+'auth/logout',{headers:{Origin:server.origin,'X-Depot-UI':'1'},data:{}})
     await context.close()
   }
 }

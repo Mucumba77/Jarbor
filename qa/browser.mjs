@@ -1,4 +1,5 @@
 // Node 24, playwright-core (lokal oder NODE_PATH) und Chrome. Nur für isolierte Testdaten.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module';
 import { randomUUID, createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -278,14 +279,14 @@ async function exercise(width, height) {
       try {
         const api = server.origin + '/api/v1/';
         const options = { headers: { 'X-Depot-UI': '1' }, maxRedirects: 0 };
-        const login = await context.request.post(api + 'auth/login', {
+        const login = await sessionRequest(context, 'post', api + 'auth/login', {
           ...options, data: {username: admin, password}
         });
         assert.equal(login.status(), 204);
         const urls = [...pendingUsers].map(u => 'users/' + u);
         if (pendingToken) urls.push('tokens/' + encodeURIComponent(pendingToken));
-        for (const url of urls) assert.equal((await context.request.delete(api + url, options)).status(), 204);
-        await context.request.post(api + 'auth/logout', {...options, data:{}});
+        for (const url of urls) assert.equal((await sessionRequest(context, 'delete', api + url, options)).status(), 204);
+        await sessionRequest(context, 'post', api + 'auth/logout', {...options, data:{}});
       } catch {
         console.error('Testdaten nicht vollständig bereinigt, bitte die isolierte Instanz prüfen.');
       }

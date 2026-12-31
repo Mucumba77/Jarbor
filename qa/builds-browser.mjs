@@ -1,5 +1,6 @@
 // Node 24, playwright-core, Chrome. Nur auf einer isolierten lokalen QS-Instanz ausführen.
 // Die eigenen Repositories, Dateien und unveränderlichen Build-Einträge bleiben für die Prüfung erhalten.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module';
 import { createHash, randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -47,7 +48,7 @@ async function exercise(width, height) {
   const direct=async(endpoint,method,data,expected)=>{
     const url=new URL(endpoint,server);
     assert.equal(url.origin,server.origin);
-    const response=await context.request.fetch(url.href,{method,data,headers,maxRedirects:0});
+    const response=await sessionRequest(context, 'fetch', url.href,{method,data,headers,maxRedirects:0});
     if(response.status()!==expected) status=response.status();
     assert.equal(response.status(),expected);
     return response;

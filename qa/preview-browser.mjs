@@ -1,5 +1,6 @@
 // Isolierte Instanz, Node, Chrome und playwright-core. Eigene Repositories bleiben
 // als Testdaten erhalten. Das temporäre Lesekonto wird am Ende entfernt.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -31,7 +32,7 @@ const options=width=>({
 let created=false
 const context=await browser.newContext(options(1440))
 const direct=async(route,method,data,status)=>{
-  const response=await context.request.fetch(new URL(route,server).href,{
+  const response=await sessionRequest(context, 'fetch', new URL(route,server).href,{
     method,data,maxRedirects:0,headers:{'X-Depot-UI':'1',Origin:server.origin}
   })
   assert.equal(response.status(),status,'HTTP '+method+' '+route.split('?')[0])

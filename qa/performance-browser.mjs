@@ -1,6 +1,7 @@
 // Node 24, Chrome, playwright-core and axe-core. Run serially on an isolated local test server.
 // Temporarily changes the index pause, restoring its original value. Run after qa/remote.mjs
 // with DEPOT_QA_SLOW=1 to require the real slow-request drilldown and cache statistics.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { mkdir, mkdtemp, realpath } from 'node:fs/promises'
@@ -162,12 +163,12 @@ async function exercise(width,height){
   }finally{
     try{
       if(initial!==undefined&&(await get(report)).performance.index.paused!==initial){
-        const restored=await ctx.request.post(action,{headers,data:{paused:initial},maxRedirects:0})
+        const restored=await sessionRequest(ctx, 'post', action,{headers,data:{paused:initial},maxRedirects:0})
         assert.equal(restored.status(),204)
         assert.equal((await get(report)).performance.index.paused,initial)
       }
     }finally{
-      if(logged)await ctx.request.post(api+'auth/logout',{headers,data:{},maxRedirects:0})
+      if(logged)await sessionRequest(ctx, 'post', api+'auth/logout',{headers,data:{},maxRedirects:0})
       await ctx.close()
     }
   }

@@ -10,7 +10,7 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '4.0.0'
+VERSION = '4.0.1'
 NAME = 'Jarbor-' + VERSION
 JRE = 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/'
 PG = 'https://repo.maven.apache.org/maven2/io/zonky/test/postgres/'

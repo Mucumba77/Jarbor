@@ -1,4 +1,5 @@
 // Node 24, playwright-core, axe-core. Adds unique demo repositories to an isolated local instance.
+import { sessionRequest } from './session-request.mjs'
 import {createRequire} from 'node:module'
 import {randomUUID,createHash} from 'node:crypto'
 import {mkdir} from 'node:fs/promises'
@@ -105,10 +106,10 @@ async function run(width,height,first){
     await button('Anmelden').click()
     await page.locator('.workspace').waitFor()
     if(first){
-      const res=await context.request.post(server.origin+api+'repositories',{headers,data:{key:repo,type:'local',policy:'release'},maxRedirects:0})
+      const res=await sessionRequest(context, 'post', server.origin+api+'repositories',{headers,data:{key:repo,type:'local',policy:'release'},maxRedirects:0})
       assert.equal(res.status(),201)
       for(const [path,text] of [[base+'.pom',demo],[base+'.jar','routenplaner'],[dep,child],[longPath,longText]]){
-        const put=await context.request.put(server.origin+'/artifactory/'+repo+'/'+path,{headers,data:Buffer.from(text),maxRedirects:0})
+        const put=await sessionRequest(context, 'put', server.origin+'/artifactory/'+repo+'/'+path,{headers,data:Buffer.from(text),maxRedirects:0})
         assert.equal(put.status(),201)
       }
       await page.reload()
@@ -213,7 +214,7 @@ async function run(width,height,first){
     if(env.DEPOT_POM_SCREENSHOTS)await snapshot('fehler')
     throw e
   }finally{
-    await context.request.post(server.origin+api+'auth/logout',{headers,data:{},maxRedirects:0})
+    await sessionRequest(context, 'post', server.origin+api+'auth/logout',{headers,data:{},maxRedirects:0})
     await context.close()
   }
 }

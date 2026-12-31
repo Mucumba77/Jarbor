@@ -14,7 +14,7 @@ import {promisify} from 'node:util'
 
 const windows=process.platform==='win32'
 const release=process.env.DEPOT_QA_RELEASE??fileURLToPath(new URL('../release/',import.meta.url))
-export const version='4.0.0'
+export const version='4.0.1'
 const archiveFor=v=>'Jarbor-'+v+(windows?'-windows-x64.zip':'-linux-x64.tar.gz')
 const archiveName=archiveFor(version)
 const publicPem=key=>key.export({type:'spki',format:'pem'})

@@ -7,7 +7,7 @@ Verwende JDK 21, Maven 3.9 und Node.js 24 mit npm. Prüfe die ausgewählten Prog
 ```sh
 git clone https://github.com/Mucumba77/Jarbor.git
 cd Jarbor
-git switch --detach v4.0.0
+git switch --detach v4.0.1
 sh build.sh
 ```
 
@@ -23,7 +23,7 @@ Verwende in PowerShell anstelle der letzten Zeile `.\build.ps1`. Die Skripte ins
 | `web` | React-Oberfläche und TypeScript |
 | `jarbor-server` | Zehn Fachmodule unter `dev.jarbor`, gemeinsame Dienste und Datenbankinfrastruktur |
 
-Für fachliche Änderungen beginne beim zuständigen Modul. Spring Modulith und ArchUnit überprüfen die Grenzen. Hibernate und Spring Data JPA verwalten persistente Daten. Schemaänderungen erfolgen über Flyway. Prüfe zusätzlich die [Modulstruktur](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Modulstruktur-4.0.md).
+Für fachliche Änderungen beginne beim zuständigen Modul. Spring Modulith und ArchUnit überprüfen die Grenzen. Hibernate und Spring Data JPA verwalten persistente Daten. Schemaänderungen erfolgen über Flyway. Prüfe zusätzlich die [Modulstruktur](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Modulstruktur-4.0.md).
 
 ## Reproduzierbare Prüfungen
 
@@ -35,6 +35,6 @@ python qa/modules.py
 python qa/flyway.py
 ```
 
-Die Datenbankprüfung benötigt die PostgreSQL-Programme. Für Startpakete verwende `python packaging/package.py --out target/qa-release` mit geeignetem C#-Compiler und Zugriff auf die festgelegten Laufzeitarchive. Die [Release-Prüfung](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/QS-Kurzvergleich-4.0.md) beschreibt Messverfahren und Grenzen.
+Die Datenbankprüfung benötigt die PostgreSQL-Programme. Für Startpakete verwende `python packaging/package.py --out target/qa-release` mit geeignetem C#-Compiler und Zugriff auf die festgelegten Laufzeitarchive. Die [Release-Prüfung](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/QS-Kurzvergleich-4.0.md) beschreibt Messverfahren und Grenzen.
 
 [Zurück zum Handbuch](Home.md)

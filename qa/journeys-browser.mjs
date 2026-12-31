@@ -1,4 +1,5 @@
 // End-to-end journey and optional screenshots on an EMPTY, disposable local QA instance.
+import { sessionRequest } from './session-request.mjs'
 import {createRequire} from 'node:module'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -12,7 +13,7 @@ const browser=await chromium.launch({channel:'chrome',headless:true,
 try {
   const ctx=await browser.newContext({locale:'de-DE',viewport:{width:1440,height:960},reducedMotion:'reduce'})
   const request=async (method,path,data,status=201)=>{
-    const response=await ctx.request.fetch(base+path,{method,data,maxRedirects:0,headers:{'X-Depot-UI':'1',Origin:base}})
+    const response=await sessionRequest(ctx, 'fetch', base+path,{method,data,maxRedirects:0,headers:{'X-Depot-UI':'1',Origin:base}})
     assert.equal(response.status(),status,method+' '+path+' returned '+response.status())
     return response
   }

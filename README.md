@@ -1,8 +1,8 @@
-# Jarbor 4.0.0
+# Jarbor 4.0.1
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Für externe Maven-Quellen, Webhooks und die optionale Firmenanmeldung muss der jeweilige Dienst erreichbar sein.
 
-**[Download 4.0.0](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.0)** · [Wiki](https://github.com/Mucumba77/Jarbor/wiki) · [Handbuch im Quellcode](https://github.com/Mucumba77/Jarbor/tree/v4.0.0/docs/wiki) · [Windows](#unter-windows-starten) · [Linux](#unter-linux-starten) · [Erste Schritte](#erste-schritte) · [Roadmap auf GitHub](https://github.com/Mucumba77/Jarbor/blob/main/docs/Roadmap.md)
+**[Download 4.0.1](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.1)** · [Wiki](https://github.com/Mucumba77/Jarbor/wiki) · [Handbuch im Quellcode](https://github.com/Mucumba77/Jarbor/tree/v4.0.1/docs/wiki) · [Windows](#unter-windows-starten) · [Linux](#unter-linux-starten) · [Erste Schritte](#erste-schritte) · [Roadmap auf GitHub](https://github.com/Mucumba77/Jarbor/blob/main/docs/Roadmap.md)
 
 Jarbor bündelt eigene Maven-Artefakte und externe Quellen in virtuellen Repositories. Suche nach Maven-Koordinaten, prüfe die Herkunft eines Downloads und verfolge direkte und transitive Abhängigkeiten über die Weboberfläche.
 
@@ -21,9 +21,13 @@ Die Skripte installieren die Webabhängigkeiten aus der Lockdatei und bauen den 
 
 Jarbor 4.0 steht unter der [Apache License 2.0](LICENSE). Für mitgelieferte Drittsoftware gelten die jeweiligen Lizenztexte. Die Startpakete enthalten zusätzliche Hinweise im Verzeichnis `licenses` und in den Laufzeitverzeichnissen.
 
+## Neu in 4.0.1
+
+Dieses Wartungsupdate ergänzt den Schutz schreibender Browsersitzungen, prüft die Zielpfade bei der Wiederherstellung und vereinheitlicht die Seitengrößenprüfung für Aktivitäten und Abrufe. Lade nach dem Update die Oberfläche neu. [Release-Hinweise](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.1)
+
 ## Neu in 4.0
 
-Der Server verwendet Spring Boot, Spring Security, Hibernate und Flyway. Beim Wechsel von 3.9.0 müssen Programm und Daten getrennt gesichert sein. Vor dem ersten Start die Hinweise zur Datenübernahme und zur [Betriebsabnahme](docs/Betriebsabnahme.md) lesen. Teste das Update zuerst in einer getrennten Umgebung. Die Archive von 4.0.0 werden mit SHA-256-Prüfsummen und ohne externe Freigabesignatur ausgeliefert. Die signierten Setup-Befehle setzen eine separat signierte Distribution voraus.
+Der Server verwendet Spring Boot, Spring Security, Hibernate und Flyway. Beim Wechsel von 3.9.0 oder 4.0.0 müssen Programm und Daten getrennt gesichert sein. Vor dem ersten Start die Hinweise zur Datenübernahme und zur [Betriebsabnahme](docs/Betriebsabnahme.md) lesen. Teste das Update zuerst in einer getrennten Umgebung. Die Archive von 4.0.1 werden mit SHA-256-Prüfsummen und ohne externe Freigabesignatur ausgeliefert. Die signierten Setup-Befehle setzen eine separat signierte Distribution voraus.
 
 ## Kommandozeile
 
@@ -287,7 +291,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-4.0.0-linux-x64.tar.gz
+tar -xzf Jarbor-4.0.1-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -310,7 +314,7 @@ Verwende das bereits vertrauenswürdige vollständige Setup des Zielstands aus e
 
 ### Installationsassistent für unsignierte Pakete
 
-Prüfe vor der Ausführung die Herkunft und den SHA-256-Wert des Archivs anhand einer vertrauenswürdigen Kopie der Prüfsummen. Die Downloadpakete für 4.0.0 sind unsigniert. Entpacke sie in einen separaten, gegen fremde Schreibzugriffe geschützten Ordner. `Setup.cmd` unter Windows bzw. `./setup` unter Linux startet ohne Argumente einen Dialog. Für Skripte stehen vier Befehle bereit.
+Prüfe vor der Ausführung die Herkunft und den SHA-256-Wert des Archivs anhand einer vertrauenswürdigen Kopie der Prüfsummen. Die Downloadpakete für 4.0.1 sind unsigniert. Entpacke sie in einen separaten, gegen fremde Schreibzugriffe geschützten Ordner. `Setup.cmd` unter Windows bzw. `./setup` unter Linux startet ohne Argumente einen Dialog. Für Skripte stehen vier Befehle bereit.
 
 | Befehl | Wirkung |
 | --- | --- |
@@ -366,7 +370,7 @@ tls=true
 
 **Datenübernahme für 4.0** · Flyway übernimmt ein leeres Schema oder einen geprüften Jarbor-3.9-Schemastand. Bei älteren Installationen zuerst mit der bisherigen 3.9.0-Version aktualisieren und eine geprüfte Sicherung erstellen. [Ablauf und Grenzen der Erstübernahme](docs/QS-Flyway-4.0.md)
 
-Der neue Installer akzeptiert als Ausgangsstand die veröffentlichte Version 3.9.0 oder eine Wiederholung desselben neuen Stands mit integriertem PostgreSQL 17. Ältere Installationen zuerst mit dem bisherigen 3.9.0-Setup aktualisieren, anschließend 3.9.0 starten, prüfen und erneut sichern. Bei externem PostgreSQL den Wechsel einschließlich konsistenter Datenbanksicherung separat planen.
+Der neue Installer akzeptiert als Ausgangsstand die veröffentlichten Versionen 3.9.0 und 4.0.0 oder eine Wiederholung desselben neuen Stands mit integriertem PostgreSQL 17. Ältere Installationen zuerst mit dem bisherigen 3.9.0-Setup aktualisieren, anschließend 3.9.0 starten, prüfen und erneut sichern. Bei externem PostgreSQL den Wechsel einschließlich konsistenter Datenbanksicherung separat planen.
 
 Frühere Entwicklungsstände mit der Nummer 3.9.0 und neuer Startklasse sind keine unterstützte Updatequelle. Das neue Setup prüft deshalb zusätzlich die Startklasse im JAR-Manifest. Verwende für die Installation und das Update ausschließlich ein unabhängig geprüftes vollständiges Setup desselben neuen Builds. Alte Prüfer können die Signatur prüfen, aber den Programmwechsel auf diesen Stand nicht durchführen.
 
@@ -672,9 +676,9 @@ Die Testpakete erstellt `python packaging/package.py --out target/qa-release` mi
 
 ### Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign <Freigabeordner> 4.0.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign <Freigabeordner> 4.0.1 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 4.0.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 4.0.1 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 

@@ -2,6 +2,7 @@ package dev.jarbor.identity;
 
 import dev.jarbor.shared.AdminOnly;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfToken;
 import jakarta.servlet.http.*;
 import java.util.*;
 import org.springframework.web.bind.annotation.*;
@@ -21,9 +22,15 @@ class AuthController {
     }
 
     @GetMapping("/auth/status")
-    Map<String,Boolean> status(HttpServletRequest request){
+    Map<String,Boolean> status(HttpServletRequest request,HttpServletResponse response){
         boolean setup=accounts.needsSetup();
-        return Map.of("setup",setup,"authenticated",accounts.sessionUser(Access.activeRevision(request,System.currentTimeMillis()))!=null,"local",Access.local(request),
+        boolean authenticated=accounts.sessionUser(Access.activeRevision(request,System.currentTimeMillis()))!=null;
+        // A revoked account can leave a servlet session behind. A new login must still pass CSRF.
+        if(request.getSession(false)!=null && "fetch".equals(request.getHeader("X-Depot-CSRF"))){
+            var csrf=(CsrfToken)request.getAttribute(CsrfToken.class.getName());
+            response.setHeader(csrf.getHeaderName(),csrf.getToken());
+        }
+        return Map.of("setup",setup,"authenticated",authenticated,"local",Access.local(request),
                 "oidc",!setup && oidc.enabled() && Access.sameOrigin(request,oidc.origin()));
     }
 

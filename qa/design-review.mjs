@@ -1,6 +1,7 @@
 // Node 24, Chrome, NODE_PATH with playwright-core and axe-core. Isolated local QA admin only.
 // Optional DEPOT_DESIGN_WIDTHS=1440,390,320 and DEPOT_DESIGN_VIEWS=dashboard,storage for follow-up checks.
 // DEPOT_DESIGN_BASELINE=1 records a light reference without requiring the dark palette.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { mkdir, mkdtemp, realpath, writeFile } from 'node:fs/promises'
@@ -259,7 +260,7 @@ async function review(width){
     note('Abbruch '+error.name+' · Zeile '+line)
   }finally{
     if(session){
-      const response=await context.request.post(url.origin+'/api/v1/auth/logout',{
+      const response=await sessionRequest(context, 'post', url.origin+'/api/v1/auth/logout',{
         headers:{Origin:url.origin,'X-Depot-UI':'1'},data:{},maxRedirects:0})
       if(response.status()!==204)note('Abmeldung fehlgeschlagen')
     }

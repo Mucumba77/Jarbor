@@ -1,6 +1,7 @@
 // Node 24, playwright-core, Chrome and axe-core. Supply DEPOT_USAGE_ID from qa/usage.mjs
 // or DEPOT_TRANSITIVE_ID from qa/transitive.mjs to test the respective local fixture.
 // All writes except login/logout and preview are blocked, including accidental confirmation.
+import { sessionRequest } from './session-request.mjs'
 import {createRequire} from 'node:module'
 import {mkdir} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -274,7 +275,7 @@ async function run(width,height){
     await snap('fehler')
     throw e
   }finally{
-    await context.request.post(server.origin+api+'auth/logout',{headers:{Origin:server.origin,'X-Depot-UI':'1'},data:{},maxRedirects:0})
+    await sessionRequest(context, 'post', server.origin+api+'auth/logout',{headers:{Origin:server.origin,'X-Depot-UI':'1'},data:{},maxRedirects:0})
     await context.close()
   }
 }

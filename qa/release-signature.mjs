@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 const dir=await mkdtemp(join(tmpdir(),'jarbor-sign-test-'))
 const tool=fileURLToPath(new URL('../packaging/release-signature.mjs',import.meta.url))
-const version='4.0.0', win='Jarbor-'+version+'-windows-x64.zip'
+const version='4.0.1', win='Jarbor-'+version+'-windows-x64.zip'
 const release=process.env.DEPOT_QA_RELEASE??fileURLToPath(new URL('../release/',import.meta.url))
 assert(isAbsolute(release),'Absoluten Pfad zum Releaseordner angeben.')
 const run=(action,name,release=version)=>execFileSync(process.execPath,[tool,action,dir,release,join(dir,name)],{stdio:'pipe'})

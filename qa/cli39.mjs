@@ -141,7 +141,7 @@ async function details(){
 
 try{
   assert.match(run(['--help'],0,{}),/download/)
-  assert.equal(run(['--version'],0,{}).trim(),'Jarbor CLI 4.0.0')
+  assert.equal(run(['--version'],0,{}).trim(),'Jarbor CLI 4.0.1')
   run(['ping'],2,{DEPOT_URL:base})
   run(['ping','--url',base+'?query=1'],2)
   run(['search','--repos',repo],2)
@@ -191,4 +191,4 @@ try{
   await rm(work,{recursive:true,force:true})
   assert(results.every(item=>item.status==='fulfilled'),'Testzugänge konnten nicht vollständig widerrufen werden')
 }
-console.log('Jarbor CLI 4.0.0 · '+runs+' Prozesse, '+checks+' HTTP-Prüfungen, '+(home?'Startskript':'JAR')+' bestanden.')
+console.log('Jarbor CLI 4.0.1 · '+runs+' Prozesse, '+checks+' HTTP-Prüfungen, '+(home?'Startskript':'JAR')+' bestanden.')

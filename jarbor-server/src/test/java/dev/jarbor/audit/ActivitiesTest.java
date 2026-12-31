@@ -6,6 +6,17 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ActivitiesTest {
+    @Test void pageSizeIsBoundedBeforeAddingThePaginationRow(){
+        assertEquals(30,HistoryFilters.pageSize(java.util.Map.of()));
+        for(int size:new int[]{1,100})
+            assertEquals(size,HistoryFilters.pageSize(java.util.Map.of("limit",Integer.toString(size))));
+        for(String invalid:new String[]{"0","101","2147483648","9223372036854775807","9223372036854775808"}){
+            var error=assertThrows(ResponseStatusException.class,
+                    ()->HistoryFilters.pageSize(java.util.Map.of("limit",invalid)));
+            assertEquals(400,error.getStatusCode().value());
+        }
+    }
+
     @Test void cursorIsPositiveAndNeverRounded(){
         assertEquals(Long.MAX_VALUE,HistoryFilters.positive("9223372036854775807","before"));
         for(String invalid:new String[]{"","1.5"," 2","0","-1","9223372036854775808","+1","1e5","3\n"})

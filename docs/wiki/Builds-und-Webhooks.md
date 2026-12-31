@@ -14,6 +14,6 @@ Plane den Empfänger so, dass er doppelte Zustellungen verarbeiten kann. Eine PO
 
 Der Zielhost muss in `DEPOT_WEBHOOK_HOSTS` zugelassen sein. Für interne Ziele ist zusätzlich `DEPOT_PRIVATE_HOSTS` relevant. Verwende nur die benötigten Hosts und Ports. Bestehende Einträge müssen erhalten bleiben. Richte pro Ziel einen eigenen Signaturschlüssel ein und hinterlege ihn geschützt im Empfänger.
 
-Prüfe am Empfänger die Signatur vor der Verarbeitung nach der [Integrationsreferenz](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Integrationen-API.md). Kontrolliere anschließend den Zustellverlauf. Behebe die Ursache einer fehlgeschlagenen Zustellung, bevor du sie wiederholst.
+Prüfe am Empfänger die Signatur vor der Verarbeitung nach der [Integrationsreferenz](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Integrationen-API.md). Kontrolliere anschließend den Zustellverlauf. Behebe die Ursache einer fehlgeschlagenen Zustellung, bevor du sie wiederholst.
 
 [Zurück zum Handbuch](Home.md)

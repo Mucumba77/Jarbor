@@ -1,5 +1,6 @@
 // Node 24. Free local PostgreSQL port 55438, plus 55439 for the upgrade and isolated restore.
 // DEPOT_QA_FIXTURE=1 node qa/package.mjs <new Jarbor> [<legacy 3.9.0> [<legacy 3.8.0>]]
+// For the 4.0.0 patch upgrade set DEPOT_QA_FROM_VERSION=4.0.0 and pass the original 4.0.0 package.
 // All inputs are separate trusted unpacked packages. DEPOT_QA_SIGNED=1 additionally
 // requires the new native archive and SHA256SUMS.txt under DEPOT_QA_RELEASE or release/.
 import assert from 'node:assert/strict'
@@ -18,7 +19,8 @@ assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4,5].includes(process.argv.lengt
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.9.0'
+const fromVersion=process.env.DEPOT_QA_FROM_VERSION??'3.9.0'
+assert(['3.9.0','4.0.0'].includes(fromVersion))
 assert([undefined,'0','1'].includes(process.env.DEPOT_QA_SIGNED))
 const signed=process.env.DEPOT_QA_SIGNED==='1'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
@@ -648,7 +650,7 @@ try {
     await setup(previous,'verify')
     const legacyJar=await verifiedJar(previous)
     // A restart of the same JAR is no upgrade, even if a package has been renamed.
-    assert.notEqual(legacyJar,currentJar,'Für das Update das ursprüngliche 3.9.0-Paket verwenden.')
+    assert.notEqual(legacyJar,currentJar,'Für das Update das ursprüngliche '+fromVersion+'-Paket verwenden.')
     if(unsupported)await rejectUnsupported(bundle,legacyJar,currentJar)
   }
   if(bundle&&!previous)await deploySigned(bundle,false)

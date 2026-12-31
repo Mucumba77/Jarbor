@@ -1,8 +1,8 @@
-# Jarbor 4.0.0 · Handbuch
+# Jarbor 4.0.1 · Handbuch
 
 Jarbor verwaltet Maven-Pakete im eigenen Netz. Dieses Handbuch begleitet ein Beispiel von der ersten lokalen Installation über die Veröffentlichung von `com.example:demo:1.0.0` bis zur Frage, welche Projekte eine bestimmte JAR verwenden.
 
-**[Version 4.0.0 herunterladen](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.0)** · [Quellcode](https://github.com/Mucumba77/Jarbor/tree/v4.0.0) · [Lizenz](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/LICENSE)
+**[Version 4.0.1 herunterladen](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.1)** · [Quellcode](https://github.com/Mucumba77/Jarbor/tree/v4.0.1) · [Lizenz](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/LICENSE)
 
 ## Was möchtest du tun?
 

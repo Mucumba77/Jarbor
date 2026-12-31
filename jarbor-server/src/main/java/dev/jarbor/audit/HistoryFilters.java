@@ -14,6 +14,11 @@ public final class HistoryFilters {
         require(value.length()<=max && value.codePoints().noneMatch(Character::isISOControl),"Ungültiger Filter: "+name);
         return value;
     }
+    public static int pageSize(Map<String,String> fields){
+        long value=positive(fields.getOrDefault("limit","30"),"limit");
+        require(value<=100,"Es sind höchstens 100 Einträge pro Seite möglich.");
+        return Math.toIntExact(value);
+    }
     public static long positive(String raw,String name){
         if(raw.matches("[1-9][0-9]{0,18}")){
             try{return Long.parseLong(raw);}catch(NumberFormatException ignored){}

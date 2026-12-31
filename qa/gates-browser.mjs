@@ -1,6 +1,7 @@
 // Node 24, playwright-core, Chrome and axe-core, dedicated local test server only.
 // Configure qa-gate-ui-local in DEPOT_RELEASE_REPOS. Test repositories and builds
 // stay in the disposable fixture for follow-up checks. No external traffic.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import {createHash,randomUUID} from 'node:crypto'
 import {lstat,mkdir,mkdtemp,realpath} from 'node:fs/promises'
@@ -43,7 +44,7 @@ async function run(browser,width,height){
   let phase='Anmelden',errors=0,build='',logged=false
   const request=async(method,path,status,body)=>{
     assert(path.startsWith(api)||path.startsWith('/artifactory/'))
-    const res=await context.request.fetch(base+path,{method,headers,data:body,maxRedirects:0})
+    const res=await sessionRequest(context, 'fetch', base+path,{method,headers,data:body,maxRedirects:0})
     assert.equal(res.status(),status,method+' '+path+' → HTTP '+res.status())
     if(status===204||status===404)return
     return path.startsWith(api)?res.json():res.body()

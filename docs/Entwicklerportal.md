@@ -1,4 +1,4 @@
-# Jarbor 4.0.0 · Entwicklerportal
+# Jarbor 4.0.1 · Entwicklerportal
 
 Für einzelne Dateien kannst du im Portal **Jarbor CLI** wählen. [Anleitung und Befehle](CLI.md)
 

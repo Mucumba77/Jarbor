@@ -1,6 +1,6 @@
 # Jarbor · Signierte Updates und Betriebsabnahme
 
-**Jarbor 4.0.0** · Die GitHub-Archive enthalten keine externe Freigabesignatur. Für diese Pakete gilt der [Installationsassistent für unsignierte Pakete](../README.md#installationsassistent-für-unsignierte-pakete). Die folgenden Signaturbeispiele setzen separat signierte Archive voraus. 3.9.0 und 4.0.0 verwenden verschiedene Startklassen. Vor der Anwendung immer die freigegebene Zielversion und den unabhängig bestätigten Paketstand prüfen.
+**Jarbor 4.0.1** · Die GitHub-Archive enthalten keine externe Freigabesignatur. Für diese Pakete gilt der [Installationsassistent für unsignierte Pakete](../README.md#installationsassistent-für-unsignierte-pakete). Die folgenden Signaturbeispiele setzen separat signierte Archive voraus. 3.9.0 und 4.0.1 verwenden verschiedene Startklassen. Vor der Anwendung immer die freigegebene Zielversion und den unabhängig bestätigten Paketstand prüfen.
 
 Unter **Serverbetrieb → Betriebsabnahme** das Zielsystem wählen und die Vorlage herunterladen. Vor dem Test die vereinbarten Grenzwerte für Ausfallzeit, Datenverlust, Durchsatz, Antwortzeiten und Fehlerrate eintragen. Das Formular enthält weder Serverpfade noch Zugangsdaten. Die Angaben zum Betriebszustand gelten nur für die gerade geöffnete Instanz.
 
@@ -15,14 +15,14 @@ Unter **Serverbetrieb → Betriebsabnahme** das Zielsystem wählen und die Vorla
 
 ```powershell
 Set-Location -LiteralPath 'C:\Jarbor\Pruefer'
-.\Setup.cmd verify-release 'C:\Jarbor\Pakete' 4.0.0 'C:\Jarbor\Schluessel\release.pem'
+.\Setup.cmd verify-release 'C:\Jarbor\Pakete' 4.0.1 'C:\Jarbor\Schluessel\release.pem'
 ```
 
 ### Linux x64
 
 ```sh
 cd /srv/jarbor/verifier
-./setup verify-release /srv/jarbor/packages 4.0.0 /etc/jarbor/release.pem
+./setup verify-release /srv/jarbor/packages 4.0.1 /etc/jarbor/release.pem
 ```
 
 Für den eigentlichen Wechsel sind unter Windows das Systemprogramm `System32\tar.exe` mit ZIP-Unterstützung und unter Linux `/usr/bin/tar` mit gzip erforderlich. Platz für die private Archivkopie, die entpackten Dateien, den neuen Programmordner und die Sicherung einplanen. Der Dienstbenutzer benötigt keine Schreibrechte im Programmordner.
@@ -32,16 +32,16 @@ Für den eigentlichen Wechsel sind unter Windows das Systemprogramm `System32\ta
 Nur für einen neuen, noch nicht existierenden Zielordner. Die Befehle installieren Programmdateien. Die Dienstregistrierung und die erste Kontoanlage folgen separat gemäß README.
 
 ```powershell
-.\Setup.cmd install-signed 'C:\Jarbor\Pakete' 4.0.0 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot'
+.\Setup.cmd install-signed 'C:\Jarbor\Pakete' 4.0.1 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot'
 ```
 
 ```sh
-sudo ./setup install-signed /srv/jarbor/packages 4.0.0 /etc/jarbor/release.pem /opt/depot
+sudo ./setup install-signed /srv/jarbor/packages 4.0.1 /etc/jarbor/release.pem /opt/depot
 ```
 
 ## Bestehende Installation aktualisieren
 
-Dieser Weg setzt das integrierte PostgreSQL 17 und einen vollständig gestarteten 3.9.0-Bestand oder eine Wiederholung des neuen Stands voraus. Ältere Installationen zuerst mit dem bisherigen 3.9.0-Setup aktualisieren, starten, prüfen und sichern. Offene Einstellungsänderungen vor dem Update auflösen. Externe Datenbanken erfordern eine eigene konsistente Sicherung und einen mit der Datenbankadministration abgestimmten Wechsel.
+Dieser Weg setzt das integrierte PostgreSQL 17 und einen vollständig gestarteten 3.9.0- oder 4.0.0-Bestand oder eine Wiederholung des neuen Stands voraus. Ältere Installationen zuerst mit dem bisherigen 3.9.0-Setup aktualisieren, starten, prüfen und sichern. Offene Einstellungsänderungen vor dem Update auflösen. Externe Datenbanken erfordern eine eigene konsistente Sicherung und einen mit der Datenbankadministration abgestimmten Wechsel.
 
 1. Vor dem Wartungsfenster Signatur und Archiv wie oben prüfen. Einen bekannten Maven-Abruf einschließlich SHA-256, die aktuelle Version und die wirksamen Zeitpläne dokumentieren.
 2. Schreibzugriffe unterbrechen und laufende Aufträge beenden. Unter **Sicherungen** eine Sicherung erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` des Datenordners liegen. Eine geschützte Kopie separat aufbewahren.
@@ -49,11 +49,11 @@ Dieser Weg setzt das integrierte PostgreSQL 17 und einen vollständig gestartete
 4. Aus dem separaten Prüferordner genau den passenden Befehl für den gestoppten Dienst ausführen. Bei vom Standard abweichenden Pfaden die tatsächlichen Verzeichnisse einsetzen.
 
 ```powershell
-.\Setup.cmd update-signed 'C:\Jarbor\Pakete' 4.0.0 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot' 'C:\ProgramData\Depot\data'
+.\Setup.cmd update-signed 'C:\Jarbor\Pakete' 4.0.1 'C:\Jarbor\Schluessel\release.pem' 'C:\Program Files\Depot' 'C:\ProgramData\Depot\data'
 ```
 
 ```sh
-sudo ./setup update-signed /srv/jarbor/packages 4.0.0 /etc/jarbor/release.pem /opt/depot /var/lib/depot
+sudo ./setup update-signed /srv/jarbor/packages 4.0.1 /etc/jarbor/release.pem /opt/depot /var/lib/depot
 ```
 
 Das Setup prüft die Signatur erneut und entpackt nur die geprüfte private Kopie. Es kontrolliert die Version im JAR, die interne Dateiliste, die gestoppte Installation sowie die letzte Sicherung. Der Installer startet den vorhandenen Cluster kurzzeitig mit den PostgreSQL-Programmen des Prüfers auf einem freien Loopback-Port. Er prüft das tatsächliche Datenverzeichnis, die 3.9-Struktur, die Bindung an den Objektspeicher und eine etwaige Flyway-Historie mit lesenden Transaktionen. Start und Stopp verändern PostgreSQL-Betriebsdateien. Flyway schreibt die Baseline oder Migrationen erst beim regulären Start. Bei Ausführung als root unter Linux startet das Setup PostgreSQL über /usr/sbin/runuser als Dienstkonto depot. Das Konto muss den Cluster besitzen und die PostgreSQL-Programme des Prüfers ausführen können. Der signierte Updatepfad weist ältere Versionen ab. Die vorherigen Programmdateien bleiben in einem benachbarten Ordner mit dem Zusatz `.previous-` und einer Kennung erhalten.

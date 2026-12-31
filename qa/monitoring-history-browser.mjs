@@ -1,4 +1,5 @@
 // Isolated local fixture only. Changes the request warning and restores it using the revision from this run.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { mkdir, mkdtemp, realpath } from 'node:fs/promises'
@@ -122,7 +123,7 @@ async function exercise(width,height){
   }finally{
     try{
       if(saved){
-        const res=await context.request.put(monitor+'/settings',{headers,data:{...original,revision:saved},maxRedirects:0})
+        const res=await sessionRequest(context, 'put', monitor+'/settings',{headers,data:{...original,revision:saved},maxRedirects:0})
         assert.equal(res.status(),204)
         assert.equal((await get(monitor)).settings.requests5m,original.requests5m)
       }

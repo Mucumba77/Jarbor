@@ -1,6 +1,7 @@
 // Isolated Windows/Linux fixture with embedded database, Chrome, Node 24, keytool, playwright-core and axe-core.
 // Enable localhost:18445 in DEPOT_WEBHOOK_HOSTS and DEPOT_PRIVATE_HOSTS. Run serially.
 // Uses only a fresh local repository per width. The repositories are left for fixture disposal.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import {createHmac,randomUUID} from 'node:crypto'
 import {lstat,mkdir,mkdtemp,realpath} from 'node:fs/promises'
@@ -68,7 +69,7 @@ async function run(browser,width,height){
   }
   const request=async(method,path,status,body)=>{
     const headers={Origin:base,'X-Depot-UI':'1'}
-    const response=await context.request.fetch(base+path,{method,headers,data:body,maxRedirects:0})
+    const response=await sessionRequest(context, 'fetch', base+path,{method,headers,data:body,maxRedirects:0})
     assert.equal(response.status(),status,method+' '+path+' → HTTP '+response.status())
     const text=await response.text()
     assert(!text.includes(secret))

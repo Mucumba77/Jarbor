@@ -1,6 +1,7 @@
 // Node 24, Chrome, playwright-core, axe-core. Only on a dedicated local test instance.
 // "setup" creates the first admin, normal mode changes only DEPOT_SCAN_DAYS and restores it.
 // Neither mode restarts Jarbor. The configuration history remains available for review.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {createRequire} from 'node:module'
@@ -38,7 +39,7 @@ async function run(browser,width,height){
   const days=page.locator('#DEPOT_SCAN_DAYS')
   let phase='Anmelden',errors=0,logged=false,allowedTicket='',baseline='',value=''
   const request=async(path,body)=>{
-    const res=await context.request.fetch(base+path,{method:body?'POST':'GET',headers,data:body,maxRedirects:0})
+    const res=await sessionRequest(context, 'fetch', base+path,{method:body?'POST':'GET',headers,data:body,maxRedirects:0})
     assert.equal(res.status(),path.endsWith('/logout')?204:200,path)
     if(res.status()===204)return
     return res.json()

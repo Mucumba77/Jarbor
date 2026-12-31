@@ -1,5 +1,6 @@
 // Node 24, playwright-core, Chrome. Nur lokal, auf einer isolierten QS-Instanz.
 // Eigene Repositories und Artefakte bleiben erhalten. Das Lesekonto wird am Ende entfernt.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module';
 import { createHash, randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -40,7 +41,7 @@ async function exercise(width,height){
   const direct=async(endpoint,method,data,expected)=>{
     const url=new URL(endpoint,server);
     assert.equal(url.origin,server.origin);
-    const response=await context.request.fetch(url.href,{method,data,headers,maxRedirects:0});
+    const response=await sessionRequest(context, 'fetch', url.href,{method,data,headers,maxRedirects:0});
     if(response.status()!==expected) status=response.status();
     assert.equal(response.status(),expected);
     return response;

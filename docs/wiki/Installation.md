@@ -1,19 +1,19 @@
 # Jarbor lokal einrichten
 
-Die x64-Pakete enthalten die deutsche Weboberfläche, Java 21 und PostgreSQL 17.12. Maven oder Gradle brauchst du erst für einen eigenen Projektbuild. Lade dein Archiv und `SHA256SUMS.txt` aus dem [Release](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.0). Die Archive sind unsigniert. Prüfe die Herkunft vor der Ausführung und vergleiche die vollständige Prüfsumme über einen vertrauenswürdigen Bezug. Bei einer Abweichung brich ab.
+Die x64-Pakete enthalten die deutsche Weboberfläche, Java 21 und PostgreSQL 17.12. Maven oder Gradle brauchst du erst für einen eigenen Projektbuild. Lade dein Archiv und `SHA256SUMS.txt` aus dem [Release](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.1). Die Archive sind unsigniert. Prüfe die Herkunft vor der Ausführung und vergleiche die vollständige Prüfsumme über einen vertrauenswürdigen Bezug. Bei einer Abweichung brich ab.
 
 ## Windows x64
 
 Öffne PowerShell im Downloadordner. Bei fehlenden PostgreSQL-Laufzeitbibliotheken überprüfe die Microsoft Visual C++ x64-Laufzeit.
 
 ```powershell
-Get-FileHash .\Jarbor-4.0.0-windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Jarbor-4.0.1-windows-x64.zip -Algorithm SHA256
 ```
 
 Nach erfolgreichem Vergleich in einen neuen, nur für dich beschreibbaren Ordner entpacken.
 
 ```powershell
-Expand-Archive .\Jarbor-4.0.0-windows-x64.zip -DestinationPath .\Test
+Expand-Archive .\Jarbor-4.0.1-windows-x64.zip -DestinationPath .\Test
 Set-Location .\Test\Jarbor
 .\Setup.cmd verify
 ```
@@ -22,10 +22,10 @@ Wenn die Prüfung erfolgreich ist, starte `.\Jarbor.cmd`. Lass das Fenster geöf
 
 ## Linux x86-64 mit glibc
 
-Arbeite als normaler Benutzer in einem leeren Arbeitsordner. Vergleiche zuerst die Ausgabe von `sha256sum Jarbor-4.0.0-linux-x64.tar.gz` mit der Linux-Zeile. Entpacke anschließend das Archiv.
+Arbeite als normaler Benutzer in einem leeren Arbeitsordner. Vergleiche zuerst die Ausgabe von `sha256sum Jarbor-4.0.1-linux-x64.tar.gz` mit der Linux-Zeile. Entpacke anschließend das Archiv.
 
 ```sh
-tar -xzf Jarbor-4.0.0-linux-x64.tar.gz
+tar -xzf Jarbor-4.0.1-linux-x64.tar.gz
 cd jarbor
 ./setup verify && ./jarbor
 ```

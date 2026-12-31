@@ -178,6 +178,21 @@ class BackupArchive {
                 || BackupData.tables(2).stream().anyMatch(t->BackupData.entry(t).equals(name))
                 || BackupData.tables(6).stream().anyMatch(t->BackupData.entry(t).equals(name));
     }
+    // The restore workspace is private and newly created. Never follow links in its directory tree.
+    static Path restorePath(Path output,String name) throws IOException {
+        Path root=output.toAbsolutePath().normalize();
+        Path dest=root.resolve(name).normalize();
+        if(!dest.startsWith(root) || dest.equals(root)) throw new IOException("Ungültiges Wiederherstellungsziel.");
+        ensure(Files.isDirectory(root,NOFOLLOW_LINKS));
+        Path parent=root;
+        for(Path segment:root.relativize(dest.getParent())){
+            parent=parent.resolve(segment);
+            if(Files.notExists(parent,NOFOLLOW_LINKS)) Files.createDirectory(parent);
+            ensure(Files.isDirectory(parent,NOFOLLOW_LINKS));
+        }
+        return dest;
+    }
+
     static Manifest check(ZipFile zip,Index meta,Path output) throws IOException {
         ZipEntry json=zip.getEntry("manifest.json");
         ensure(json!=null && json.getSize()>=0 && json.getSize()<=8*1024*1024);
@@ -211,14 +226,13 @@ class BackupArchive {
             }
             Path dest=null;
             if(output!=null && !name.startsWith("db/")){
-                dest=output.resolve(name);
-                Files.createDirectories(dest.getParent());
+                dest=restorePath(output,name);
                 if(name.equals("connections.key")) InstanceFiles.createPrivate(dest,false);
             }
             var hash=Checksums.digest("sha256");
             try(var in=zip.getInputStream(entry);
                 var stream=dest==null?OutputStream.nullOutputStream():Files.newOutputStream(dest,
-                        name.equals("connections.key")?StandardOpenOption.WRITE:StandardOpenOption.CREATE_NEW)){
+                        name.equals("connections.key")?StandardOpenOption.WRITE:StandardOpenOption.CREATE_NEW,NOFOLLOW_LINKS)){
                 ensure(in.transferTo(new DigestOutputStream(stream,hash))==entry.getSize());
             }
             ensure(expected.equals(hex(hash)));

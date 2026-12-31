@@ -43,6 +43,20 @@ class BackupTest {
         assertEquals(Instant.parse("2026-10-26T01:30:00Z"),
                 Backups.next("02:30",Instant.parse("2026-10-25T00:31:00Z"),berlin));
     }
+    @Test void extractionStaysInsideThePrivateWorkspace() throws IOException {
+        Path root=Files.createDirectory(temp.resolve("restore"));
+        assertEquals(root.resolve("connections.key"),BackupArchive.restorePath(root,"connections.key"));
+        String object=BackupArchive.objectName("a".repeat(64));
+        Path file=BackupArchive.restorePath(root,object);
+        assertEquals(root.resolve(object),file);
+        assertTrue(Files.isDirectory(file.getParent()));
+        assertThrows(IOException.class,()->BackupArchive.restorePath(root,"../restore-other/file"));
+        assertThrows(IOException.class,()->BackupArchive.restorePath(root,temp.resolve("other").toString()));
+        assertFalse(Files.exists(temp.resolve("restore-other")));
+        Files.createFile(root.resolve("certificates"));
+        assertThrows(IOException.class,()->BackupArchive.restorePath(root,"certificates/team.pem"));
+    }
+
     @Test void onlyKnownEntries(){
         assertTrue(BackupArchive.permitted("certificates/team.pem"));
         assertTrue(BackupArchive.permitted("db/trash_files.copy"));

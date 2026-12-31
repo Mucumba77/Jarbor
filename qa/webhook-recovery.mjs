@@ -93,7 +93,7 @@ async function cycle(db,first,run){
     delete headers.Cookie
     await request('auth/'+(first?'setup':'login'),'POST',204,{username:env.DEPOT_USERNAME,password:env.DEPOT_PASSWORD})
     assert(headers.Cookie)
-    assert.equal((await request('monitoring')).version,'4.0.0')
+    assert.equal((await request('monitoring')).version,'4.0.1')
     assert.equal(await realpath((await request('operations')).dataPath),db)
     await run()
   }finally{

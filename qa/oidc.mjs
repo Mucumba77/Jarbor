@@ -4,6 +4,7 @@
 // DEPOT_OIDC_CLIENT_ID=jarbor-qa, DEPOT_OIDC_CERTIFICATE=oidc.pem, DEPOT_OIDC_SECRET
 // als dediziertes Testgeheimnis. DEPOT_OIDC_GROUPS={"engineering":"qa-oidc"}.
 // Die Anmeldung verwendet einen lokalen simulierten Identitätsdienst, keine echten Konten.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import {createHash,generateKeyPairSync,randomUUID,sign} from 'node:crypto'
 import {lstat,mkdir,mkdtemp,realpath} from 'node:fs/promises'
@@ -370,7 +371,7 @@ async function run(browser){
     const deploy=await grant('deploy')
     await local(active,asset,200)
     const write=async(path,status)=>{
-      const result=await active.request.put(base+path,{data:Buffer.from(repo),headers:{Origin:base,'X-Depot-UI':'1'},maxRedirects:0})
+      const result=await sessionRequest(active, 'put', base+path,{data:Buffer.from(repo),headers:{Origin:base,'X-Depot-UI':'1'},maxRedirects:0})
       assert.equal(result.status(),status,'OIDC-Ablage mit Gruppenrecht')
       checks++
     }

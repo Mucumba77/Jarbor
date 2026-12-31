@@ -36,8 +36,9 @@ record ProgramVersion(String entry,String version) {
     void requireSupportedSource(ProgramVersion installed)throws IOException {
         if(SignedRelease.older(version,installed.version))
             throw new IOException("Ältere Version als die vorhandene Installation.");
-        if(!LEGACY.equals(installed) && !equals(installed))
-            throw new IOException("Dieses Update erfordert Jarbor 3.9.0 mit vollständig gestartetem Datenbestand oder "+
+        boolean patch=version.equals("4.0.1") && new ProgramVersion(ENTRY,"4.0.0").equals(installed);
+        if(!LEGACY.equals(installed) && !patch && !equals(installed))
+            throw new IOException("Dieses Update erfordert Jarbor 3.9.0 oder 4.0.0 mit vollständig gestartetem Datenbestand oder "+
                     "die aktuelle Version "+version+". Ältere Installationen zuerst auf Jarbor 3.9.0 aktualisieren und starten.");
     }
 }

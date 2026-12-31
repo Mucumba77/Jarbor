@@ -8,7 +8,11 @@
 | `/api/v1/` | Jarbor-Verwaltung, Suche und Betriebsdaten |
 | `/api/v1/health/ready` | Bereitschaftsprobe |
 
-Die Weboberfläche nutzt eine Sitzung. Änderungen aus der Websitzung benötigen dieselbe Herkunft und `X-Depot-UI: 1`. Für direkte Anfragen mit einem lokalen Konto unterstützt Jarbor HTTP Basic. Verwende im Netzwerk HTTPS und erteile nur die benötigten Rechte. Die [OpenAPI-Datei aus 3.9](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/OpenAPI-3.9.json) beschreibt einen Teil der API. Prüfe für den jeweiligen Einsatz die unten verlinkten Fachreferenzen.
+Die Weboberfläche nutzt eine Sitzung. Änderungen aus der Websitzung benötigen dieselbe Herkunft und `X-Depot-UI: 1`. Für direkte Anfragen mit einem lokalen Konto unterstützt Jarbor HTTP Basic. Verwende im Netzwerk HTTPS und erteile nur die benötigten Rechte. Die [OpenAPI-Datei aus 3.9](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/OpenAPI-3.9.json) beschreibt einen Teil der API. Prüfe für den jeweiligen Einsatz die unten verlinkten Fachreferenzen.
+
+## Eigene Browser-Clients
+
+Die mitgelieferte Oberfläche übernimmt den Sitzungswechsel automatisch. Eigene Browser-Clients rufen für eine vorhandene Sitzung `GET /api/v1/auth/status` mit `X-Depot-CSRF: fetch` auf. Den Wert aus dem Antwortheader `X-CSRF-TOKEN` bei schreibenden Anfragen zusätzlich zu `X-Depot-UI: 1` mitsenden. Nach Anmeldung, Einrichtung oder Passwortwechsel den Wert neu abrufen und bei der Abmeldung verwerfen. Ein anonymer Statusabruf ohne Sitzung liefert keinen CSRF-Wert. Speichere den Wert nur im Arbeitsspeicher. Sitzungslose Maven- und API-Aufrufe bleiben unverändert.
 
 ## Beispiel mit curl
 
@@ -30,30 +34,30 @@ Prüfe `total` und `items` in der Suche. Nutze bei mehr Treffern `offset` und `l
 
 ## Fachreferenzen
 
-- [Abrufdiagnose](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Abrufdiagnose-API.md)
-- [Aktivitaeten](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Aktivitaeten-API.md)
-- [Artefakt](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Artefakt-API.md)
-- [Auswirkungsanalyse](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Auswirkungsanalyse-API.md)
-- [Build](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Build-API.md)
-- [Eigenschaften](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Eigenschaften-API.md)
-- [Integrationen](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Integrationen-API.md)
-- [Integritaet](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Integritaet-API.md)
-- [Maven Aufloesung](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Maven-Aufloesung-API.md)
-- [Maven Suche](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Maven-Suche-API.md)
-- [Moduldateien](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Moduldateien-API.md)
-- [Monitoring](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Monitoring-API.md)
-- [POM Quelltext](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/POM-Quelltext-API.md)
-- [Rechte](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Rechte-API.md)
-- [Reparatur](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Reparatur-API.md)
-- [Repository](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Repository-API.md)
-- [Repository Vorschau](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Repository-Vorschau-API.md)
-- [Serverbetrieb](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Serverbetrieb-API.md)
-- [Sicherungs](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Sicherungs-API.md)
-- [Speicher](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Speicher-API.md)
-- [Systemkonfiguration](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Systemkonfiguration-API.md)
-- [Teamfreigabe](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Teamfreigabe-API.md)
-- [Versionsvergleich](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Versionsvergleich-API.md)
-- [Verwendungsanalyse](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Verwendungsanalyse-API.md)
-- [Wartung](https://github.com/Mucumba77/Jarbor/blob/v4.0.0/docs/Wartung-API.md)
+- [Abrufdiagnose](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Abrufdiagnose-API.md)
+- [Aktivitaeten](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Aktivitaeten-API.md)
+- [Artefakt](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Artefakt-API.md)
+- [Auswirkungsanalyse](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Auswirkungsanalyse-API.md)
+- [Build](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Build-API.md)
+- [Eigenschaften](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Eigenschaften-API.md)
+- [Integrationen](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Integrationen-API.md)
+- [Integritaet](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Integritaet-API.md)
+- [Maven Aufloesung](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Maven-Aufloesung-API.md)
+- [Maven Suche](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Maven-Suche-API.md)
+- [Moduldateien](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Moduldateien-API.md)
+- [Monitoring](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Monitoring-API.md)
+- [POM Quelltext](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/POM-Quelltext-API.md)
+- [Rechte](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Rechte-API.md)
+- [Reparatur](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Reparatur-API.md)
+- [Repository](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Repository-API.md)
+- [Repository Vorschau](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Repository-Vorschau-API.md)
+- [Serverbetrieb](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Serverbetrieb-API.md)
+- [Sicherungs](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Sicherungs-API.md)
+- [Speicher](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Speicher-API.md)
+- [Systemkonfiguration](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Systemkonfiguration-API.md)
+- [Teamfreigabe](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Teamfreigabe-API.md)
+- [Versionsvergleich](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Versionsvergleich-API.md)
+- [Verwendungsanalyse](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Verwendungsanalyse-API.md)
+- [Wartung](https://github.com/Mucumba77/Jarbor/blob/v4.0.1/docs/Wartung-API.md)
 
 [Zurück zum Handbuch](Home.md)

@@ -184,11 +184,23 @@ export function watchVisible(task:(signal:AbortSignal)=>Promise<number>){
 }
 
 export class Session {
+  private csrf?: string
+  private pendingStatus?: Promise<Response>
   constructor(private unauthorized?:()=>void) {}
 
   async request(url:string, options:RequestInit = {}) {
     const headers = new Headers(options.headers)
-    if(options.method && options.method !== 'GET' && options.method !== 'HEAD') headers.set('X-Depot-UI','1')
+    const status = url === '/api/v1/auth/status'
+    const write = options.method && options.method !== 'GET' && options.method !== 'HEAD'
+    if(status) headers.set('X-Depot-CSRF','fetch')
+    if(write){
+      headers.set('X-Depot-UI','1')
+      if(!this.csrf){
+        this.pendingStatus ??= this.request('/api/v1/auth/status').finally(()=>{ this.pendingStatus=undefined })
+        await this.pendingStatus
+      }
+      if(this.csrf) headers.set('X-CSRF-TOKEN',this.csrf)
+    }
     const result = await fetch(url,{...options, headers, credentials:'same-origin', cache:'no-store', mode:'same-origin', redirect:'error'})
     if (!result.ok) {
       if (result.status===401 && url==='/api/v1/auth/login') throw Error('Benutzername oder Passwort ist falsch.')
@@ -197,6 +209,8 @@ export class Session {
       const info = await result.json().catch(()=>null)
       throw new RequestError(result.status,info?.message || errors[result.status] || 'Anfrage fehlgeschlagen (HTTP ' + result.status + ').')
     }
+    if(status) this.csrf = result.headers.get('X-CSRF-TOKEN') ?? undefined
+    if(write && url.startsWith('/api/v1/auth/')) this.csrf = undefined
     return result
   }
 

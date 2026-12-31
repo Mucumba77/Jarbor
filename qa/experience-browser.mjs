@@ -2,6 +2,7 @@
 // DEPOT_UX_BASELINE=1 measures the original 1.2 UI and reports findings without expecting the new navigation.
 // DEPOT_UX_BASELINE=guided retains the intermediate 12-page navigation. ux2 retains 1.3. Default: 19 / 7 pages.
 // Optional DEPOT_QA_GRAPH=<test ID from qa/dependencies.mjs> also opens the fixture's seven-edge graph.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 
@@ -650,7 +651,7 @@ async function exercise(width,height) {
     assert.equal(errors,0)
   } finally{
     if(loggedIn) {
-      const response=await context.request.post(url.origin+'/api/v1/auth/logout',{
+      const response=await sessionRequest(context, 'post', url.origin+'/api/v1/auth/logout',{
         headers:{Origin:url.origin,'X-Depot-UI':'1'},data:{},maxRedirects:0
       })
       assert([204,401].includes(response.status()))

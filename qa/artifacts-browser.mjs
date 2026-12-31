@@ -1,5 +1,6 @@
 // Node 24, playwright-core und Chrome. Ausschließlich für lokale QS-Instanzen.
 // Die eigenen Repositories und Testartefakte bleiben erhalten.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module';
 import { createHash, randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -121,7 +122,7 @@ async function exercise(width, height) {
     await page.locator('.workspace').waitFor();
     step = 'Leere lokale Testziele';
     for (const key of repos) {
-      const created = await context.request.post(server.origin + '/api/v1/repositories', {
+      const created = await sessionRequest(context, 'post', server.origin + '/api/v1/repositories', {
         data:{ key, type:'local', policy:'release' }, maxRedirects:0,
         headers:{ 'X-Depot-UI':'1', Origin:server.origin }
       });

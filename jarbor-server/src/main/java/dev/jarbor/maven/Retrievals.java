@@ -80,8 +80,7 @@ public class Retrievals {
         params.forEach((key,values)->require(values.size()==1 && FILTERS.contains(key),
                 "Unbekannter oder mehrfach angegebener Filter."));
         var fields=params.toSingleValueMap();
-        long limit=positive(fields.getOrDefault("limit","30"),"limit");
-        require(limit<=100,"Es sind höchstens 100 Einträge pro Seite möglich.");
+        int limit=pageSize(fields);
         Long before=fields.containsKey("before")?positive(fields.get("before"),"before"):null;
         String id=text(fields,"requestId",36);
         UUID requestId=id.isEmpty()?null:uuid(id);
@@ -100,7 +99,7 @@ public class Retrievals {
         String q=text(fields,"q",511).strip().toLowerCase(Locale.ROOT);
         var filter=new RetrievalQueries.Filter(before,requestId,repo,source,path,method,
                 status.isEmpty()?null:Integer.valueOf(status),outcome,actor,start,end,q);
-        var rows=store.search(filter,(int)limit+1);
+        var rows=store.search(filter,limit+1);
         var items=rows.stream().limit(limit).map(Retrievals::entry).toList();
         return new Page(items,rows.size()>limit?items.getLast().id():null,DAYS,MAX_ENTRIES);
     }

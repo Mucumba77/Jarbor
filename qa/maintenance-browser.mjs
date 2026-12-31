@@ -1,4 +1,5 @@
 // Dedicated, disposable loopback installation only. Creates real backups and integrity reports.
+import { sessionRequest } from './session-request.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { mkdir, mkdtemp, realpath } from 'node:fs/promises'
@@ -41,7 +42,7 @@ async function exercise(width,height){
     return res.json()
   }
   const put=async(task,data)=>{
-    const response=await context.request.put(api+routes[task],{headers,data,maxRedirects:0})
+    const response=await sessionRequest(context, 'put', api+routes[task],{headers,data,maxRedirects:0})
     assert.equal(response.status(),task==='integrity'?200:204)
   }
   const plan=async task=>(await get(endpoint)).plans.find(p=>p.task===task)

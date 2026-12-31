@@ -44,6 +44,17 @@ class SetupUpgradeTest {
         public Path createPrivateDirectory(Path path){throw new AssertionError("Unexpected extraction");}
     }
 
+    @Test void patchAcceptsPublishedSourcesWithMatchingLaunchersOnly() throws IOException {
+        var patch=new ProgramVersion(CURRENT,"4.0.1");
+        patch.requireCandidate("4.0.1");
+        patch.requireSupportedSource(new ProgramVersion(OLD,"3.9.0"));
+        patch.requireSupportedSource(new ProgramVersion(CURRENT,"4.0.0"));
+        patch.requireSupportedSource(patch);
+        for(var invalid:List.of(new ProgramVersion(OLD,"4.0.0"),new ProgramVersion(CURRENT,"3.9.0"),
+                new ProgramVersion(CURRENT,"4.0.2"),new ProgramVersion(OLD,"3.8.0")))
+            assertThrows(IOException.class,()->patch.requireSupportedSource(invalid));
+    }
+
     @Test void unsupportedSourcesFailBeforeHostChecksOrStaging()throws IOException {
         var source=SetupTest.fixture(temp.resolve("new"),CURRENT,"4.0.0");
         var data=data(temp);

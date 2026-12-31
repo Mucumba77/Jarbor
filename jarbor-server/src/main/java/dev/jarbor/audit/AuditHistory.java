@@ -131,8 +131,7 @@ public class AuditHistory {
         params.forEach((key,values)->require(values.size()==1 && (FILTERS.contains(key) ||
                 !export && (key.equals("before")||key.equals("limit"))),"Unbekannter oder mehrfach angegebener Filter."));
         var fields=params.toSingleValueMap();
-        long limit=export?EXPORT_LIMIT:positive(fields.getOrDefault("limit","30"),"limit");
-        require(export||limit<=100,"Es sind höchstens 100 Einträge pro Seite möglich.");
+        int limit=export?EXPORT_LIMIT:pageSize(fields);
         var labels=user.role().equals("admin")?LABELS:FILE_LABELS;
         Long before=fields.containsKey("before")?positive(fields.get("before"),"before"):null;
         String repo=text(fields,"repo",63);
@@ -147,7 +146,7 @@ public class AuditHistory {
         var matches=labels.entrySet().stream().filter(e->!q.isEmpty() && e.getValue().toLowerCase(Locale.ROOT).contains(q))
                 .map(Map.Entry::getKey).toList();
         var filter=new Filter(before,repo,path,action,actor,start,end,q,matches);
-        var rows=queries.find(visibility(user),filter,(int)limit+1);
+        var rows=queries.find(visibility(user),filter,limit+1);
         if(export && rows.size()>limit)throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE,
                 "Mehr als 10.000 Treffer. Bitte Zeitraum oder Filter für den Export eingrenzen.");
         var items=rows.stream().limit(limit)

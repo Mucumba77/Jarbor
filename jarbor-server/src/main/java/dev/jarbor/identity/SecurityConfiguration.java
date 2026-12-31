@@ -18,7 +18,8 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -39,6 +40,7 @@ class SecurityConfiguration {
     }
 
     @Bean SecurityFilterChain jarborSecurityFilterChain(HttpSecurity http,AuthenticationManager manager) throws Exception {
+        var tokens=new HttpSessionCsrfTokenRepository();
         return http.authenticationManager(manager)
                 // Jarbor keeps a revision in the servlet session. Never cache authorities between requests.
                 .securityContext(c->c.securityContextRepository(new RequestAttributeSecurityContextRepository())
@@ -48,8 +50,12 @@ class SecurityConfiguration {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
-                // Browser writes use the API's custom-header CSRF defense below, including sign-in and logout.
-                .csrf(AbstractHttpConfigurer::disable)
+                // Keep stateless Maven clients and existing non-browser integrations session-free.
+                // Once the UI has obtained a token, require it even if a proxy strips Fetch Metadata.
+                .csrf(c->c.csrfTokenRepository(tokens).requireCsrfProtectionMatcher(req->
+                        !SAFE_METHODS.contains(req.getMethod()) && req.getSession(false)!=null
+                        && (req.getHeader("Sec-Fetch-Site")!=null || req.getHeader("X-CSRF-TOKEN")!=null
+                            || tokens.loadToken(req)!=null)))
                 .headers(h->h.contentSecurityPolicy(c->c.policyDirectives(POLICY)))
                 .exceptionHandling(e->e.authenticationEntryPoint(SecurityConfiguration::unauthorized)
                         .accessDeniedHandler((req,res,error)->forbidden(res)))
@@ -57,7 +63,7 @@ class SecurityConfiguration {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(SecurityConfiguration::publicRequest).permitAll()
                         .anyRequest().authenticated())
-                .addFilterBefore(new RequestAuthentication(manager),AnonymousAuthenticationFilter.class)
+                .addFilterBefore(new RequestAuthentication(manager),CsrfFilter.class)
                 .build();
     }
 

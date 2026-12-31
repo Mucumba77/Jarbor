@@ -1,4 +1,5 @@
 // Node 24, playwright-core und Chrome. Nur gegen eine leere, eingerichtete QS-Instanz.
+import { sessionRequest } from './session-request.mjs'
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -216,14 +217,14 @@ async function exercise(width, height) {
       if (createdGroup || createdUser) {
         const api = server.origin + '/api/v1/';
         const options = { maxRedirects:0, headers:{ 'X-Depot-UI':'1', Origin:server.origin } };
-        const login = await context.request.post(api + 'auth/login', { ...options, data:{ username, password } });
+        const login = await sessionRequest(context, 'post', api + 'auth/login', { ...options, data:{ username, password } });
         assert.equal(login.status(), 204);
         if (createdGroup) {
           const current = (await (await context.request.get(api + 'groups', options)).json()).find(g => g.name === group);
-          if (current) assert.equal((await context.request.delete(api + 'groups/' + group + '?revision=' + current.revision, options)).status(), 204);
+          if (current) assert.equal((await sessionRequest(context, 'delete', api + 'groups/' + group + '?revision=' + current.revision, options)).status(), 204);
         }
-        if (createdUser) assert.equal((await context.request.delete(api + 'users/' + user, options)).status(), 204);
-        await context.request.post(api + 'auth/logout', options);
+        if (createdUser) assert.equal((await sessionRequest(context, 'delete', api + 'users/' + user, options)).status(), 204);
+        await sessionRequest(context, 'post', api + 'auth/logout', options);
       }
     } catch { throw new Error('Das Entfernen der Testdaten ist fehlgeschlagen: ' + run); }
     finally { await context.close(); }

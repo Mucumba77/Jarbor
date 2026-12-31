@@ -62,7 +62,9 @@ class PostgresHttpIT extends JarborPostgresIT {
         var status=json.readTree(send(request(API+"auth/status").header("Cookie",setup),200).body());
         assertFalse(status.get("setup").booleanValue());
         assertTrue(status.get("authenticated").booleanValue());
-        send(ui("auth/logout",Map.of()).header("Cookie",setup),204);
+        var csrf=csrf(setup);
+        send(ui("auth/logout",Map.of()).header("Cookie",setup),403);
+        send(ui("auth/logout",Map.of()).header("Cookie",setup).header("X-CSRF-TOKEN",csrf),204);
         send(request(API+"users").header("Cookie",setup),401);
 
         var cookie=session(send(ui("auth/login",admin),204));
@@ -100,6 +102,29 @@ class PostgresHttpIT extends JarborPostgresIT {
         assertEquals("UPLOAD",event.path("action").asString());
         assertEquals(REPO,event.path("repo").asString());
         assertEquals(PATH,event.path("path").asString());
+        for(String route:new String[]{"activities","retrievals"}){
+            send(basic(API+route+"?limit=100",admin),200);
+            send(basic(API+route+"?limit=101",admin),400);
+            send(basic(API+route+"?limit=4294967297",admin),400);
+        }
+
+        // A fresh tab with a revoked account cookie must still be able to sign in again.
+        var stale=session(send(ui("auth/login",Map.of("username",reader.get("username"),
+                "password",reader.get("password"))),204));
+        csrf(stale);
+        send(basic(API+"users/"+reader.get("username"),admin).DELETE(),204);
+        var revoked=send(request(API+"auth/status").header("Cookie",stale),200);
+        assertFalse(json.readTree(revoked.body()).get("authenticated").booleanValue());
+        String renewed=session(send(ui("auth/login",admin).header("Cookie",stale)
+                .header("X-CSRF-TOKEN",csrf(stale)),204));
+        assertNotEquals(stale,renewed);
+        send(ui("auth/logout",Map.of()).header("Cookie",renewed).header("X-CSRF-TOKEN",csrf),403);
+        send(ui("auth/logout",Map.of()).header("Cookie",renewed).header("X-CSRF-TOKEN",csrf(renewed)),204);
+    }
+
+    private String csrf(String cookie) throws Exception {
+        return send(request(API+"auth/status").header("Cookie",cookie).header("X-Depot-CSRF","fetch"),200)
+                .headers().firstValue("X-CSRF-TOKEN").orElseThrow();
     }
 
     private String origin(){return "http://127.0.0.1:"+port;}

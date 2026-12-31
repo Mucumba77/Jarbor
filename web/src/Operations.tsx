@@ -79,7 +79,7 @@ function Example({code,label='Befehl'}:{code:string,label?:string}){
 
 const programs={windows:'C:\\Program Files\\Depot',linux:'/opt/depot'}
 const data={windows:'C:\\ProgramData\\Depot\\data',linux:'/var/lib/depot'}
-const release='4.0.0'
+const release='4.0.1'
 const signedArgs={
   windows:"'C:\\Jarbor\\Pakete' "+release+" 'C:\\Jarbor\\Schluessel\\release.pem'",
   linux:'/srv/jarbor/packages '+release+' /etc/jarbor/release.pem'
