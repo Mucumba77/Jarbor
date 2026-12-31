@@ -1,0 +1,38 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>dev.jarbor</groupId>
+    <artifactId>jarbor-parent</artifactId>
+    <version>4.0.0</version>
+  </parent>
+  <artifactId>jarbor-web</artifactId>
+  <packaging>pom</packaging>
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.2.0</version>
+        <executions>
+          <execution>
+            <id>build-ui</id>
+            <phase>generate-resources</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <target>
+                <exec executable="cmd.exe" osfamily="windows" dir="${project.basedir}" failonerror="true">
+                  <arg line="/d /c npm.cmd run build"/>
+                </exec>
+                <exec executable="npm" osfamily="unix" dir="${project.basedir}" failonerror="true">
+                  <arg line="run build"/>
+                </exec>
+                <fail message="Missing Jarbor web build">
+                  <condition><not><available file="${project.basedir}/dist/index.html"/></not></condition>
+                </fail>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,5 +1,18 @@
-package dev.depot;
+package dev.jarbor.operations;
 
+import dev.jarbor.artifactmodel.Checksums;
+import dev.jarbor.artifacts.ObjectFiles;
+import dev.jarbor.artifacts.Storage;
+import dev.jarbor.audit.AuditJpa;
+import dev.jarbor.artifacts.ArtifactRetention;
+import dev.jarbor.artifacts.internal.persistence.ArtifactPersistence;
+import dev.jarbor.configuration.InstanceFiles;
+import dev.jarbor.configuration.LocalDatabase;
+import dev.jarbor.identity.Access;
+import dev.jarbor.identity.IdentityAccess;
+import dev.jarbor.identity.Rights;
+import dev.jarbor.repositories.Catalog;
+import dev.jarbor.operations.internal.persistence.*;
 import java.io.IOException;
 import java.net.*;
 import java.nio.file.*;
@@ -7,10 +20,12 @@ import java.nio.file.attribute.FileTime;
 import java.sql.DriverManager;
 import java.time.*;
 import java.util.*;
-import org.springframework.core.io.ClassPathResource;
+import dev.jarbor.infrastructure.database.DatabaseMigrations;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.orm.jpa.JpaTransactionManager;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.*;
-import org.springframework.jdbc.datasource.init.ScriptUtils;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.FileSystemUtils;
 import org.springframework.web.server.ResponseStatusException;
@@ -30,19 +45,36 @@ public final class OrphanRetention {
     private final TransactionTemplate tx;
     private final StorageGate gate=new StorageGate();
     private final Catalog catalog;
+    private final IdentityAccess identities;
     private final Storage storage;
+    private final ArtifactRetention retention;
+    private final StoragePolicyStore policies;
+    private final StorageInventory inventory;
+    private final ObservationStore observations;
+    private final MaintenanceStore maintenance;
+    private final BackupJobStore backups;
+    private final IntegrityPlan integrity;
     private final Cleanup cleanup;
     private final Access.User actor=new Access.User("tester","admin","","",new Rights("admin",List.of()),UUID.randomUUID(),null);
     private final Path marker;
     private int checks;
 
-    private OrphanRetention(Path data,SingleConnectionDataSource source) throws Exception {
-        db=new JdbcTemplate(source);
-        tx=new TransactionTemplate(new DataSourceTransactionManager(source));
-        catalog=new Catalog(db,List.of(),List.of("com.firma"),null);
-        storage=new Storage(catalog,data);
+    private OrphanRetention(Path data,AnnotationConfigApplicationContext context) throws Exception {
+        db=context.getBean(JdbcTemplate.class);
+        tx=new TransactionTemplate(context.getBean(JpaTransactionManager.class));
+        catalog=context.getBean(Catalog.class);
+        identities=context.getBean(IdentityAccess.class);
+        storage=new Storage(identities,context.getBean(ArtifactPersistence.class),catalog,data,event->{});
         marker=storage.root().resolve(".depot-store");
-        cleanup=new Cleanup(catalog,gate,new ObjectFiles(storage),tx);
+        retention=context.getBean(ArtifactRetention.class);
+        policies=context.getBean(StoragePolicyStore.class);
+        inventory=context.getBean(StorageInventory.class);
+        observations=context.getBean(ObservationStore.class);
+        maintenance=context.getBean(MaintenanceStore.class);
+        backups=context.getBean(BackupJobStore.class);
+        cleanup=new Cleanup(identities,policies,observations,maintenance,backups,catalog,gate,new ObjectFiles(storage),tx,retention);
+        integrity=new IntegrityPlan(identities,context.getBean(IntegrityPlanStore.class),
+                context.getBean(IntegrityHistoryStore.class),maintenance,catalog,new tools.jackson.databind.ObjectMapper(),tx);
         db.update("insert into accounts(username,role,password_hash,revision) values('tester','admin','unused',?)",actor.revision());
     }
     private void check(boolean value,String what){
@@ -56,7 +88,7 @@ public final class OrphanRetention {
     private record Blob(String hash,Path file,long size){}
     private Blob blob(String text) throws IOException {
         var bytes=text.getBytes(UTF_8);
-        var hash=HexFormat.of().formatHex(Storage.hash("sha256").digest(bytes));
+        var hash=HexFormat.of().formatHex(Checksums.digest("sha256").digest(bytes));
         var dir=Files.createDirectories(storage.root().resolve(hash.substring(0,2)));
         var file=Files.write(dir.resolve(hash),bytes,StandardOpenOption.CREATE_NEW);
         // Old filesystem dates do not authorize an immediate deletion, even at initial discovery.
@@ -106,6 +138,89 @@ public final class OrphanRetention {
         var result=manual(ORPHANS,p);
         check(result.objects()==1 && result.freeBytes()==b.size && result.failed()==0,"Wrong physical deletion totals");
         check(Files.notExists(b.file)&&observed(b)==null,"Deletion or observation cleanup failed");
+    }
+
+    private void persistence(){
+        var original=policies.current();
+        check(policies.boundStoreId().isEmpty(),"Premature storage binding");
+        tx.executeWithoutResult(status->{
+            status.setRollbackOnly();
+            check(policies.lock().equals(original.revision()),"Storage policy lock");
+            var peer=new TransactionTemplate(tx.getTransactionManager());
+            peer.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            peer.executeWithoutResult(other->check(
+                    db.queryForList("select revision from storage_policy for share skip locked",UUID.class).isEmpty(),
+                    "Storage policy lock must exclude concurrent edits"));
+            check(policies.bind(original.storeId())==1 && policies.boundStoreId().orElseThrow().equals(original.storeId()),
+                    "Bound store ID");
+            var revision=UUID.randomUUID();
+            var now=policies.current().now();
+            policies.edit(10,9,"weekly","01:30",4,now,revision);
+            var due=policies.due(now).orElseThrow();
+            check(due.revision().equals(revision) && due.nextRun().equals(now) && due.orphanDays()==9 &&
+                    due.days()==10 && due.frequency().equals("weekly") && due.weekday()==4 && due.clock().equals("01:30"),
+                    "Policy update and inclusive due boundary");
+            var next=now.plusSeconds(60);
+            check(policies.advance(original.revision(),now,next)==0 && policies.advance(revision,now,next)==1 &&
+                    policies.advance(revision,now,next)==0 && policies.due(now).isEmpty(),"Exactly one claim per slot and revision");
+            policies.reschedule(now);
+            policies.recordRun("qa-error",true);
+            check(policies.cleanupFailed() && policies.current().lastRun().equals(now),"Failure flag and transaction clock");
+            var plans=maintenance.plans();
+            check(plans.stream().map(MaintenanceStore.Plan::task).toList().equals(List.of("backup","integrity","cleanup"))
+                    && plans.getLast().nextRun().equals(now) && plans.getLast().revision().equals(revision),
+                    "All planner projections");
+            var id=UUID.randomUUID();
+            maintenance.beginCleanup(id,"auto",true,"running");
+            var run=maintenance.runs().stream().filter(r->r.getId().equals(id)).findFirst().orElseThrow();
+            check(run.getStarted().equals(now) && run.getFinished()==null && run.getScheduled() &&
+                    run.getStatus().equals("running"),"Running maintenance projection");
+            db.update("""
+                insert into maintenance_runs(task,action,scheduled,status,summary,started,finished)
+                select 'cleanup','auto',true,'success','qa',now()-n*interval '1 minute',now()
+                from generate_series(1,101) n
+                """);
+            maintenance.trim();
+            check(maintenance.runs().size()==100 &&
+                    db.queryForObject("select count(*) from maintenance_runs where finished is not null",Integer.class)==100 &&
+                    maintenance.finish(id,"success","done")==1 && maintenance.finish(id,"failed","late")==0,
+                    "Limit only finished rows and protect final status");
+            var hashes=new ArrayList<String>();
+            for(int i=1;i<=501;i++)hashes.add("%064x".formatted(i));
+            observations.observe(hashes);
+            var before=observations.observations();
+            check(before.size()==501,"Observation batch boundary");
+            observations.observe(hashes);
+            check(observations.observations().equals(before),"Duplicate scan must preserve age");
+            observations.forget(before.keySet());
+            check(observations.observations().isEmpty(),"Batched observation removal");
+            db.update("""
+                insert into artifacts(repo,path,size,sha256,sha1,md5,sha512)
+                values(?,'qa.jar',7,?,'','',''),(?,'qb.jar',11,?,'','','')
+                """,REPO,hashes.getFirst(),REPO,hashes.getLast());
+            var batch=trash("qa.zip",new Blob(hashes.get(1),null,13),1);
+            db.update("""
+                insert into trash_files(batch,path,size,sha256,sha1,md5,sha512,created)
+                values(?,'qb.zip',17,?,'','','',now())
+                """,batch,hashes.get(2));
+            var usage=inventory.usage();
+            var row=usage.stream().filter(r->r.key().equals(REPO)).findFirst().orElseThrow();
+            check(row.activeBytes()==18 && row.trashBytes()==30 && row.trashCount()==1 &&
+                    usage.stream().noneMatch(r->r.type().equals("virtual")),"Independent storage aggregates");
+            db.update("update repos set quota_bytes=20 where key=?",REPO);
+            var limited=inventory.repositories(false);
+            var full=inventory.repositories(true);
+            var sample=limited.stream().filter(r->r.key().equals(REPO)).findFirst().orElseThrow();
+            check(sample.bytes()==18 && sample.files()==2 && sample.quota()==20 &&
+                    sample.instance().equals(db.queryForObject("select instance_id from repos where key=?",UUID.class,REPO)),
+                    "Monitoring charges only active files to the repository instance");
+            check(full.size()==db.queryForObject("select count(*) from repos",Integer.class) &&
+                    full.stream().filter(r->r.quota()>0).toList().equals(limited) &&
+                    full.stream().anyMatch(r->r.files()==0 && r.bytes()==0),"Quota filtering and empty repository totals");
+        });
+        check(policies.current().revision().equals(original.revision()) && policies.boundStoreId().isEmpty() &&
+                maintenance.runs().isEmpty() && observations.observations().isEmpty(),"Storage and maintenance rollback");
+        System.out.println("Storage JPA: policy, slot claims, planner projections, history, 501 observations and aggregates OK");
     }
 
     private void initial() throws Exception {
@@ -194,9 +309,21 @@ public final class OrphanRetention {
         check(plan(ORPHANS).objects()==0,"Trash reference eligible");
         var p=plan(TRASH);
         check(p.objects()==0&&p.freeBytes()==0&&p.heldCount()==1&&p.heldBytes()==a.size,"Deferred purge totals");
+        String purges="select count(*) from events where action='PURGE' and repo=? and path='old.jar' and actor='tester'";
+        String batches="select count(*) from trash_batches where id=?";
+        // This plan has no physical deletions. Roll back the logical deletion and the audit record together.
+        tx.executeWithoutResult(status->{
+            manual(TRASH,p);
+            check(db.queryForObject(batches,Integer.class,stored)==0 && db.queryForObject(purges,Integer.class,REPO)==1,
+                    "Purge and event must be visible together");
+            status.setRollbackOnly();
+        });
+        check(db.queryForObject(batches,Integer.class,stored)==1 && db.queryForObject(purges,Integer.class,REPO)==0,
+                "Purge rollback must restore the batch without an audit entry");
         var result=manual(TRASH,p);
         check(result.count()==1&&result.objects()==0&&result.freeBytes()==0&&result.heldCount()==1,"Trash purge result");
-        check(db.queryForObject("select count(*) from trash_batches where id=?",Integer.class,stored)==0,"Trash remains");
+        check(db.queryForObject(batches,Integer.class,stored)==0,"Trash remains");
+        check(db.queryForObject(purges,Integer.class,REPO)==1,"Manual purge must log the removed batch once");
         check(observed(a)!=null&&plan(ORPHANS).objects()==0&&Files.exists(a.file),"Final purge must start a new hold");
         age(a,169);
         deleteDue(a);
@@ -238,6 +365,8 @@ public final class OrphanRetention {
         check(Files.exists(fresh.file)&&observed(fresh)!=null,"Early automatic removal");
         check(db.queryForObject("select last_run is not null and not last_failed from storage_policy",Boolean.class),"Schedule failed");
         check(db.queryForObject("select count(*) from trash_batches",Integer.class)==1,"Age filter mismatch");
+        check(db.queryForList("select path from events where action='PURGE' and repo=? and actor='Jarbor (Automatik)' order by path",
+                String.class,REPO).equals(List.of("due.zip","first.zip")),"Scheduled purge must log only expired batches");
         check(plan(ORPHANS).heldCount()==3,"Automatic hold total");
         for(var b:List.of(unknown,fresh,trash))age(b,169);
         cleanup.run();
@@ -253,7 +382,6 @@ public final class OrphanRetention {
     private void missedIntegrity(){
         // The shared history must keep the missed cleanup when another planner restarts.
         db.update("update integrity_plan set next_run=now()-interval '70 minutes'");
-        var integrity=new IntegrityPlan(catalog,new com.fasterxml.jackson.databind.ObjectMapper(),tx);
         integrity.resume();
         integrity.resume();
         check(db.queryForObject("select count(*) from maintenance_runs where task='integrity' and status='missed' and scheduled and finished is not null",Integer.class)==1,
@@ -281,12 +409,12 @@ public final class OrphanRetention {
         conflict(()->manual(ORPHANS,plan));
         Files.writeString(marker,id);
         check(Files.exists(b.file)&&plan.equals(plan(ORPHANS)),"Marker or lock rejection changed state");
-        var broken=new Cleanup(catalog,gate,new ObjectFiles(storage){
-            @Override void remove(String hash,long size) throws IOException {
+        var broken=new Cleanup(identities,policies,observations,maintenance,backups,catalog,gate,new ObjectFiles(storage){
+            @Override public void remove(String hash,long size) throws IOException {
                 if(!hash.equals(b.hash))throw new AssertionError("Unexpected removal");
                 throw new IOException("Deliberate QA unlink failure");
             }
-        },tx);
+        },tx,retention);
         var failure=broken.apply(actor,ORPHANS,plan.revision());
         check(failure.failed()==1&&failure.objects()==0&&failure.freeBytes()==0,"Failure counted as success");
         check(db.queryForObject("select count(*) from maintenance_runs where not scheduled and action='orphans' and status='failed' and finished is not null",Integer.class)==1,
@@ -301,7 +429,34 @@ public final class OrphanRetention {
         System.out.println("Exclusive gate, missing and wrong marker, one intentional unlink failure and safe retry OK");
     }
 
+    private void purgeReceipts(){
+        tx.executeWithoutResult(status->{
+            status.setRollbackOnly();
+            var first=new Blob("a".repeat(64),null,1);
+            var second=new Blob("b".repeat(64),null,1);
+            String release="org/qa/1/qa-1.jar";
+            String snapshot="org/qa/1-SNAPSHOT/qa-1.jar";
+            String metadata="org/qa/maven-metadata.xml";
+            String nested="org/qa/1-SNAPSHOT/sub/qa-1.jar";
+            for(String path:List.of(release,snapshot,metadata,nested))trash(path,first,30);
+            trash(release,first,30);
+            trash("future.jar",first,1);
+            retention.purge("tester",REPO,30);
+            String sql="select release_hash from purged_paths where repo=? and path=?";
+            for(String path:List.of(release,nested))
+                check(first.hash.equals(db.queryForObject(sql,String.class,REPO,path)),"Protected release "+path);
+            for(String path:List.of(snapshot,metadata))
+                check(db.queryForObject(sql,String.class,REPO,path)==null,"Mutable path "+path);
+            check(db.queryForList(sql,REPO,"future.jar").isEmpty(),"Premature release receipt");
+            trash(release,second,30);
+            retention.purge("tester",REPO,30);
+            check(first.hash.equals(db.queryForObject(sql,String.class,REPO,release)),"First release hash must survive");
+        });
+    }
+
     private void test() throws Exception {
+        purgeReceipts();
+        persistence();
         initial();
         boundaries();
         references();
@@ -320,7 +475,7 @@ public final class OrphanRetention {
         int port;
         try(var socket=new ServerSocket(0,1,InetAddress.getByName("127.0.0.1"))){port=socket.getLocalPort();}
         var tmp=Path.of(System.getProperty("java.io.tmpdir")).toRealPath();
-        var data=Depot.createPrivate(tmp.resolve("depot-orphans-"+UUID.randomUUID()),true);
+        var data=InstanceFiles.createPrivate(tmp.resolve("depot-orphans-"+UUID.randomUUID()),true);
         var db=new LocalDatabase(data);
         try {
             String password=db.start(port,false);
@@ -330,10 +485,28 @@ public final class OrphanRetention {
                 var directory=Path.of(jdbc.queryForObject("show data_directory",String.class)).toRealPath();
                 if(!directory.equals(data.resolve("postgres").toRealPath())||!directory.getParent().equals(data))
                     throw new IllegalStateException("Wrong QA cluster");
-                var sql=new ClassPathResource("schema.sql");
-                ScriptUtils.executeSqlScript(con,sql);
-                ScriptUtils.executeSqlScript(con,sql); // idempotent installation and trigger creation
-                new OrphanRetention(data,source).test();
+                var migrationSource=new DriverManagerDataSource(con.getMetaData().getURL(),"depot",password);
+                DatabaseMigrations.migrate(migrationSource,data);
+                DatabaseMigrations.migrate(migrationSource,data); // restart, no duplicate triggers or seed data
+                try(var context=new AnnotationConfigApplicationContext()){
+                    context.registerBean(javax.sql.DataSource.class,()->migrationSource);
+                    context.register(RepositoryJpa.class);
+                    dev.jarbor.webhooks.WebhookJpa.registerListener(context);
+                    context.refresh();
+                    RepositoryJpa.verify(context);
+                    IdentityJpa.verify(context);
+                    AuditJpa.verify(context);
+                    ArtifactJpa.verify(context);
+                    dev.jarbor.maven.RetrievalRetention.verify(context);
+                    dev.jarbor.builds.BuildJpa.verify(context);
+                    dev.jarbor.analysis.AnalysisJpa.verify(context);
+                    dev.jarbor.webhooks.WebhookJpa.verify(context);
+                    dev.jarbor.configuration.ConfigurationJpa.verify(context);
+                    BackupJpa.verify(context);
+                    MonitoringJpa.verify(context);
+                    IntegrityJpa.verify(context);
+                    new OrphanRetention(data,context).test();
+                }
             }
         }finally{
             db.close();

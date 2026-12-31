@@ -258,6 +258,7 @@ async function inheritance(session) {
   hasGroup = true;
   assert(initial.revision > 0);
   assert.deepEqual(initial.members, team.members);
+  await request('PUT', groups + '/' + team.name, 400, admin, team);
   await request('POST', groups, 409, admin, team);
   const fromTeam = await grant(rule(alpha, 'deploy', allowed, true));
   const personal = await grant(rule(alpha, 'read', peer));

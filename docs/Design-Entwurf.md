@@ -2,7 +2,7 @@
 
 Die dunkle Oberfläche ist seit [Version 2.1](QS-2.1.0.md) in den regulären Paketen enthalten. Diese Seite dokumentiert die frühere Vorschau.
 
-[40 Ansichten öffnen](../output/Depot-Entwurf/index.html) · [Lokaler Start](../output/Depot-Entwurf/README.md)
+40 lokale Ansichten (damals `output/Depot-Entwurf/index.html`) · Lokaler Start (damals `output/Depot-Entwurf/README.md`)
 
 ## Ziel und Entscheidungen
 
@@ -19,7 +19,7 @@ Die Oberfläche soll die drei häufigsten Fragen schnell beantworten. Wo liegt e
 | Speicher, Sicherungen und Monitoring | Die Abschnittsnavigation am Desktop bleibt beim Scrollen sichtbar, markiert die Position und führt auf Wunsch zum Seitenanfang zurück. |
 | Abrufe und Serverbetrieb | Die historische Abrufentscheidung und die aktuelle Serverkonfiguration bleiben eigene Ansichten. Technische Pfade und Befehle verwenden eine nichtproportionale Schrift. |
 
-[Grundfarben](../web/src/styles.css) und [gemeinsame Bedienflächen](../web/src/desk.css) gelten auch für nachgeladene Bereiche. Graphit trennt Navigation, Arbeitsfläche und Details. Apricot kennzeichnet das Hauptziel, Mint einen erfolgreichen Zustand, Gelb einen Hinweis und Rot eine Gefahr. Zustände haben zusätzlich Text oder Symbole. Die [Depot-Zeichnung](../web/src/DepotScene.tsx) ist dekorativ. Tabellen und Dialoge behalten den Platz für Daten und Aktionen.
+[Grundfarben](../web/src/styles.css) und [gemeinsame Bedienflächen](../web/src/desk.css) gelten auch für nachgeladene Bereiche. Graphit trennt Navigation, Arbeitsfläche und Details. Apricot kennzeichnet das Hauptziel, Mint einen erfolgreichen Zustand, Gelb einen Hinweis und Rot eine Gefahr. Zustände haben zusätzlich Text oder Symbole. Die Depot-Zeichnung (damals `web/src/DepotScene.tsx`) ist dekorativ. Tabellen und Dialoge behalten den Platz für Daten und Aktionen.
 
 ## Abnahme des Entwurfs
 

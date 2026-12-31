@@ -1,0 +1,176 @@
+package dev.jarbor.builds;
+
+import dev.jarbor.shared.Inputs;
+import dev.jarbor.identity.IdentityAccess;
+import dev.jarbor.builds.internal.persistence.ReleaseStore;
+import dev.jarbor.identity.Access;
+import dev.jarbor.repositories.Catalog;
+import dev.jarbor.repositories.ReleasePolicy;
+import tools.jackson.databind.JsonNode;
+import java.time.*;
+import java.util.*;
+import org.springframework.transaction.annotation.*;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import static dev.jarbor.builds.Builds.conflict;
+import static dev.jarbor.shared.Inputs.require;
+import static org.springframework.http.HttpStatus.*;
+
+@Service
+class ReleaseChecks {
+    record Finding(String id,String severity){}
+    record Report(String scanner,String scannedAt,List<String> licenses,List<Finding> vulnerabilities){}
+    record Check(String repo,String path,String sha256,String revision,String blockReason,Report report,String status,String reason){}
+    record Result(List<String> targets,int maxAgeDays,List<String> deniedLicenses,String status,List<Check> files){}
+    record Evidence(long generation,String revision,String blockReason,Report report){}
+    private static final List<String> STATES=List.of("blocked","expired","missing","passed");
+    private final IdentityAccess identities;
+    private final ReleaseStore store;
+    private final Catalog c;
+    private final Builds builds;
+    private final ReleasePolicy releases;
+    private final List<String> denied;
+    private final int days;
+
+    ReleaseChecks(IdentityAccess identities,ReleaseStore store,Catalog c,Builds builds,ReleasePolicy releases){
+        this.identities=identities;
+        this.store=store;
+        this.c=c;
+        this.builds=builds;
+        this.releases=releases;
+        this.days=releases.maximumAgeDays();
+        this.denied=releases.deniedLicenses();
+    }
+
+    boolean protectedTarget(String key){return releases.protectedTarget(key);}
+
+    private static String text(JsonNode node,String field){
+        require(node.path(field).isString(),"Textfeld fehlt oder ist ungültig.");
+        return node.path(field).stringValue();
+    }
+    static Report parse(JsonNode node){
+        String scanner=text(node,"scanner").strip(),stamp=text(node,"scannedAt");
+        require(node.size()==4 && scanner.matches("[^\\p{Cntrl}]{1,80}"),"Scannername oder Berichtsformat prüfen.");
+        try{
+            Instant time=Instant.parse(stamp);
+            require(!time.isAfter(Instant.now().plusSeconds(60)) && !time.isBefore(Instant.EPOCH),
+                    "Prüfzeitpunkt liegt außerhalb des erlaubten Zeitraums.");
+            stamp=time.toString();
+        }catch(DateTimeException e){throw new ResponseStatusException(BAD_REQUEST,"Prüfzeitpunkt mit Zeitzone angeben.");}
+        var licenses=new LinkedHashSet<String>();
+        var ids=new HashSet<String>();
+        var findings=new ArrayList<Finding>();
+        var list=node.path("licenses");
+        require(list.isArray() && list.size()<=100,"Bis zu 100 Lizenzkennungen angeben.");
+        for(var value:list)require(value.isString() && value.stringValue().matches(ReleasePolicy.LICENSE) && licenses.add(value.stringValue()),
+                "Einzelne, eindeutige Lizenzkennungen angeben.");
+        list=node.path("vulnerabilities");
+        require(list.isArray() && list.size()<=1000,"Bis zu 1.000 Befunde angeben.");
+        for(var value:list){
+            String id=text(value,"id"),severity=text(value,"severity");
+            require(value.size()==2 && id.matches("[!-~]{1,128}") && ids.add(id) &&
+                    Set.of("low","medium","high","critical","unknown").contains(severity),"Befund-ID oder Schweregrad prüfen.");
+            findings.add(new Finding(id,severity));
+        }
+        return new Report(scanner,stamp,List.copyOf(licenses),List.copyOf(findings));
+    }
+
+    private static final Evidence NONE=new Evidence(0,"missing","",null);
+    private Map<String,Evidence> latest(UUID build){
+        var result=new HashMap<String,Evidence>();
+        for(var row:store.latest(build)){
+            try{
+                var report=row.report()==null?null:Inputs.json.readValue(row.report(),Report.class);
+                result.put(row.sha256(),new Evidence(row.generation(),row.revision().toString(),row.blockReason(),report));
+            }catch(tools.jackson.core.JacksonException ex){throw new IllegalStateException("Prüfbericht nicht lesbar.",ex);}
+        }
+        return result;
+    }
+
+    Check evaluate(Builds.File file,Evidence evidence,Instant now){
+        var report=evidence.report();
+        String status="blocked",reason;
+        if(!evidence.blockReason().isEmpty())reason="Manuelle Sperre";
+        else if(report==null){status="missing";reason="Kein Prüfbericht";}
+        else if(!Instant.parse(report.scannedAt()).plus(Duration.ofDays(days)).isAfter(now)){
+            status="expired";reason="Prüfbericht abgelaufen";
+        }else if(report.vulnerabilities().stream().anyMatch(f->!Set.of("medium","low").contains(f.severity())))
+            reason="Hoher, kritischer oder unbekannter Schweregrad";
+        else if(report.licenses().isEmpty() || report.licenses().stream().anyMatch(s->
+                Set.of("NONE","NOASSERTION","UNKNOWN").contains(s.toUpperCase(Locale.ROOT))))
+            reason="Lizenz ungeklärt";
+        else if(report.licenses().stream().anyMatch(s->denied.stream().anyMatch(s::equalsIgnoreCase)))
+            reason="Gesperrte Lizenz";
+        else {status="passed";reason="Prüfung bestanden";}
+        return new Check(file.repo(),file.path(),file.sha256(),evidence.revision(),evidence.blockReason(),report,status,reason);
+    }
+
+    private List<Check> checks(Builds.Detail detail){
+        var latest=latest(detail.build().id());
+        Instant now=Instant.now();
+        return detail.artifacts().stream().map(f->evaluate(f,latest.getOrDefault(f.sha256(),NONE),now)).toList();
+    }
+    private Result result(Access.User user,Builds.Detail detail){
+        var files=checks(detail);
+        var visible=c.list(false).stream().filter(r->r.local() && r.enabled() && protectedTarget(r.key()) &&
+                user.rights().visible(r.key())).map(Catalog.Repo::key).toList();
+        String status=files.stream().map(Check::status).min(Comparator.comparingInt(STATES::indexOf)).orElseThrow();
+        return new Result(visible,days,denied,status,files);
+    }
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    Result list(Access.User user,UUID id){
+        return result(user,builds.detail(user,id));
+    }
+
+    @Transactional
+    Result scan(Access.User user,UUID id,JsonNode node){
+        return update(user,id,node,true);
+    }
+    @Transactional
+    Result decide(Access.User user,UUID id,JsonNode node){
+        return update(user,id,node,false);
+    }
+
+    private Result update(Access.User user,UUID id,JsonNode node,boolean scan){
+        user.admin();
+        String hash=BuildReport.sha(node),revision=text(node,"revision");
+        require(node.size()==3,"Nur Prüfsumme, Revision und Bericht oder Sperrgrund angeben.");
+        Report next=scan?parse(node.path("report")):null;
+        String reason=scan?"":text(node,"blockReason");
+        require(reason.matches("[^\\p{Cntrl}]{0,240}") && (reason.isEmpty() || !reason.isBlank()),"Sperrgrund prüfen.");
+        identities.lockAdmin(user);
+        var detail=builds.detail(user,id);
+        require(detail.artifacts().stream().anyMatch(f->f.sha256().equals(hash)),"Keine Ausgabe dieses Builds mit dieser SHA-256.");
+        // Serialize append-only revisions, including the first report for a hash.
+        store.lockForUpdate();
+        var old=latest(id).getOrDefault(hash,NONE);
+        conflict(!old.revision().equals(revision),"Prüfstand geändert. Bitte neu laden.");
+        if(scan){
+            conflict(old.report()!=null && Instant.parse(next.scannedAt()).isBefore(Instant.parse(old.report().scannedAt())),
+                    "Es liegt bereits ein neuerer Prüfbericht vor.");
+            reason=old.blockReason();
+        }else next=old.report();
+        store.append(hash,old.generation()+1,UUID.randomUUID(),
+                next==null?null:Inputs.json.writeValueAsString(next),reason,user.name());
+        c.log(user.name(),scan?"SCAN_BUILD":reason.isEmpty()?"UNBLOCK_RELEASE":"BLOCK_RELEASE","",id+"/"+hash);
+        return result(user,detail);
+    }
+
+    String policy(){return "1|"+days+"|"+String.join(",",denied);}
+    List<Check> approve(Builds.Detail detail,boolean applying){
+        if(applying)store.lockForApproval();
+        var files=checks(detail);
+        for(var file:files)conflict(!file.status().equals("passed"),file.reason()+". "+file.path());
+        return files;
+    }
+
+    void recordProof(UUID build,Catalog.Repo target,String actor,List<Check> checks){
+        var seen=new HashSet<String>();
+        for(var file:checks){
+            if(!seen.add(file.sha256()))continue;
+            conflict(!Instant.parse(file.report().scannedAt()).plus(Duration.ofDays(days)).isAfter(Instant.now()),
+                    "Prüfbericht während der Freigabe abgelaufen.");
+            store.proof(build,target.instanceId(),file.sha256(),UUID.fromString(file.revision()),actor,policy());
+        }
+    }
+}

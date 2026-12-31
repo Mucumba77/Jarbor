@@ -24,7 +24,7 @@ Ein weiterer Durchlauf prüfte den Fokus auf **Zurück** auch beim erneuten Öff
 
 ## Schnittstelle
 
-TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. 115 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Die fünf [neuen Tests](../src/test/java/dev/depot/PomSourceTest.java) behandeln XML-Fragmente, Zeilenenden, Unicode, unterschiedliche Kodierungen, lange XML-Deklarationen und ungültige Daten.
+TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. 115 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Die fünf [neuen Tests](../jarbor-server/src/test/java/dev/jarbor/analysis/PomSourceTest.java) behandeln XML-Fragmente, Zeilenenden, Unicode, unterschiedliche Kodierungen, lange XML-Deklarationen und ungültige Daten.
 
 Die Antwort ist auf eine POM von maximal 2 MiB begrenzt. Die Rechteprüfung erfolgt vor dem Vergleich der angeforderten Prüfsumme. Die Serverprüfung bezieht sich auf die gespeicherten Bytes. Der Browser erhält dekodierten Text. Die Textansicht lädt keine abhängigen oder externen Dateien nach.
 

@@ -1,0 +1,3602 @@
+{
+  "jars": {
+    "3.9.0": "e20fb1bdc334be7fadd79b6f9fdd8358f6c9da340ad500c56a0e0f7b01f4c69e",
+    "4.0.0": "f7ef56678ff0e5c97b9045468419b4d4c1a74f14ffa3b4161e008df6c343ee2c"
+  },
+  "jvm": [
+    "-Xms256m",
+    "-Xmx768m",
+    "-XX:ActiveProcessorCount=4",
+    "-XX:+UseG1GC",
+    "-Dspring.datasource.hikari.maximum-pool-size=10",
+    "-Dspring.datasource.hikari.minimum-idle=10",
+    "-Dspring.datasource.hikari.register-mbeans=true"
+  ],
+  "catalog": 20000,
+  "measurements": {
+    "control": [
+      {
+        "version": "3.9.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735578117,
+            "endedAtMs": 1798735583120,
+            "elapsedMs": 5002.94,
+            "requestsPerSecond": 3274.88,
+            "n": 16384,
+            "p50Ms": 4.35,
+            "p95Ms": 9.39,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 4.35,
+                "p95Ms": 9.39
+              }
+            },
+            "resources": {
+              "samples": 50,
+              "maxGapMs": 116,
+              "sparse": false,
+              "activeMax": 9,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 163.9,
+              "gcCount": 12,
+              "gcMs": 49,
+              "cpuSeconds": 21.375,
+              "cores": 4.36
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735583244,
+            "endedAtMs": 1798735585577,
+            "elapsedMs": 2333.7,
+            "requestsPerSecond": 877.58,
+            "n": 2048,
+            "p50Ms": 8.89,
+            "p95Ms": 11.74,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 8.89,
+                "p95Ms": 11.74
+              }
+            },
+            "resources": {
+              "samples": 24,
+              "maxGapMs": 116,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 163.6,
+              "gcCount": 2,
+              "gcMs": 6,
+              "cpuSeconds": 9.219,
+              "cores": 4.0
+            }
+          }
+        ]
+      },
+      {
+        "version": "4.0.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735599137,
+            "endedAtMs": 1798735605732,
+            "elapsedMs": 6595.96,
+            "requestsPerSecond": 2483.95,
+            "n": 16384,
+            "p50Ms": 5.58,
+            "p95Ms": 12.91,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 5.58,
+                "p95Ms": 12.91
+              }
+            },
+            "resources": {
+              "samples": 66,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 5,
+              "waitingSamples": 9,
+              "heapUsedMaxMiB": 223.4,
+              "gcCount": 22,
+              "gcMs": 89,
+              "cpuSeconds": 37.797,
+              "cores": 5.81
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735605883,
+            "endedAtMs": 1798735615503,
+            "elapsedMs": 9620.14,
+            "requestsPerSecond": 212.89,
+            "n": 2048,
+            "p50Ms": 35.02,
+            "p95Ms": 64.75,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 35.02,
+                "p95Ms": 64.75
+              }
+            },
+            "resources": {
+              "samples": 97,
+              "maxGapMs": 121,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 222.0,
+              "gcCount": 5,
+              "gcMs": 9,
+              "cpuSeconds": 24.984,
+              "cores": 2.6
+            }
+          }
+        ]
+      },
+      {
+        "version": "4.0.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735653006,
+            "endedAtMs": 1798735659379,
+            "elapsedMs": 6372.78,
+            "requestsPerSecond": 2570.94,
+            "n": 16384,
+            "p50Ms": 5.16,
+            "p95Ms": 14.03,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 5.16,
+                "p95Ms": 14.03
+              }
+            },
+            "resources": {
+              "samples": 64,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 5,
+              "waitingSamples": 11,
+              "heapUsedMaxMiB": 214.0,
+              "gcCount": 22,
+              "gcMs": 90,
+              "cpuSeconds": 40.406,
+              "cores": 6.41
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735659505,
+            "endedAtMs": 1798735663846,
+            "elapsedMs": 4340.67,
+            "requestsPerSecond": 471.82,
+            "n": 2048,
+            "p50Ms": 16.01,
+            "p95Ms": 25.85,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 16.01,
+                "p95Ms": 25.85
+              }
+            },
+            "resources": {
+              "samples": 43,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 220.0,
+              "gcCount": 5,
+              "gcMs": 5,
+              "cpuSeconds": 16.219,
+              "cores": 3.86
+            }
+          }
+        ]
+      },
+      {
+        "version": "3.9.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735673339,
+            "endedAtMs": 1798735679369,
+            "elapsedMs": 6030.01,
+            "requestsPerSecond": 2717.08,
+            "n": 16384,
+            "p50Ms": 5.36,
+            "p95Ms": 11.32,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 5.36,
+                "p95Ms": 11.32
+              }
+            },
+            "resources": {
+              "samples": 60,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 6,
+              "waitingSamples": 5,
+              "heapUsedMaxMiB": 167.0,
+              "gcCount": 12,
+              "gcMs": 56,
+              "cpuSeconds": 27.797,
+              "cores": 4.71
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735679501,
+            "endedAtMs": 1798735682170,
+            "elapsedMs": 2668.5,
+            "requestsPerSecond": 767.47,
+            "n": 2048,
+            "p50Ms": 10.05,
+            "p95Ms": 14.09,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 10.05,
+                "p95Ms": 14.09
+              }
+            },
+            "resources": {
+              "samples": 27,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 173.5,
+              "gcCount": 3,
+              "gcMs": 8,
+              "cpuSeconds": 10.188,
+              "cores": 3.93
+            }
+          }
+        ]
+      }
+    ],
+    "jfr": [
+      {
+        "version": "3.9.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735231444,
+            "endedAtMs": 1798735237510,
+            "elapsedMs": 6065.95,
+            "requestsPerSecond": 2700.98,
+            "n": 16384,
+            "p50Ms": 5.36,
+            "p95Ms": 11.03,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 5.36,
+                "p95Ms": 11.03
+              }
+            },
+            "resources": {
+              "samples": 60,
+              "maxGapMs": 114,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 166.9,
+              "gcCount": 12,
+              "gcMs": 65,
+              "cpuSeconds": 24.453,
+              "cores": 4.15
+            },
+            "jfr": {
+              "count": {
+                "ThreadPark": 11313,
+                "ObjectAllocationSample": 3031,
+                "NativeMethodSample": 510,
+                "ExecutionSample": 244,
+                "SocketRead": 66,
+                "GarbageCollection": 12,
+                "FileRead": 3
+              },
+              "weight": {
+                "ThreadPark": 91195775900,
+                "ObjectAllocationSample": 1756453920,
+                "SocketRead": 363227700,
+                "GarbageCollection": 65339900,
+                "FileRead": 14091100,
+                "NativeMethodSample": 510,
+                "ExecutionSample": 244
+              },
+              "ExecutionSample.nearest": {
+                "org.springframework": 79,
+                "org.apache": 57,
+                "org.postgresql": 31,
+                "com.fasterxml": 30,
+                "app": 28,
+                "other": 9,
+                "com.zaxxer": 6,
+                "org.springframework.aop": 3,
+                "org.springframework.transaction": 1
+              },
+              "ObjectAllocationSample.nearest": {
+                "app": 476744048,
+                "org.postgresql": 466993568,
+                "com.fasterxml": 368081552,
+                "org.apache": 202756008,
+                "org.springframework": 196659016,
+                "com.zaxxer": 39888976,
+                "other": 4517472,
+                "org.springframework.aop": 583824,
+                "org.springframework.transaction": 229088
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.depot.Retrievals.record": 339801336,
+                "dev.depot.MavenController.deliver": 318090192,
+                "dev.depot.Access.doFilterInternal": 262776736,
+                "dev.depot.Storage.lookup": 174880832,
+                "dev.depot.Accounts.lookup": 113826624,
+                "dev.depot.Catalog.get": 113035064,
+                "dev.depot.Catalog.row": 112701232,
+                "dev.depot.Catalog.safePath": 91689096,
+                "other": 54670032,
+                "dev.depot.Storage.row": 48721736,
+                "dev.depot.MavenController.download": 37953016,
+                "dev.depot.Traffic.doFilterInternal": 20128984,
+                "dev.depot.Traffic.shouldNotFilter": 17561144,
+                "dev.depot.Storage.file": 14197240,
+                "dev.depot.Traffic.record": 6504432,
+                "dev.depot.Resolution.<init>": 6210448,
+                "dev.depot.Resolution.outcome": 5667504,
+                "dev.depot.RepoOptions.matches": 3394848,
+                "dev.depot.Accounts.activeRevision": 3168040,
+                "dev.depot.MavenController.lambda$deliver$0": 2417984,
+                "dev.depot.RepoOptions.groups": 2020280,
+                "dev.depot.Traffic.route": 1746192,
+                "dev.depot.MavenController.base": 1181376,
+                "dev.depot.Accounts.lambda$lookup$2": 1001192,
+                "dev.depot.Resolver.choose": 851720,
+                "dev.depot.Resolution.step": 641880,
+                "dev.depot.Storage$Item.hashes": 641704,
+                "dev.depot.Resolution.sources": 341960,
+                "dev.depot.Resolver.lookup": 198240,
+                "dev.depot.RepoOptions.parse": 183592
+              },
+              "SocketRead.direct": {
+                "dev.depot.Catalog.get": 126492200,
+                "dev.depot.Storage.lookup": 110444100,
+                "dev.depot.Accounts.lookup": 94187600,
+                "dev.depot.Retrievals.record": 27315500,
+                "dev.depot.WebhookSender.dispatch": 4788300
+              }
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735237646,
+            "endedAtMs": 1798735240885,
+            "elapsedMs": 3239.22,
+            "requestsPerSecond": 632.25,
+            "n": 2048,
+            "p50Ms": 12.42,
+            "p95Ms": 15.02,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 12.42,
+                "p95Ms": 15.02
+              }
+            },
+            "resources": {
+              "samples": 33,
+              "maxGapMs": 114,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 170.7,
+              "gcCount": 3,
+              "gcMs": 9,
+              "cpuSeconds": 12.688,
+              "cores": 3.98
+            },
+            "jfr": {
+              "count": {
+                "SocketRead": 2012,
+                "ObjectAllocationSample": 1417,
+                "ThreadPark": 792,
+                "NativeMethodSample": 252,
+                "ExecutionSample": 77,
+                "GarbageCollection": 3,
+                "FileWrite": 1
+              },
+              "weight": {
+                "ThreadPark": 38709462800,
+                "SocketRead": 10629778100,
+                "ObjectAllocationSample": 450235920,
+                "FileWrite": 9878700,
+                "GarbageCollection": 9294400,
+                "NativeMethodSample": 252,
+                "ExecutionSample": 77
+              },
+              "ExecutionSample.nearest": {
+                "org.apache": 24,
+                "org.springframework": 21,
+                "app": 12,
+                "org.postgresql": 7,
+                "com.fasterxml": 6,
+                "other": 4,
+                "com.zaxxer": 2,
+                "org.springframework.transaction": 1
+              },
+              "ObjectAllocationSample.nearest": {
+                "app": 160593720,
+                "org.postgresql": 128424504,
+                "com.fasterxml": 73966184,
+                "org.springframework": 42900696,
+                "org.apache": 38645800,
+                "org.springframework.transaction": 2406392,
+                "other": 2208696,
+                "com.zaxxer": 1055768
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.depot.Storage.store": 92439208,
+                "dev.depot.Access.doFilterInternal": 87471608,
+                "dev.depot.Catalog.row": 26954016,
+                "dev.depot.Catalog.safePath": 23341136,
+                "dev.depot.MavenCoordinates.json": 22757656,
+                "dev.depot.Storage.checkQuota": 21317920,
+                "dev.depot.MavenController.deploy": 19000848,
+                "dev.depot.Catalog.get": 17814056,
+                "dev.depot.Accounts.lookup": 17188032,
+                "dev.depot.Catalog.guard": 16950896,
+                "dev.depot.Storage.upload": 15684064,
+                "dev.depot.Storage.checkReservation": 14544128,
+                "dev.depot.Storage.lookup": 13147976,
+                "dev.depot.Storage.hash": 8229104,
+                "other": 8193704,
+                "dev.depot.Traffic.doFilterInternal": 6364504,
+                "dev.depot.Storage.publish": 4307208,
+                "dev.depot.Webhooks.deployed": 4279392,
+                "dev.depot.MavenController.root": 4089648,
+                "dev.depot.Access$User.refresh": 3877736,
+                "dev.depot.MavenController.uniqueHeader": 2558808,
+                "dev.depot.Catalog.log": 2378216,
+                "dev.depot.Traffic.shouldNotFilter": 2260208,
+                "dev.depot.Storage.lambda$store$1": 2093328,
+                "dev.depot.MavenController.info": 1926800,
+                "dev.depot.Traffic.record": 1769192,
+                "dev.depot.Traffic.route": 1743736,
+                "dev.depot.Storage.file": 1357224,
+                "dev.depot.RepoOptions.parse": 902336,
+                "dev.depot.Accounts.activeRevision": 860632
+              },
+              "SocketRead.direct": {
+                "dev.depot.Catalog.guard": 10593601300,
+                "dev.depot.MavenController.deploy": 18564200,
+                "dev.depot.Storage.publish": 12053200,
+                "dev.depot.Storage.checkReservation": 5559400
+              }
+            }
+          }
+        ]
+      },
+      {
+        "version": "4.0.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735257525,
+            "endedAtMs": 1798735264882,
+            "elapsedMs": 7357.7,
+            "requestsPerSecond": 2226.78,
+            "n": 16384,
+            "p50Ms": 6.33,
+            "p95Ms": 14.02,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 6.33,
+                "p95Ms": 14.02
+              }
+            },
+            "resources": {
+              "samples": 73,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 6,
+              "waitingSamples": 9,
+              "heapUsedMaxMiB": 223.6,
+              "gcCount": 21,
+              "gcMs": 108,
+              "cpuSeconds": 44.906,
+              "cores": 6.24
+            },
+            "jfr": {
+              "count": {
+                "ThreadPark": 11839,
+                "ObjectAllocationSample": 3737,
+                "NativeMethodSample": 615,
+                "ExecutionSample": 601,
+                "SocketRead": 72,
+                "GarbageCollection": 21,
+                "FileRead": 10,
+                "JavaMonitorEnter": 2
+              },
+              "weight": {
+                "ThreadPark": 84396313700,
+                "ObjectAllocationSample": 2893870856,
+                "SocketRead": 489433000,
+                "GarbageCollection": 285542000,
+                "FileRead": 62053100,
+                "JavaMonitorEnter": 15219500,
+                "NativeMethodSample": 615,
+                "ExecutionSample": 601
+              },
+              "ExecutionSample.nearest": {
+                "org.springframework": 145,
+                "org.apache": 140,
+                "org.hibernate": 102,
+                "org.springframework.security": 81,
+                "app": 44,
+                "org.postgresql": 36,
+                "tools.jackson": 24,
+                "other": 13,
+                "org.springframework.transaction": 8,
+                "com.zaxxer": 5,
+                "org.springframework.data": 2,
+                "org.springframework.aop": 1
+              },
+              "ObjectAllocationSample.nearest": {
+                "org.springframework.security": 611764328,
+                "org.postgresql": 594287280,
+                "org.hibernate": 492905720,
+                "app": 406254960,
+                "org.springframework": 249134464,
+                "tools.jackson": 226589288,
+                "org.apache": 166408496,
+                "com.zaxxer": 83351088,
+                "org.springframework.transaction": 44296544,
+                "org.springframework.aop": 6699432,
+                "other": 6538992,
+                "org.springframework.data": 5496672
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.jarbor.identity.SecurityConfiguration$RequestAuthentication.doFilterInternal": 434396160,
+                "dev.jarbor.maven.internal.persistence.RetrievalQueriesImpl.append": 407659048,
+                "dev.jarbor.operations.Traffic.doFilterInternal": 393986384,
+                "dev.jarbor.maven.MavenContent.transfer": 380181536,
+                "dev.jarbor.maven.Retrievals.record": 349505392,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 276540648,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 236992656,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 221130976,
+                "other": 81887656,
+                "dev.jarbor.artifacts.Storage.file": 21267680,
+                "dev.jarbor.artifactmodel.ArtifactPath.validate": 17501456,
+                "dev.jarbor.maven.MavenController.download": 12012920,
+                "dev.jarbor.maven.MavenController.deliver": 11828552,
+                "dev.jarbor.identity.JarborAuthenticationProvider.authenticate": 11683368,
+                "dev.jarbor.maven.MavenController.lambda$deliver$1": 5736400,
+                "dev.jarbor.identity.IdentityAccess.local": 5088672,
+                "dev.jarbor.operations.Traffic.record": 3964952,
+                "dev.jarbor.repositories.RepoOptions.matches": 3894616,
+                "dev.jarbor.artifacts.Storage$Item.hashes": 3284712,
+                "dev.jarbor.maven.Resolution.step": 2426728,
+                "dev.jarbor.maven.Resolution.outcome": 2380288,
+                "dev.jarbor.artifacts.CachedResolver.choose": 1851016,
+                "dev.jarbor.maven.MavenTransfer.route": 1696312,
+                "dev.jarbor.identity.Access.activeRevision": 1662560,
+                "dev.jarbor.artifacts.Storage.find": 1340016,
+                "dev.jarbor.shared.Inputs.artifactPath": 1087272,
+                "dev.jarbor.repositories.Catalog.get": 656360,
+                "dev.jarbor.artifactmodel.ArtifactPath.sidecar": 579880,
+                "dev.jarbor.maven.Resolver.lookup": 355472,
+                "dev.jarbor.maven.Resolution.sources": 290392
+              },
+              "SocketRead.direct": {
+                "dev.jarbor.maven.Retrievals.record": 240044000,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 160242600,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 53898300,
+                "dev.jarbor.maven.internal.persistence.RetrievalQueriesImpl.append": 18806400,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 11223200,
+                "dev.jarbor.webhooks.WebhookDispatch.ready": 5218500
+              },
+              "orm.first": {
+                "org.hibernate.query.internal.ParameterMetadataImpl.<init>": 50551096,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.<init>": 40400000,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.createBinding": 34434240,
+                "org.hibernate.sql.exec.internal.JdbcParameterBindingsImpl.<init>": 29098128,
+                "org.hibernate.query.sql.internal.SQLQueryParser.substituteBrackets": 27276512,
+                "org.hibernate.action.internal.BulkOperationCleanupAction.lambda$new$0": 25104568,
+                "org.hibernate.type.descriptor.jdbc.TimestampUtcAsJdbcTimestampJdbcType$2.doExtract": 24860816,
+                "org.hibernate.internal.SessionFactoryImpl$1.createSession": 15332120
+              },
+              "orm.caller": {
+                "dev.jarbor.maven.internal.persistence.RetrievalQueriesImpl.append": 258976976,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 89317720,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 57744720,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 46951744,
+                "dev.jarbor.maven.Retrievals.record": 39914560
+              }
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735265031,
+            "endedAtMs": 1798735270134,
+            "elapsedMs": 5103.4,
+            "requestsPerSecond": 401.3,
+            "n": 2048,
+            "p50Ms": 19.51,
+            "p95Ms": 27.34,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 19.51,
+                "p95Ms": 27.34
+              }
+            },
+            "resources": {
+              "samples": 51,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 223.6,
+              "gcCount": 5,
+              "gcMs": 7,
+              "cpuSeconds": 20.922,
+              "cores": 4.19
+            },
+            "jfr": {
+              "count": {
+                "ObjectAllocationSample": 2123,
+                "SocketRead": 2035,
+                "ThreadPark": 1622,
+                "NativeMethodSample": 404,
+                "ExecutionSample": 260,
+                "FileWrite": 5,
+                "GarbageCollection": 5
+              },
+              "weight": {
+                "ThreadPark": 63599279600,
+                "SocketRead": 22327333900,
+                "ObjectAllocationSample": 770291296,
+                "FileWrite": 37935100,
+                "GarbageCollection": 7116400,
+                "NativeMethodSample": 404,
+                "ExecutionSample": 260
+              },
+              "ExecutionSample.nearest": {
+                "org.hibernate": 70,
+                "org.springframework": 58,
+                "app": 24,
+                "org.apache": 23,
+                "org.springframework.security": 18,
+                "tools.jackson": 18,
+                "org.postgresql": 15,
+                "other": 10,
+                "org.springframework.transaction": 9,
+                "org.springframework.data": 7,
+                "org.springframework.aop": 4,
+                "com.fasterxml": 2,
+                "com.zaxxer": 2
+              },
+              "ObjectAllocationSample.nearest": {
+                "org.postgresql": 245329568,
+                "org.hibernate": 163473584,
+                "app": 124088760,
+                "org.springframework": 94769216,
+                "org.springframework.security": 65824288,
+                "org.springframework.data": 20834984,
+                "org.apache": 20634448,
+                "tools.jackson": 12757056,
+                "org.springframework.transaction": 8170704,
+                "org.springframework.aop": 5838664,
+                "com.zaxxer": 5702080,
+                "other": 2855424
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.jarbor.artifacts.Storage.store": 87050112,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.publish": 75585360,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.exceedsQuota": 67369736,
+                "dev.jarbor.identity.SecurityConfiguration$RequestAuthentication.doFilterInternal": 66023816,
+                "dev.jarbor.audit.internal.persistence.AuditPersistence.log": 52920240,
+                "dev.jarbor.repositories.Catalog.exceedsQuota": 48495128,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.guard": 46389584,
+                "dev.jarbor.operations.Traffic.doFilterInternal": 44007768,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 43297992,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 36259312,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.lockPublication": 36060944,
+                "dev.jarbor.artifacts.internal.persistence.TrashPersistence.reservation": 30436104,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 26844712,
+                "dev.jarbor.webhooks.Webhooks.subscribers": 19233896,
+                "dev.jarbor.maven.MavenContent.deploy": 19025928,
+                "other": 15972272,
+                "dev.jarbor.artifacts.ArtifactLinks.root": 8775104,
+                "dev.jarbor.artifacts.CoordinateSearch.json": 5425344,
+                "dev.jarbor.artifactmodel.ArtifactPath.validate": 5285008,
+                "dev.jarbor.artifacts.Storage.lambda$store$1": 5240656,
+                "dev.jarbor.identity.SecurityConfiguration$RequestAuthentication.allowedWrite": 3912160,
+                "dev.jarbor.artifactmodel.Checksums.digest": 3803072,
+                "dev.jarbor.maven.MavenController.uniqueHeader": 2335952,
+                "dev.jarbor.identity.Access.activeRevision": 2260352,
+                "dev.jarbor.artifactmodel.MavenCoordinates.of": 2119152,
+                "dev.jarbor.artifactmodel.ArtifactPath.snapshot": 2083832,
+                "dev.jarbor.artifacts.Storage.file": 2051864,
+                "dev.jarbor.artifacts.ArtifactLinks.info": 1855592,
+                "dev.jarbor.artifactmodel.ArtifactPath.parent": 1599080,
+                "dev.jarbor.artifacts.Storage.publish": 1407912
+              },
+              "SocketRead.direct": {
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.guard": 22275458700,
+                "dev.jarbor.maven.MavenContent.deploy": 44999400,
+                "dev.jarbor.audit.internal.persistence.AuditPersistence.log": 2342200,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 2307500,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.exceedsQuota": 2226100
+              },
+              "orm.first": {
+                "org.hibernate.action.internal.BulkOperationCleanupAction.lambda$new$0": 7447608,
+                "org.hibernate.internal.util.StringHelper.replace": 6139144,
+                "org.hibernate.sql.results.jdbc.internal.JdbcValuesResultSetImpl.<init>": 6138664,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.lambda$new$0": 5144000,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.lambda$new$1": 5042280,
+                "org.hibernate.sql.exec.internal.JdbcParameterBindingsImpl.<init>": 4484144,
+                "org.hibernate.query.internal.QueryOptionsImpl.<init>": 4384208,
+                "org.hibernate.query.sqm.sql.BaseSqmToSqlAstConverter.<init>": 4213288
+              },
+              "orm.caller": {
+                "dev.jarbor.artifacts.internal.persistence.$Proxy200.publish": 46148544,
+                "dev.jarbor.repositories.internal.persistence.$Proxy198.quotaBytes": 17840368,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 17263152,
+                "dev.jarbor.audit.internal.persistence.$Proxy195.save": 13902408,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 11705880,
+                "dev.jarbor.repositories.internal.persistence.$Proxy198.lockExclusive": 11240432,
+                "dev.jarbor.identity.internal.persistence.$Proxy211.lockPublication": 11060920,
+                "dev.jarbor.artifacts.Storage$$SpringCGLIB$$0.upload": 8582104
+              }
+            }
+          }
+        ]
+      },
+      {
+        "version": "4.0.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735287545,
+            "endedAtMs": 1798735295463,
+            "elapsedMs": 7918.33,
+            "requestsPerSecond": 2069.12,
+            "n": 16384,
+            "p50Ms": 6.82,
+            "p95Ms": 15.43,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 6.82,
+                "p95Ms": 15.43
+              }
+            },
+            "resources": {
+              "samples": 79,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 7,
+              "waitingSamples": 11,
+              "heapUsedMaxMiB": 216.1,
+              "gcCount": 21,
+              "gcMs": 110,
+              "cpuSeconds": 45.312,
+              "cores": 5.81
+            },
+            "jfr": {
+              "count": {
+                "ThreadPark": 12296,
+                "ObjectAllocationSample": 4008,
+                "ExecutionSample": 739,
+                "NativeMethodSample": 695,
+                "SocketRead": 99,
+                "GarbageCollection": 20,
+                "FileRead": 4,
+                "JavaMonitorEnter": 1
+              },
+              "weight": {
+                "ThreadPark": 98694604500,
+                "ObjectAllocationSample": 2966095912,
+                "SocketRead": 675015900,
+                "GarbageCollection": 272025000,
+                "FileRead": 24439700,
+                "JavaMonitorEnter": 2049700,
+                "ExecutionSample": 739,
+                "NativeMethodSample": 695
+              },
+              "ExecutionSample.nearest": {
+                "org.springframework": 176,
+                "org.hibernate": 159,
+                "org.apache": 156,
+                "org.springframework.security": 76,
+                "app": 43,
+                "org.postgresql": 41,
+                "tools.jackson": 33,
+                "org.springframework.transaction": 19,
+                "other": 15,
+                "com.zaxxer": 13,
+                "org.springframework.aop": 7,
+                "org.springframework.data": 1
+              },
+              "ObjectAllocationSample.nearest": {
+                "org.postgresql": 614014112,
+                "org.springframework.security": 537063312,
+                "org.hibernate": 449702760,
+                "app": 408189576,
+                "org.apache": 324809064,
+                "org.springframework": 300856152,
+                "tools.jackson": 158858728,
+                "com.zaxxer": 117963712,
+                "org.springframework.transaction": 38172544,
+                "org.springframework.data": 8144584,
+                "other": 6218224,
+                "org.springframework.aop": 1906824
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.jarbor.maven.MavenContent.transfer": 474904992,
+                "dev.jarbor.maven.internal.persistence.RetrievalQueriesImpl.append": 433219352,
+                "dev.jarbor.identity.SecurityConfiguration$RequestAuthentication.doFilterInternal": 414403776,
+                "dev.jarbor.operations.Traffic.doFilterInternal": 386128704,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 331779920,
+                "dev.jarbor.maven.Retrievals.record": 267295952,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 213254968,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 189770872,
+                "other": 112011560,
+                "dev.jarbor.artifacts.Storage.file": 54896912,
+                "dev.jarbor.artifactmodel.ArtifactPath.validate": 21187392,
+                "dev.jarbor.identity.IdentityAccess.session": 12080432,
+                "dev.jarbor.repositories.RepoOptions.matches": 11292560,
+                "dev.jarbor.maven.Resolution.outcome": 8942096,
+                "dev.jarbor.maven.MavenController.lambda$deliver$1": 7510992,
+                "dev.jarbor.maven.MavenController.deliver": 7467088,
+                "dev.jarbor.repositories.Catalog.get": 5349056,
+                "dev.jarbor.repositories.internal.persistence.RepositoryRow.snapshot": 1779424,
+                "dev.jarbor.maven.Resolution.step": 1728520,
+                "dev.jarbor.artifacts.Storage$Item.hashes": 1636088,
+                "dev.jarbor.maven.MavenController.download": 1590296,
+                "dev.jarbor.identity.JarborAuthenticationProvider.authenticate": 1522768,
+                "dev.jarbor.maven.MavenTransfer.route": 1430856,
+                "dev.jarbor.operations.Traffic.record": 1289320,
+                "dev.jarbor.artifacts.Storage.find": 739472,
+                "dev.jarbor.identity.Access.activeRevision": 663320,
+                "dev.jarbor.artifacts.CachedResolver.choose": 508376,
+                "dev.jarbor.maven.Resolver.resolve": 458848,
+                "dev.jarbor.maven.Resolver.lookup": 368696,
+                "dev.jarbor.maven.MavenContent.download": 249952
+              },
+              "SocketRead.direct": {
+                "dev.jarbor.maven.Retrievals.record": 278392800,
+                "dev.jarbor.maven.internal.persistence.RetrievalQueriesImpl.append": 194871300,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 92542900,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 67216500,
+                "dev.jarbor.webhooks.WebhookDispatch.ready": 18897100,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 18026800,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactNative.rows": 5068500
+              },
+              "orm.first": {
+                "org.hibernate.query.internal.ParameterMetadataImpl.<init>": 54490840,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.<init>": 34616416,
+                "org.hibernate.action.internal.BulkOperationCleanupAction.lambda$new$0": 34572120,
+                "org.hibernate.sql.exec.internal.JdbcParameterBindingsImpl.<init>": 22840688,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.lambda$new$1": 20834928,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.createBinding": 19998264,
+                "org.hibernate.engine.internal.EntityEntryContext.<init>": 14009312,
+                "org.hibernate.query.sql.internal.SQLQueryParser.substituteBrackets": 13800048
+              },
+              "orm.caller": {
+                "dev.jarbor.maven.internal.persistence.RetrievalQueriesImpl.append": 242924712,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 79559688,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 62598880,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 46058376,
+                "dev.jarbor.maven.Retrievals.record": 18561104
+              }
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735295593,
+            "endedAtMs": 1798735300395,
+            "elapsedMs": 4802.28,
+            "requestsPerSecond": 426.46,
+            "n": 2048,
+            "p50Ms": 17.62,
+            "p95Ms": 28.52,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 17.62,
+                "p95Ms": 28.52
+              }
+            },
+            "resources": {
+              "samples": 48,
+              "maxGapMs": 116,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 222.4,
+              "gcCount": 5,
+              "gcMs": 7,
+              "cpuSeconds": 18.203,
+              "cores": 3.88
+            },
+            "jfr": {
+              "count": {
+                "ObjectAllocationSample": 2156,
+                "SocketRead": 2023,
+                "ThreadPark": 1468,
+                "NativeMethodSample": 399,
+                "ExecutionSample": 239,
+                "GarbageCollection": 5,
+                "FileWrite": 3
+              },
+              "weight": {
+                "ThreadPark": 51982507100,
+                "SocketRead": 20881488700,
+                "ObjectAllocationSample": 755691560,
+                "FileWrite": 30623200,
+                "GarbageCollection": 6832600,
+                "NativeMethodSample": 399,
+                "ExecutionSample": 239
+              },
+              "ExecutionSample.nearest": {
+                "org.hibernate": 72,
+                "org.springframework": 57,
+                "app": 19,
+                "org.postgresql": 18,
+                "org.apache": 16,
+                "org.springframework.aop": 12,
+                "org.springframework.security": 12,
+                "tools.jackson": 12,
+                "org.springframework.data": 10,
+                "other": 6,
+                "org.springframework.transaction": 3,
+                "com.zaxxer": 2
+              },
+              "ObjectAllocationSample.nearest": {
+                "org.postgresql": 213239728,
+                "org.hibernate": 161143104,
+                "app": 142216400,
+                "org.springframework": 84607968,
+                "org.springframework.security": 74942352,
+                "org.apache": 21884112,
+                "org.springframework.data": 20182240,
+                "org.springframework.transaction": 18015216,
+                "org.springframework.aop": 6951232,
+                "tools.jackson": 6903368,
+                "other": 2800744,
+                "com.zaxxer": 2722752
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.jarbor.artifacts.Storage.store": 106849280,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.publish": 77947552,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.exceedsQuota": 73944888,
+                "dev.jarbor.identity.SecurityConfiguration$RequestAuthentication.doFilterInternal": 71788680,
+                "dev.jarbor.repositories.Catalog.exceedsQuota": 56553208,
+                "dev.jarbor.operations.Traffic.doFilterInternal": 43391552,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 37883616,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.guard": 35623120,
+                "dev.jarbor.audit.internal.persistence.AuditPersistence.log": 33743608,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 32049312,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 30798000,
+                "dev.jarbor.artifacts.internal.persistence.TrashPersistence.reservation": 29677928,
+                "other": 20098784,
+                "dev.jarbor.webhooks.Webhooks.subscribers": 18475128,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.lockPublication": 13967888,
+                "dev.jarbor.maven.MavenContent.deploy": 13832280,
+                "dev.jarbor.artifacts.Storage.lambda$store$1": 8384760,
+                "dev.jarbor.artifactmodel.Checksums.digest": 6253784,
+                "dev.jarbor.artifacts.Storage.publish": 5776192,
+                "dev.jarbor.artifacts.ArtifactLinks.root": 5277160,
+                "dev.jarbor.identity.SecurityConfiguration$RequestAuthentication.allowedWrite": 4032696,
+                "dev.jarbor.maven.MavenController.uniqueHeader": 3884688,
+                "dev.jarbor.repositories.Catalog.guard": 3516424,
+                "dev.jarbor.artifacts.ArtifactLinks.info": 3333920,
+                "dev.jarbor.identity.IdentityAccess.lockForPublication": 3194056,
+                "dev.jarbor.artifactmodel.ArtifactPath.validate": 2369512,
+                "dev.jarbor.identity.Access.sameOrigin": 1914216,
+                "dev.jarbor.artifacts.Storage.file": 1738696,
+                "dev.jarbor.repositories.Catalog.log": 1248728,
+                "dev.jarbor.operations.Monitoring.evaluate": 1108656
+              },
+              "SocketRead.direct": {
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.guard": 20862838300,
+                "dev.jarbor.audit.internal.persistence.AuditPersistence.log": 8449600,
+                "dev.jarbor.maven.MavenContent.deploy": 6488500,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.publish": 3712300
+              },
+              "orm.first": {
+                "org.hibernate.query.sqm.internal.DomainParameterXref.<init>": 10253016,
+                "org.hibernate.internal.util.StringHelper.replace": 8875416,
+                "org.hibernate.query.internal.QueryParameterBindingsImpl.lambda$new$1": 5609560,
+                "org.hibernate.sql.ast.spi.AbstractSqlAstTranslator.appendSql": 5492720,
+                "org.hibernate.metamodel.mapping.SqlTypedMapping.toSize": 5240744,
+                "org.hibernate.sql.exec.internal.JdbcParameterBindingsImpl.<init>": 4924872,
+                "org.hibernate.internal.util.collections.CollectionHelper.mapOfSize": 4563776,
+                "org.hibernate.query.spi.AbstractCommonQueryContract.<init>": 4017000
+              },
+              "orm.caller": {
+                "dev.jarbor.artifacts.internal.persistence.$Proxy200.publish": 65723472,
+                "dev.jarbor.identity.internal.persistence.IdentityPersistence.account": 18315008,
+                "dev.jarbor.repositories.internal.persistence.$Proxy198.quotaBytes": 16814664,
+                "dev.jarbor.repositories.internal.persistence.RepositoryPersistence.get": 10786264,
+                "dev.jarbor.repositories.internal.persistence.$Proxy198.lockExclusive": 10511392,
+                "dev.jarbor.artifacts.internal.persistence.ArtifactPersistence.find": 9037016,
+                "dev.jarbor.audit.internal.persistence.$Proxy195.save": 8461312,
+                "dev.jarbor.webhooks.Webhooks.subscribers": 5955432
+              }
+            }
+          }
+        ]
+      },
+      {
+        "version": "3.9.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735310320,
+            "endedAtMs": 1798735315852,
+            "elapsedMs": 5532.16,
+            "requestsPerSecond": 2961.59,
+            "n": 16384,
+            "p50Ms": 4.88,
+            "p95Ms": 10.05,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 4.88,
+                "p95Ms": 10.05
+              }
+            },
+            "resources": {
+              "samples": 55,
+              "maxGapMs": 113,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 5,
+              "waitingSamples": 3,
+              "heapUsedMaxMiB": 165.2,
+              "gcCount": 12,
+              "gcMs": 57,
+              "cpuSeconds": 22.016,
+              "cores": 4.08
+            },
+            "jfr": {
+              "count": {
+                "ThreadPark": 9892,
+                "ObjectAllocationSample": 2765,
+                "NativeMethodSample": 435,
+                "ExecutionSample": 144,
+                "SocketRead": 72,
+                "GarbageCollection": 12,
+                "FileRead": 8
+              },
+              "weight": {
+                "ThreadPark": 82526387000,
+                "ObjectAllocationSample": 1828579136,
+                "SocketRead": 332582000,
+                "GarbageCollection": 57133900,
+                "FileRead": 38930600,
+                "NativeMethodSample": 435,
+                "ExecutionSample": 144
+              },
+              "ExecutionSample.nearest": {
+                "org.apache": 42,
+                "org.springframework": 40,
+                "com.fasterxml": 31,
+                "app": 13,
+                "org.postgresql": 8,
+                "other": 7,
+                "org.springframework.aop": 2,
+                "org.springframework.transaction": 1
+              },
+              "ObjectAllocationSample.nearest": {
+                "org.postgresql": 532850448,
+                "app": 509752552,
+                "com.fasterxml": 345652248,
+                "org.springframework": 238689624,
+                "org.apache": 172938744,
+                "com.zaxxer": 23753720,
+                "other": 4274920,
+                "org.springframework.aop": 474496,
+                "org.springframework.transaction": 192384
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.depot.Retrievals.record": 367444640,
+                "dev.depot.MavenController.deliver": 331325344,
+                "dev.depot.Access.doFilterInternal": 285291792,
+                "dev.depot.Accounts.lookup": 145544480,
+                "dev.depot.Catalog.get": 131763336,
+                "dev.depot.Catalog.row": 126411624,
+                "dev.depot.Storage.lookup": 115437016,
+                "dev.depot.Catalog.safePath": 107925008,
+                "other": 48987824,
+                "dev.depot.Traffic.doFilterInternal": 35368520,
+                "dev.depot.MavenController.download": 35244288,
+                "dev.depot.Storage.row": 26007592,
+                "dev.depot.Storage.file": 21465432,
+                "dev.depot.Traffic.shouldNotFilter": 13199032,
+                "dev.depot.MavenController.base": 7849184,
+                "dev.depot.RepoOptions.matches": 5816840,
+                "dev.depot.MavenController.lambda$deliver$0": 5157520,
+                "dev.depot.Resolution.outcome": 4213664,
+                "dev.depot.Resolution.step": 4159256,
+                "dev.depot.Storage$Item.hashes": 2127184,
+                "dev.depot.Traffic.record": 1944344,
+                "dev.depot.Accounts.lambda$lookup$2": 1270096,
+                "dev.depot.RepoOptions.parse": 834544,
+                "dev.depot.Resolver.lookup": 730968,
+                "dev.depot.Resolver.choose": 587912,
+                "dev.depot.Traffic.route": 442776,
+                "dev.depot.RepoOptions.groups": 390496,
+                "dev.depot.Accounts$Account.identity": 254984,
+                "dev.depot.Resolver.resolve": 254696,
+                "dev.depot.MavenController.sidecar": 247648
+              },
+              "SocketRead.direct": {
+                "dev.depot.Accounts.lookup": 154296400,
+                "dev.depot.Catalog.get": 108185400,
+                "dev.depot.Retrievals.record": 70100200
+              }
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735315981,
+            "endedAtMs": 1798735318782,
+            "elapsedMs": 2801.23,
+            "requestsPerSecond": 731.11,
+            "n": 2048,
+            "p50Ms": 11,
+            "p95Ms": 13.27,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 11,
+                "p95Ms": 13.27
+              }
+            },
+            "resources": {
+              "samples": 28,
+              "maxGapMs": 110,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 170.3,
+              "gcCount": 3,
+              "gcMs": 8,
+              "cpuSeconds": 10.5,
+              "cores": 3.89
+            },
+            "jfr": {
+              "count": {
+                "SocketRead": 1985,
+                "ObjectAllocationSample": 1281,
+                "ThreadPark": 741,
+                "NativeMethodSample": 215,
+                "ExecutionSample": 48,
+                "GarbageCollection": 3
+              },
+              "weight": {
+                "ThreadPark": 27111564700,
+                "SocketRead": 9202082400,
+                "ObjectAllocationSample": 436100744,
+                "GarbageCollection": 7612800,
+                "NativeMethodSample": 215,
+                "ExecutionSample": 48
+              },
+              "ExecutionSample.nearest": {
+                "org.springframework": 19,
+                "org.apache": 9,
+                "app": 7,
+                "com.fasterxml": 5,
+                "org.postgresql": 5,
+                "other": 2,
+                "com.zaxxer": 1
+              },
+              "ObjectAllocationSample.nearest": {
+                "app": 142232912,
+                "org.postgresql": 122888608,
+                "com.fasterxml": 75880384,
+                "org.apache": 42975048,
+                "org.springframework": 42493688,
+                "com.zaxxer": 4209544,
+                "org.springframework.transaction": 3085656,
+                "other": 2135320,
+                "org.springframework.aop": 193720
+              },
+              "ObjectAllocationSample.direct": {
+                "dev.depot.Access.doFilterInternal": 81641576,
+                "dev.depot.Storage.store": 76517960,
+                "dev.depot.MavenCoordinates.json": 34529240,
+                "dev.depot.Catalog.row": 21913216,
+                "dev.depot.Catalog.safePath": 21224328,
+                "dev.depot.Storage.checkQuota": 20955400,
+                "dev.depot.Accounts.lookup": 20319064,
+                "dev.depot.Storage.upload": 18090856,
+                "dev.depot.Catalog.get": 15645728,
+                "dev.depot.Catalog.guard": 14295688,
+                "dev.depot.Storage.lookup": 14069616,
+                "other": 13700936,
+                "dev.depot.Storage.checkReservation": 11861816,
+                "dev.depot.Traffic.doFilterInternal": 9834104,
+                "dev.depot.MavenController.deploy": 7029160,
+                "dev.depot.Webhooks.deployed": 6577840,
+                "dev.depot.Versions.name": 6542840,
+                "dev.depot.Storage.hash": 5844248,
+                "dev.depot.MavenController.info": 4893616,
+                "dev.depot.Storage.lambda$store$1": 4649600,
+                "dev.depot.Access$User.refresh": 4378752,
+                "dev.depot.MavenController.uniqueHeader": 3778816,
+                "dev.depot.MavenController.root": 3132080,
+                "dev.depot.Storage.snapshot": 3095432,
+                "dev.depot.Catalog.log": 2163576,
+                "dev.depot.Storage.publish": 1926752,
+                "dev.depot.Traffic.record": 1908720,
+                "dev.depot.Storage.file": 1358312,
+                "dev.depot.MavenCoordinates.of": 1093072,
+                "dev.depot.Traffic.shouldNotFilter": 835272
+              },
+              "SocketRead.direct": {
+                "dev.depot.Catalog.guard": 9192640300,
+                "dev.depot.MavenController.deploy": 5223200,
+                "dev.depot.Storage.checkReservation": 2143600,
+                "dev.depot.Storage.upload": 2075300
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "db": [
+      {
+        "version": "3.9.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735376042,
+            "endedAtMs": 1798735381727,
+            "elapsedMs": 5684.66,
+            "requestsPerSecond": 2882.14,
+            "n": 16384,
+            "p50Ms": 5.06,
+            "p95Ms": 10.31,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 5.06,
+                "p95Ms": 10.31
+              }
+            },
+            "resources": {
+              "samples": 57,
+              "maxGapMs": 116,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 4,
+              "waitingSamples": 4,
+              "heapUsedMaxMiB": 162.9,
+              "gcCount": 12,
+              "gcMs": 54,
+              "cpuSeconds": 23.016,
+              "cores": 4.11
+            },
+            "postgres": {
+              "elapsedMs": 5713.1441,
+              "polls": 208,
+              "totals": {
+                "calls": 65554.0,
+                "plans": 18.0,
+                "execMs": 2821.760600000009,
+                "planMs": 9.6224,
+                "rows": 49155.0,
+                "hits": 398598.0,
+                "reads": 0.0,
+                "dirty": 1841.0,
+                "written": 1840.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 51.316900000000004,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 20300840.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 50,
+                "IO.DataFileExtend": 3,
+                "IO.WalWrite": 32,
+                "LWLock.BufferContent": 24,
+                "LWLock.WALWrite": 115,
+                "Lock.extend": 1,
+                "activeNoWait": 79
+              },
+              "label": "get",
+              "readyMs": 1798735376026,
+              "stopMs": 1798735381733,
+              "savedMs": 1798735381773,
+              "focus": {
+                "id": "-5175529667739972904",
+                "shape": "with ? as ( insert into retrievals ( ? , ? , actor , ? , ? , repo , ? , path , ? , status , ?list , sha256 , ? , ? , ? ) values ( ?list ? ? ? , ? ? ? ? ) returning id ) delete from retrievals where id = ( select id - ? from ? )",
+                "calls": 16384.0,
+                "plans": 0.0,
+                "execMs": 1984.316200000006,
+                "planMs": 0.0,
+                "rows": 0.0,
+                "hits": 283138.0,
+                "reads": 0.0,
+                "dirty": 1841.0,
+                "written": 1840.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 51.316900000000004,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 20300840.0
+              },
+              "focusSamples": {
+                "Client.ClientRead": 10,
+                "IO.DataFileExtend": 3,
+                "IO.WalWrite": 32,
+                "LWLock.BufferContent": 24,
+                "LWLock.WALWrite": 115,
+                "Lock.extend": 1,
+                "activeNoWait": 60
+              },
+              "frequent": [
+                {
+                  "shape": "with ? as ( insert into retrievals ( ? , ? , actor , ? , ? , repo , ? , path , ? , status , ?list , sha256 , ? , ? , ? ) values ( ?list ? ? ? , ? ? ? ? ) returning id ) delete from retrievals where id = ( select id - ? from ? )",
+                  "calls": 16384.0,
+                  "execMs": 1984.316200000006,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select * , ? as ? , ? as ? from repos where key = ?",
+                  "calls": 16384.0,
+                  "execMs": 412.49849999999947,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ? , ? , ? , created , ? , ? as ? from artifacts where repo = ? and path = ?",
+                  "calls": 16384.0,
+                  "execMs": 221.6384000000015,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? from accounts where revision = ?",
+                  "calls": 16384.0,
+                  "execMs": 202.8657000000025,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735382258,
+            "endedAtMs": 1798735385777,
+            "elapsedMs": 3519.56,
+            "requestsPerSecond": 581.89,
+            "n": 2048,
+            "p50Ms": 12.86,
+            "p95Ms": 20.18,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 12.86,
+                "p95Ms": 20.18
+              }
+            },
+            "resources": {
+              "samples": 35,
+              "maxGapMs": 113,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 172.2,
+              "gcCount": 3,
+              "gcMs": 9,
+              "cpuSeconds": 12.641,
+              "cores": 3.72
+            },
+            "postgres": {
+              "elapsedMs": 3680.0457,
+              "polls": 133,
+              "totals": {
+                "calls": 28685.0,
+                "plans": 19.0,
+                "execMs": 12530.453600000004,
+                "planMs": 4.666100000000002,
+                "rows": 20483.0,
+                "hits": 140098.0,
+                "reads": 332.0,
+                "dirty": 773.0,
+                "written": 440.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 8.405000000000006,
+                "writeMs": 36.50690000000001,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 8316483.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 20,
+                "IO.DataFileExtend": 2,
+                "IO.WalWrite": 7,
+                "Lock.transactionid": 124,
+                "Lock.tuple": 279,
+                "activeNoWait": 71
+              },
+              "label": "put",
+              "readyMs": 1798735382128,
+              "stopMs": 1798735385780,
+              "savedMs": 1798735385862,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 2048.0,
+                "plans": 1.0,
+                "execMs": 11389.775700000007,
+                "planMs": 0.040300000000000225,
+                "rows": 2048.0,
+                "hits": 4096.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 110592.0
+              },
+              "focusSamples": {
+                "Client.ClientRead": 2,
+                "Lock.transactionid": 124,
+                "Lock.tuple": 279,
+                "activeNoWait": 2
+              },
+              "frequent": [
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 2048.0,
+                  "execMs": 11389.775700000007,
+                  "planMs": 0.040300000000000225
+                },
+                {
+                  "shape": "insert into artifacts ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ? ? ? ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when artifacts . sha256 = sha256 and artifacts . ? <> ? then artifacts . ? end , usage_edges = case when artifacts . sha256 = sha256 then artifacts . usage_edges end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ? ? ? end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ( ) end , ? = ? , created = ? ( ) where ? or artifacts . sha256 = sha256",
+                  "calls": 2048.0,
+                  "execMs": 686.4154999999998,
+                  "planMs": 0.0264000000000002
+                },
+                {
+                  "shape": "insert into events ( actor , action , repo , path ) values ( ?list )",
+                  "calls": 2048.0,
+                  "execMs": 111.11420000000012,
+                  "planMs": 0.009199999999999986
+                },
+                {
+                  "shape": "select id from webhooks where enabled and repo = ? and not exists ( select ? from artifacts where repo = ? and path = ? and sha256 = ? ) order by id for share",
+                  "calls": 2048.0,
+                  "execMs": 66.8592999999999,
+                  "planMs": 0.13240000000000052
+                },
+                {
+                  "shape": "select * , ? as ? , ? as ? from repos where key = ?",
+                  "calls": 2048.0,
+                  "execMs": 56.69429999999886,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? from accounts where revision = ?",
+                  "calls": 4096.0,
+                  "execMs": 54.13769999999889,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from repos ? where key = ? and ? > ? and ( select coalesce ( sum ( size ) , ? ) from artifacts where repo = key and path <> ? ) + ? > ? )",
+                  "calls": 4096.0,
+                  "execMs": 43.00729999999976,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? )",
+                  "calls": 2048.0,
+                  "execMs": 39.43759999999988,
+                  "planMs": 0.1294000000000004
+                },
+                {
+                  "shape": "lock table accounts in share ?",
+                  "calls": 2048.0,
+                  "execMs": 36.36309999999993,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ? , ? , ? , created , ? , ? as ? from artifacts where repo = ? and path = ?",
+                  "calls": 2048.0,
+                  "execMs": 28.083199999999522,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from purged_paths where repo = ? and path = ? and ? <> ? )",
+                  "calls": 2048.0,
+                  "execMs": 16.54460000000003,
+                  "planMs": 0.04490000000000016
+                },
+                {
+                  "shape": "begin",
+                  "calls": 2048.0,
+                  "execMs": 1.711099999999959,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "version": "4.0.0",
+        "verifiedFiles": 2330,
+        "phases": [
+          {
+            "round": 1,
+            "name": "hot",
+            "workers": 16,
+            "startedAtMs": 1798735404977,
+            "endedAtMs": 1798735413147,
+            "elapsedMs": 8169.79,
+            "requestsPerSecond": 2005.44,
+            "n": 16384,
+            "p50Ms": 7.02,
+            "p95Ms": 15.95,
+            "byOperation": {
+              "get64": {
+                "n": 16384,
+                "p50Ms": 7.02,
+                "p95Ms": 15.95
+              }
+            },
+            "resources": {
+              "samples": 82,
+              "maxGapMs": 121,
+              "sparse": false,
+              "activeMax": 10,
+              "waitingMax": 6,
+              "waitingSamples": 6,
+              "heapUsedMaxMiB": 223.3,
+              "gcCount": 24,
+              "gcMs": 134,
+              "cpuSeconds": 45.797,
+              "cores": 5.65
+            },
+            "postgres": {
+              "elapsedMs": 8219.7664,
+              "polls": 296,
+              "totals": {
+                "calls": 81945.0,
+                "plans": 21.0,
+                "execMs": 4134.146099999991,
+                "planMs": 10.7884,
+                "rows": 49157.0,
+                "hits": 397633.0,
+                "reads": 0.0,
+                "dirty": 1807.0,
+                "written": 1806.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 76.34969999999994,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 20299580.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 103,
+                "IO.DataFileExtend": 1,
+                "IO.WalWrite": 34,
+                "LWLock.BufferContent": 42,
+                "LWLock.WALWrite": 136,
+                "LWLock.XidGen": 3,
+                "Lock.extend": 3,
+                "activeNoWait": 162
+              },
+              "label": "get",
+              "readyMs": 1798735404968,
+              "stopMs": 1798735413178,
+              "savedMs": 1798735413214,
+              "focus": {
+                "id": "-5175529667739972904",
+                "shape": "with ? as ( insert into retrievals ( ? , ? , actor , ? , ? , repo , ? , path , ? , status , ?list , sha256 , ? , ? , ? ) values ( ?list , cast ( ? as ? ) , cast ( ? as ? ) ) returning id ) delete from retrievals where id = ( select id - ? from ? )",
+                "calls": 16384.0,
+                "plans": 0.0,
+                "execMs": 3039.3310999999976,
+                "planMs": 0.0,
+                "rows": 0.0,
+                "hits": 282431.0,
+                "reads": 0.0,
+                "dirty": 1807.0,
+                "written": 1806.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 76.34969999999994,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 20299580.0
+              },
+              "focusSamples": {
+                "Client.ClientRead": 27,
+                "IO.DataFileExtend": 1,
+                "LWLock.BufferContent": 42,
+                "LWLock.XidGen": 3,
+                "Lock.extend": 3,
+                "activeNoWait": 91
+              },
+              "frequent": [
+                {
+                  "shape": "with ? as ( insert into retrievals ( ? , ? , actor , ? , ? , repo , ? , path , ? , status , ?list , sha256 , ? , ? , ? ) values ( ?list , cast ( ? as ? ) , cast ( ? as ? ) ) returning id ) delete from retrievals where id = ( select id - ? from ? )",
+                  "calls": 16384.0,
+                  "execMs": 3039.3310999999976,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key , ?list . enabled , revision , settings , ? , ? from repos ? where key = ?",
+                  "calls": 16384.0,
+                  "execMs": 500.0374000000004,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ?list . created , ? , ? from artifacts ? where repo = ? and path = ?",
+                  "calls": 16384.0,
+                  "execMs": 291.3887999999963,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? , revision from accounts ? where revision = ?",
+                  "calls": 16384.0,
+                  "execMs": 286.3129999999975,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 16384.0,
+                  "execMs": 16.641399999999024,
+                  "planMs": 0.0
+                }
+              ]
+            },
+            "hibernate": {
+              "phase": "get-end",
+              "epochMs": 1798735413157,
+              "elapsedMs": 8704,
+              "statements": 65562,
+              "queries": 49178,
+              "entityLoads": 0,
+              "entityFetches": 0,
+              "flushes": 0,
+              "sessions": 65562,
+              "transactions": 16384,
+              "planHits": 98352,
+              "planMisses": 0,
+              "byEntity": []
+            }
+          },
+          {
+            "round": 1,
+            "name": "put",
+            "workers": 8,
+            "startedAtMs": 1798735413918,
+            "endedAtMs": 1798735418786,
+            "elapsedMs": 4867.81,
+            "requestsPerSecond": 420.72,
+            "n": 2048,
+            "p50Ms": 17.99,
+            "p95Ms": 28.49,
+            "byOperation": {
+              "put": {
+                "n": 2048,
+                "p50Ms": 17.99,
+                "p95Ms": 28.49
+              }
+            },
+            "resources": {
+              "samples": 49,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 221.0,
+              "gcCount": 7,
+              "gcMs": 17,
+              "cpuSeconds": 19.797,
+              "cores": 4.12
+            },
+            "postgres": {
+              "elapsedMs": 5044.9203,
+              "polls": 184,
+              "totals": {
+                "calls": 32802.0,
+                "plans": 72.0,
+                "execMs": 21411.353300000002,
+                "planMs": 7.953200000000009,
+                "rows": 18440.0,
+                "hits": 129975.0,
+                "reads": 338.0,
+                "dirty": 780.0,
+                "written": 445.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 8.632900000000005,
+                "writeMs": 25.372600000000027,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 8332472.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 14,
+                "IO.DataFileExtend": 2,
+                "IO.WalWrite": 9,
+                "Lock.transactionid": 175,
+                "Lock.tuple": 569,
+                "activeNoWait": 60
+              },
+              "label": "put",
+              "readyMs": 1798735413772,
+              "stopMs": 1798735418808,
+              "savedMs": 1798735418843,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 2048.0,
+                "plans": 9.0,
+                "execMs": 20375.0095,
+                "planMs": 0.7953999999999999,
+                "rows": 2048.0,
+                "hits": 4096.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 110592.0
+              },
+              "focusSamples": {
+                "Client.ClientRead": 2,
+                "Lock.transactionid": 175,
+                "Lock.tuple": 569,
+                "activeNoWait": 3
+              },
+              "frequent": [
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 2048.0,
+                  "execMs": 20375.0095,
+                  "planMs": 0.7953999999999999
+                },
+                {
+                  "shape": "insert into artifacts as ? ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when sha256 = sha256 and ? <> ? then ? end , usage_edges = case when sha256 = sha256 then usage_edges end , ? = case when sha256 = sha256 then ? else ? end , ? = case when sha256 = sha256 then ? else ? end , ? = ? , created = created where ? = ? or sha256 = sha256",
+                  "calls": 2048.0,
+                  "execMs": 618.7811999999999,
+                  "planMs": 0.40359999999999907
+                },
+                {
+                  "shape": "insert into events ( action , actor , path , repo ) values ( ?list ) returning *",
+                  "calls": 2048.0,
+                  "execMs": 103.3880000000002,
+                  "planMs": 0.1994999999999998
+                },
+                {
+                  "shape": "select ? from repos ? where key = ?",
+                  "calls": 4096.0,
+                  "execMs": 62.585700000000045,
+                  "planMs": 0.4529000000000014
+                },
+                {
+                  "shape": "select ? , ? , revision from accounts ? where revision = ?",
+                  "calls": 4096.0,
+                  "execMs": 55.51689999999917,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? ) , exists ( select ? from purged_paths ? where repo = ? and path = ? and ? <> ? )",
+                  "calls": 2048.0,
+                  "execMs": 48.248100000000015,
+                  "planMs": 2.027400000000007
+                },
+                {
+                  "shape": "select key , ?list . enabled , revision , settings , ? , ? from repos ? where key = ?",
+                  "calls": 2048.0,
+                  "execMs": 47.32510000000025,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select id from webhooks ? where enabled and repo = ? order by id for share ? ?",
+                  "calls": 2048.0,
+                  "execMs": 40.285199999999854,
+                  "planMs": 0.5700000000000003
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ?list . created , ? , ? from artifacts ? where repo = ? and path = ?",
+                  "calls": 2048.0,
+                  "execMs": 28.30089999999916,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin ? only",
+                  "calls": 2049.0,
+                  "execMs": 8.285099999999975,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 2049.0,
+                  "execMs": 8.05809999999999,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "? ? ? ?",
+                  "calls": 2049.0,
+                  "execMs": 7.3490999999999875,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 2049.0,
+                  "execMs": 5.876900000000032,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 2049.0,
+                  "execMs": 1.3057999999986833,
+                  "planMs": 0.0
+                }
+              ]
+            },
+            "hibernate": {
+              "phase": "put-end",
+              "epochMs": 1798735418787,
+              "elapsedMs": 5546,
+              "statements": 24601,
+              "queries": 18455,
+              "entityLoads": 1,
+              "entityFetches": 0,
+              "flushes": 2049,
+              "sessions": 10257,
+              "transactions": 4098,
+              "planHits": 36902,
+              "planMisses": 8,
+              "byEntity": [
+                {
+                  "entity": "dev.jarbor.operations.internal.persistence.MonitorPolicyEntity",
+                  "loads": 1,
+                  "fetches": 0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "locks": [
+      {
+        "version": "3.9.0",
+        "verifiedFiles": 4634,
+        "phases": [
+          {
+            "round": 1,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735496725,
+            "endedAtMs": 1798735498374,
+            "elapsedMs": 1648.88,
+            "requestsPerSecond": 621.03,
+            "n": 1024,
+            "p50Ms": 12.77,
+            "p95Ms": 16.03,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 12.77,
+                "p95Ms": 16.03
+              }
+            },
+            "resources": {
+              "samples": 16,
+              "maxGapMs": 109,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 155.0,
+              "gcCount": 1,
+              "gcMs": 8,
+              "cpuSeconds": 7.938,
+              "cores": 5.3
+            }
+          },
+          {
+            "round": 2,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735498634,
+            "endedAtMs": 1798735499904,
+            "elapsedMs": 1270.14,
+            "requestsPerSecond": 806.21,
+            "n": 1024,
+            "p50Ms": 9.55,
+            "p95Ms": 13.32,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 9.55,
+                "p95Ms": 13.32
+              }
+            },
+            "resources": {
+              "samples": 13,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 155.8,
+              "gcCount": 1,
+              "gcMs": 4,
+              "cpuSeconds": 5.828,
+              "cores": 4.86
+            }
+          },
+          {
+            "round": 3,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735500149,
+            "endedAtMs": 1798735501486,
+            "elapsedMs": 1337.02,
+            "requestsPerSecond": 765.88,
+            "n": 1024,
+            "p50Ms": 9.48,
+            "p95Ms": 12.57,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 9.48,
+                "p95Ms": 12.57
+              }
+            },
+            "resources": {
+              "samples": 13,
+              "maxGapMs": 114,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 160.8,
+              "gcCount": 2,
+              "gcMs": 8,
+              "cpuSeconds": 5.281,
+              "cores": 4.4
+            }
+          },
+          {
+            "round": 4,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735501714,
+            "endedAtMs": 1798735503022,
+            "elapsedMs": 1307.48,
+            "requestsPerSecond": 783.19,
+            "n": 1024,
+            "p50Ms": 10.08,
+            "p95Ms": 12.88,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 10.08,
+                "p95Ms": 12.88
+              }
+            },
+            "resources": {
+              "samples": 13,
+              "maxGapMs": 109,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 161.8,
+              "gcCount": 1,
+              "gcMs": 4,
+              "cpuSeconds": 4.688,
+              "cores": 3.9
+            }
+          }
+        ]
+      },
+      {
+        "version": "4.0.0",
+        "verifiedFiles": 4634,
+        "phases": [
+          {
+            "round": 1,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735516395,
+            "endedAtMs": 1798735519155,
+            "elapsedMs": 2759.98,
+            "requestsPerSecond": 371.02,
+            "n": 1024,
+            "p50Ms": 20.94,
+            "p95Ms": 28.03,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 20.94,
+                "p95Ms": 28.03
+              }
+            },
+            "resources": {
+              "samples": 28,
+              "maxGapMs": 114,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 210.3,
+              "gcCount": 3,
+              "gcMs": 15,
+              "cpuSeconds": 13.156,
+              "cores": 4.87
+            }
+          },
+          {
+            "round": 2,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735519470,
+            "endedAtMs": 1798735520996,
+            "elapsedMs": 1525.79,
+            "requestsPerSecond": 671.13,
+            "n": 1024,
+            "p50Ms": 11.68,
+            "p95Ms": 14.6,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 11.68,
+                "p95Ms": 14.6
+              }
+            },
+            "resources": {
+              "samples": 15,
+              "maxGapMs": 116,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 209.3,
+              "gcCount": 3,
+              "gcMs": 13,
+              "cpuSeconds": 8.938,
+              "cores": 6.38
+            }
+          },
+          {
+            "round": 3,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735521296,
+            "endedAtMs": 1798735522907,
+            "elapsedMs": 1611.57,
+            "requestsPerSecond": 635.41,
+            "n": 1024,
+            "p50Ms": 11.71,
+            "p95Ms": 16.68,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 11.71,
+                "p95Ms": 16.68
+              }
+            },
+            "resources": {
+              "samples": 16,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 200.3,
+              "gcCount": 6,
+              "gcMs": 26,
+              "cpuSeconds": 8.297,
+              "cores": 5.52
+            }
+          },
+          {
+            "round": 4,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735523260,
+            "endedAtMs": 1798735525064,
+            "elapsedMs": 1804.57,
+            "requestsPerSecond": 567.45,
+            "n": 1024,
+            "p50Ms": 13.63,
+            "p95Ms": 18,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 13.63,
+                "p95Ms": 18
+              }
+            },
+            "resources": {
+              "samples": 18,
+              "maxGapMs": 113,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 207.9,
+              "gcCount": 2,
+              "gcMs": 11,
+              "cpuSeconds": 7.078,
+              "cores": 4.17
+            }
+          }
+        ]
+      }
+    ],
+    "locks-db": [
+      {
+        "version": "3.9.0",
+        "verifiedFiles": 4634,
+        "phases": [
+          {
+            "round": 1,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735758745,
+            "endedAtMs": 1798735760438,
+            "elapsedMs": 1693.46,
+            "requestsPerSecond": 604.68,
+            "n": 1024,
+            "p50Ms": 13.03,
+            "p95Ms": 17.07,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 13.03,
+                "p95Ms": 17.07
+              }
+            },
+            "resources": {
+              "samples": 17,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 6,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 157.9,
+              "gcCount": 1,
+              "gcMs": 6,
+              "cpuSeconds": 8.766,
+              "cores": 5.51
+            },
+            "postgres": {
+              "elapsedMs": 1796.3641,
+              "polls": 65,
+              "totals": {
+                "calls": 14339.0,
+                "plans": 21.0,
+                "execMs": 5475.681699999995,
+                "planMs": 3.791299999999998,
+                "rows": 10240.0,
+                "hits": 70171.0,
+                "reads": 167.0,
+                "dirty": 392.0,
+                "written": 224.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 4.106599999999999,
+                "writeMs": 10.555500000000006,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4211713.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 8,
+                "IO.DataFileExtend": 1,
+                "IO.WalWrite": 3,
+                "Lock.transactionid": 58,
+                "Lock.tuple": 116,
+                "activeNoWait": 30
+              },
+              "label": "arm0",
+              "readyMs": 1798735758666,
+              "stopMs": 1798735760439,
+              "savedMs": 1798735760501,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 3.0,
+                "execMs": 4945.375999999996,
+                "planMs": 0.18009999999999993,
+                "rows": 1024.0,
+                "hits": 2048.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {
+                "Lock.transactionid": 58,
+                "Lock.tuple": 116,
+                "activeNoWait": 4
+              },
+              "frequent": [
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 4945.375999999996,
+                  "planMs": 0.18009999999999993
+                },
+                {
+                  "shape": "insert into artifacts ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ? ? ? ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when artifacts . sha256 = sha256 and artifacts . ? <> ? then artifacts . ? end , usage_edges = case when artifacts . sha256 = sha256 then artifacts . usage_edges end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ? ? ? end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ( ) end , ? = ? , created = ? ( ) where ? or artifacts . sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 316.04189999999994,
+                  "planMs": 0.11309999999999976
+                },
+                {
+                  "shape": "insert into events ( actor , action , repo , path ) values ( ?list )",
+                  "calls": 1024.0,
+                  "execMs": 51.632500000000014,
+                  "planMs": 0.0344000000000001
+                },
+                {
+                  "shape": "select id from webhooks where enabled and repo = ? and not exists ( select ? from artifacts where repo = ? and path = ? and sha256 = ? ) order by id for share",
+                  "calls": 1024.0,
+                  "execMs": 30.605699999999974,
+                  "planMs": 0.5128999999999984
+                },
+                {
+                  "shape": "select * , ? as ? , ? as ? from repos where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 27.002500000000012,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? from accounts where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 26.895899999999934,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from repos ? where key = ? and ? > ? and ( select coalesce ( sum ( size ) , ? ) from artifacts where repo = key and path <> ? ) + ? > ? )",
+                  "calls": 2048.0,
+                  "execMs": 19.36229999999995,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? )",
+                  "calls": 1024.0,
+                  "execMs": 18.71420000000001,
+                  "planMs": 0.5230999999999995
+                },
+                {
+                  "shape": "lock table accounts in share ?",
+                  "calls": 1024.0,
+                  "execMs": 17.891999999999992,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ? , ? , ? , created , ? , ? as ? from artifacts where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 13.678099999999977,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from purged_paths where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 7.558899999999996,
+                  "planMs": 0.1828000000000003
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.8407999999999987,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "round": 2,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735761140,
+            "endedAtMs": 1798735762473,
+            "elapsedMs": 1332.75,
+            "requestsPerSecond": 768.33,
+            "n": 1024,
+            "p50Ms": 10.2,
+            "p95Ms": 13.17,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 10.2,
+                "p95Ms": 13.17
+              }
+            },
+            "resources": {
+              "samples": 13,
+              "maxGapMs": 109,
+              "sparse": false,
+              "activeMax": 4,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 160.0,
+              "gcCount": 1,
+              "gcMs": 3,
+              "cpuSeconds": 6.109,
+              "cores": 5.13
+            },
+            "postgres": {
+              "elapsedMs": 1431.7758,
+              "polls": 52,
+              "totals": {
+                "calls": 14339.0,
+                "plans": 3.0,
+                "execMs": 531.1664000000048,
+                "planMs": 1.9379000000000004,
+                "rows": 10240.0,
+                "hits": 70217.0,
+                "reads": 204.0,
+                "dirty": 431.0,
+                "written": 225.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 4.98750000000001,
+                "writeMs": 9.142199999999981,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4185651.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 7,
+                "IO.DataFileExtend": 1,
+                "IO.WalWrite": 5,
+                "LWLock.WALWrite": 8,
+                "activeNoWait": 27
+              },
+              "label": "arm1",
+              "readyMs": 1798735761064,
+              "stopMs": 1798735762474,
+              "savedMs": 1798735762534,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 0.0,
+                "execMs": 32.14440000000559,
+                "planMs": 0.0,
+                "rows": 1024.0,
+                "hits": 2048.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {},
+              "frequent": [
+                {
+                  "shape": "insert into artifacts ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ? ? ? ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when artifacts . sha256 = sha256 and artifacts . ? <> ? then artifacts . ? end , usage_edges = case when artifacts . sha256 = sha256 then artifacts . usage_edges end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ? ? ? end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ( ) end , ? = ? , created = ? ( ) where ? or artifacts . sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 294.81689999999963,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "insert into events ( actor , action , repo , path ) values ( ?list )",
+                  "calls": 1024.0,
+                  "execMs": 48.32430000000009,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 32.14440000000559,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select * , ? as ? , ? as ? from repos where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 27.96809999999998,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? from accounts where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 27.41269999999981,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select id from webhooks where enabled and repo = ? and not exists ( select ? from artifacts where repo = ? and path = ? and sha256 = ? ) order by id for share",
+                  "calls": 1024.0,
+                  "execMs": 25.968199999999925,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from repos ? where key = ? and ? > ? and ( select coalesce ( sum ( size ) , ? ) from artifacts where repo = key and path <> ? ) + ? > ? )",
+                  "calls": 2048.0,
+                  "execMs": 19.040899999999976,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "lock table accounts in share ?",
+                  "calls": 1024.0,
+                  "execMs": 18.24259999999988,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? )",
+                  "calls": 1024.0,
+                  "execMs": 15.347999999999992,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ? , ? , ? , created , ? , ? as ? from artifacts where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 14.646999999999995,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from purged_paths where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 6.391699999999977,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.7752999999999537,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "round": 3,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735763295,
+            "endedAtMs": 1798735764588,
+            "elapsedMs": 1293.75,
+            "requestsPerSecond": 791.5,
+            "n": 1024,
+            "p50Ms": 9.69,
+            "p95Ms": 13.11,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 9.69,
+                "p95Ms": 13.11
+              }
+            },
+            "resources": {
+              "samples": 12,
+              "maxGapMs": 111,
+              "sparse": false,
+              "activeMax": 5,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 164.4,
+              "gcCount": 1,
+              "gcMs": 4,
+              "cpuSeconds": 4.734,
+              "cores": 4.27
+            },
+            "postgres": {
+              "elapsedMs": 1395.008,
+              "polls": 51,
+              "totals": {
+                "calls": 14340.0,
+                "plans": 4.0,
+                "execMs": 489.68270000001473,
+                "planMs": 1.193,
+                "rows": 10241.0,
+                "hits": 73286.0,
+                "reads": 83.0,
+                "dirty": 301.0,
+                "written": 219.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 1.9236999999999949,
+                "writeMs": 15.239100000000013,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4153323.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 11,
+                "IO.WalWrite": 7,
+                "LWLock.WALWrite": 8,
+                "activeNoWait": 25
+              },
+              "label": "arm2",
+              "readyMs": 1798735763216,
+              "stopMs": 1798735764589,
+              "savedMs": 1798735764650,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 0.0,
+                "execMs": 29.41430000001492,
+                "planMs": 0.0,
+                "rows": 1024.0,
+                "hits": 3072.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {},
+              "frequent": [
+                {
+                  "shape": "insert into artifacts ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ? ? ? ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when artifacts . sha256 = sha256 and artifacts . ? <> ? then artifacts . ? end , usage_edges = case when artifacts . sha256 = sha256 then artifacts . usage_edges end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ? ? ? end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ( ) end , ? = ? , created = ? ( ) where ? or artifacts . sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 273.3074999999998,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "insert into events ( actor , action , repo , path ) values ( ?list )",
+                  "calls": 1024.0,
+                  "execMs": 43.26729999999981,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 29.41430000001492,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select * , ? as ? , ? as ? from repos where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 26.832099999999855,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select id from webhooks where enabled and repo = ? and not exists ( select ? from artifacts where repo = ? and path = ? and sha256 = ? ) order by id for share",
+                  "calls": 1024.0,
+                  "execMs": 24.843400000000244,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? from accounts where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 24.57950000000011,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from repos ? where key = ? and ? > ? and ( select coalesce ( sum ( size ) , ? ) from artifacts where repo = key and path <> ? ) + ? > ? )",
+                  "calls": 2048.0,
+                  "execMs": 17.77189999999996,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "lock table accounts in share ?",
+                  "calls": 1024.0,
+                  "execMs": 15.32290000000004,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? )",
+                  "calls": 1024.0,
+                  "execMs": 14.35669999999994,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ? , ? , ? , created , ? , ? as ? from artifacts where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 13.073100000000046,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from purged_paths where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 5.916100000000007,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.9107000000000403,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "round": 4,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735765272,
+            "endedAtMs": 1798735766533,
+            "elapsedMs": 1260.89,
+            "requestsPerSecond": 812.13,
+            "n": 1024,
+            "p50Ms": 9.09,
+            "p95Ms": 12.4,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 9.09,
+                "p95Ms": 12.4
+              }
+            },
+            "resources": {
+              "samples": 13,
+              "maxGapMs": 111,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 156.0,
+              "gcCount": 1,
+              "gcMs": 3,
+              "cpuSeconds": 4.469,
+              "cores": 3.69
+            },
+            "postgres": {
+              "elapsedMs": 1340.7364,
+              "polls": 49,
+              "totals": {
+                "calls": 14340.0,
+                "plans": 4.0,
+                "execMs": 4105.053799999987,
+                "planMs": 1.1562999999999994,
+                "rows": 10241.0,
+                "hits": 73831.0,
+                "reads": 71.0,
+                "dirty": 305.0,
+                "written": 232.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 1.439199999999989,
+                "writeMs": 5.377900000000011,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4238210.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 10,
+                "IO.WalWrite": 9,
+                "Lock.transactionid": 42,
+                "Lock.tuple": 101,
+                "activeNoWait": 23
+              },
+              "label": "arm3",
+              "readyMs": 1798735765206,
+              "stopMs": 1798735766535,
+              "savedMs": 1798735766572,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 0.0,
+                "execMs": 3704.739099999988,
+                "planMs": 0.0,
+                "rows": 1024.0,
+                "hits": 3072.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {
+                "Client.ClientRead": 1,
+                "Lock.transactionid": 42,
+                "Lock.tuple": 101,
+                "activeNoWait": 4
+              },
+              "frequent": [
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 3704.739099999988,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "insert into artifacts ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ? ? ? ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when artifacts . sha256 = sha256 and artifacts . ? <> ? then artifacts . ? end , usage_edges = case when artifacts . sha256 = sha256 then artifacts . usage_edges end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ? ? ? end , ? = case when artifacts . sha256 = sha256 then artifacts . ? else ? ( ) end , ? = ? , created = ? ( ) where ? or artifacts . sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 236.16749999999865,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "insert into events ( actor , action , repo , path ) values ( ?list )",
+                  "calls": 1024.0,
+                  "execMs": 38.578900000000374,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select * , ? as ? , ? as ? from repos where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 22.764799999999994,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select id from webhooks where enabled and repo = ? and not exists ( select ? from artifacts where repo = ? and path = ? and sha256 = ? ) order by id for share",
+                  "calls": 1024.0,
+                  "execMs": 22.264599999999874,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? from accounts where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 19.404000000000195,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from repos ? where key = ? and ? > ? and ( select coalesce ( sum ( size ) , ? ) from artifacts where repo = key and path <> ? ) + ? > ? )",
+                  "calls": 2048.0,
+                  "execMs": 16.103800000000277,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? )",
+                  "calls": 1024.0,
+                  "execMs": 13.951400000000064,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "lock table accounts in share ?",
+                  "calls": 1024.0,
+                  "execMs": 12.733199999999925,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ? , ? , ? , created , ? , ? as ? from artifacts where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 11.510399999999997,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from purged_paths where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 6.157899999999987,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.6107000000000542,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "version": "4.0.0",
+        "verifiedFiles": 4634,
+        "phases": [
+          {
+            "round": 1,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735780159,
+            "endedAtMs": 1798735783163,
+            "elapsedMs": 3003.77,
+            "requestsPerSecond": 340.9,
+            "n": 1024,
+            "p50Ms": 23.43,
+            "p95Ms": 31.34,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 23.43,
+                "p95Ms": 31.34
+              }
+            },
+            "resources": {
+              "samples": 31,
+              "maxGapMs": 116,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 214.8,
+              "gcCount": 3,
+              "gcMs": 17,
+              "cpuSeconds": 14.453,
+              "cores": 4.83
+            },
+            "postgres": {
+              "elapsedMs": 3089.3043,
+              "polls": 113,
+              "totals": {
+                "calls": 16395.0,
+                "plans": 34.0,
+                "execMs": 13233.451700000023,
+                "planMs": 5.162100000000004,
+                "rows": 9217.0,
+                "hits": 65200.0,
+                "reads": 167.0,
+                "dirty": 388.0,
+                "written": 220.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 3.8868,
+                "writeMs": 9.682100000000002,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4202537.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 11,
+                "IO.WalWrite": 5,
+                "Lock.transactionid": 105,
+                "Lock.tuple": 354,
+                "activeNoWait": 32
+              },
+              "label": "arm0",
+              "readyMs": 1798735780087,
+              "stopMs": 1798735783165,
+              "savedMs": 1798735783201,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 4.0,
+                "execMs": 12700.112200000025,
+                "planMs": 0.23510000000000097,
+                "rows": 1024.0,
+                "hits": 2048.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {
+                "Lock.transactionid": 105,
+                "Lock.tuple": 354,
+                "activeNoWait": 6
+              },
+              "frequent": [
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 12700.112200000025,
+                  "planMs": 0.23510000000000097
+                },
+                {
+                  "shape": "insert into artifacts as ? ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when sha256 = sha256 and ? <> ? then ? end , usage_edges = case when sha256 = sha256 then usage_edges end , ? = case when sha256 = sha256 then ? else ? end , ? = case when sha256 = sha256 then ? else ? end , ? = ? , created = created where ? = ? or sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 317.3813000000001,
+                  "planMs": 0.16010000000000035
+                },
+                {
+                  "shape": "insert into events ( action , actor , path , repo ) values ( ?list ) returning *",
+                  "calls": 1024.0,
+                  "execMs": 54.86070000000003,
+                  "planMs": 0.05259999999999998
+                },
+                {
+                  "shape": "select ? from repos ? where key = ?",
+                  "calls": 2048.0,
+                  "execMs": 31.227499999999946,
+                  "planMs": 0.24140000000000006
+                },
+                {
+                  "shape": "select ? , ? , revision from accounts ? where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 29.92150000000003,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key , ?list . enabled , revision , settings , ? , ? from repos ? where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 24.891300000000008,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? ) , exists ( select ? from purged_paths ? where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 23.51149999999996,
+                  "planMs": 0.8540000000000028
+                },
+                {
+                  "shape": "select id from webhooks ? where enabled and repo = ? order by id for share ? ?",
+                  "calls": 1024.0,
+                  "execMs": 20.427799999999994,
+                  "planMs": 0.23150000000000048
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ?list . created , ? , ? from artifacts ? where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 14.842099999999993,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 4.337599999999992,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin ? only",
+                  "calls": 1024.0,
+                  "execMs": 4.198299999999997,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.9438999999999975,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 2.7580000000000027,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.9169999999999833,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "round": 2,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735783878,
+            "endedAtMs": 1798735785438,
+            "elapsedMs": 1559.45,
+            "requestsPerSecond": 656.64,
+            "n": 1024,
+            "p50Ms": 11.61,
+            "p95Ms": 15.56,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 11.61,
+                "p95Ms": 15.56
+              }
+            },
+            "resources": {
+              "samples": 15,
+              "maxGapMs": 112,
+              "sparse": false,
+              "activeMax": 7,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 216.2,
+              "gcCount": 3,
+              "gcMs": 13,
+              "cpuSeconds": 8.297,
+              "cores": 5.93
+            },
+            "postgres": {
+              "elapsedMs": 1646.0503,
+              "polls": 60,
+              "totals": {
+                "calls": 16387.0,
+                "plans": 0.0,
+                "execMs": 565.4720999999907,
+                "planMs": 0.0,
+                "rows": 9216.0,
+                "hits": 64997.0,
+                "reads": 208.0,
+                "dirty": 437.0,
+                "written": 231.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 5.90530000000001,
+                "writeMs": 10.288100000000004,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4184455.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 14,
+                "IO.WalWrite": 6,
+                "LWLock.WALWrite": 7,
+                "activeNoWait": 24
+              },
+              "label": "arm1",
+              "readyMs": 1798735783803,
+              "stopMs": 1798735785439,
+              "savedMs": 1798735785476,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 0.0,
+                "execMs": 33.07099999999082,
+                "planMs": 0.0,
+                "rows": 1024.0,
+                "hits": 2048.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {
+                "Client.ClientRead": 1
+              },
+              "frequent": [
+                {
+                  "shape": "insert into artifacts as ? ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when sha256 = sha256 and ? <> ? then ? end , usage_edges = case when sha256 = sha256 then usage_edges end , ? = case when sha256 = sha256 then ? else ? end , ? = case when sha256 = sha256 then ? else ? end , ? = ? , created = created where ? = ? or sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 319.5377999999999,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "insert into events ( action , actor , path , repo ) values ( ?list ) returning *",
+                  "calls": 1024.0,
+                  "execMs": 52.369000000000014,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 33.07099999999082,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? from repos ? where key = ?",
+                  "calls": 2048.0,
+                  "execMs": 32.68009999999989,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? , revision from accounts ? where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 31.22510000000007,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key , ?list . enabled , revision , settings , ? , ? from repos ? where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 27.65210000000007,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? ) , exists ( select ? from purged_paths ? where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 20.326700000000024,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select id from webhooks ? where enabled and repo = ? order by id for share ? ?",
+                  "calls": 1024.0,
+                  "execMs": 17.973199999999927,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ?list . created , ? , ? from artifacts ? where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 16.100999999999985,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin ? only",
+                  "calls": 1024.0,
+                  "execMs": 3.8460000000000027,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.684399999999994,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.471800000000007,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 2.8548000000000298,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.6315999999999493,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "round": 3,
+            "name": "repos-8",
+            "workers": 8,
+            "startedAtMs": 1798735786141,
+            "endedAtMs": 1798735787683,
+            "elapsedMs": 1541.99,
+            "requestsPerSecond": 664.07,
+            "n": 1024,
+            "p50Ms": 11.28,
+            "p95Ms": 15.05,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 11.28,
+                "p95Ms": 15.05
+              }
+            },
+            "resources": {
+              "samples": 16,
+              "maxGapMs": 112,
+              "sparse": false,
+              "activeMax": 4,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 210.3,
+              "gcCount": 5,
+              "gcMs": 23,
+              "cpuSeconds": 9.484,
+              "cores": 6.28
+            },
+            "postgres": {
+              "elapsedMs": 1620.7392,
+              "polls": 59,
+              "totals": {
+                "calls": 16389.0,
+                "plans": 3.0,
+                "execMs": 563.7431000000001,
+                "planMs": 0.5784999999999996,
+                "rows": 9217.0,
+                "hits": 70273.0,
+                "reads": 93.0,
+                "dirty": 317.0,
+                "written": 224.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 2.6555000000000035,
+                "writeMs": 8.859600000000018,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4176247.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 12,
+                "IO.DataFileExtend": 1,
+                "IO.WalWrite": 3,
+                "LWLock.WALWrite": 8,
+                "activeNoWait": 27
+              },
+              "label": "arm2",
+              "readyMs": 1798735786073,
+              "stopMs": 1798735787684,
+              "savedMs": 1798735787723,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 0.0,
+                "execMs": 32.859199999998964,
+                "planMs": 0.0,
+                "rows": 1024.0,
+                "hits": 3072.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {
+                "Client.ClientRead": 2,
+                "activeNoWait": 2
+              },
+              "frequent": [
+                {
+                  "shape": "insert into artifacts as ? ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when sha256 = sha256 and ? <> ? then ? end , usage_edges = case when sha256 = sha256 then usage_edges end , ? = case when sha256 = sha256 then ? else ? end , ? = case when sha256 = sha256 then ? else ? end , ? = ? , created = created where ? = ? or sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 311.98610000000076,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "insert into events ( action , actor , path , repo ) values ( ?list ) returning *",
+                  "calls": 1024.0,
+                  "execMs": 53.46470000000019,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? from repos ? where key = ?",
+                  "calls": 2048.0,
+                  "execMs": 35.482399999999956,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 32.859199999998964,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? , revision from accounts ? where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 30.71890000000029,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key , ?list . enabled , revision , settings , ? , ? from repos ? where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 28.67839999999994,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? ) , exists ( select ? from purged_paths ? where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 21.31109999999994,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select id from webhooks ? where enabled and repo = ? order by id for share ? ?",
+                  "calls": 1024.0,
+                  "execMs": 17.66099999999993,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ?list . created , ? , ? from artifacts ? where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 16.730200000000053,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin ? only",
+                  "calls": 1024.0,
+                  "execMs": 3.8790000000000404,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.638999999999987,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.5440999999999807,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.064800000000047,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.6366000000000489,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          },
+          {
+            "round": 4,
+            "name": "repos-1",
+            "workers": 8,
+            "startedAtMs": 1798735788398,
+            "endedAtMs": 1798735790278,
+            "elapsedMs": 1879.76,
+            "requestsPerSecond": 544.75,
+            "n": 1024,
+            "p50Ms": 14.5,
+            "p95Ms": 19.43,
+            "byOperation": {
+              "put": {
+                "n": 1024,
+                "p50Ms": 14.5,
+                "p95Ms": 19.43
+              }
+            },
+            "resources": {
+              "samples": 19,
+              "maxGapMs": 115,
+              "sparse": false,
+              "activeMax": 8,
+              "waitingMax": 0,
+              "waitingSamples": 0,
+              "heapUsedMaxMiB": 211.3,
+              "gcCount": 2,
+              "gcMs": 11,
+              "cpuSeconds": 7.609,
+              "cores": 4.19
+            },
+            "postgres": {
+              "elapsedMs": 1974.583,
+              "polls": 72,
+              "totals": {
+                "calls": 16390.0,
+                "plans": 11.0,
+                "execMs": 7615.713599999961,
+                "planMs": 2.7904000000000004,
+                "rows": 9217.0,
+                "hits": 70943.0,
+                "reads": 71.0,
+                "dirty": 297.0,
+                "written": 224.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 1.7822999999999958,
+                "writeMs": 6.585700000000026,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 4205422.0
+              },
+              "activeBackendSamples": {
+                "Client.ClientRead": 16,
+                "IO.DataFileExtend": 1,
+                "IO.WalWrite": 8,
+                "Lock.transactionid": 66,
+                "Lock.tuple": 188,
+                "activeNoWait": 24
+              },
+              "label": "arm3",
+              "readyMs": 1798735788323,
+              "stopMs": 1798735790279,
+              "savedMs": 1798735790319,
+              "focus": {
+                "id": "464978290130283900",
+                "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                "calls": 1024.0,
+                "plans": 1.0,
+                "execMs": 7133.235999999961,
+                "planMs": 0.08260000000000023,
+                "rows": 1024.0,
+                "hits": 3072.0,
+                "reads": 0.0,
+                "dirty": 0.0,
+                "written": 0.0,
+                "tempRead": 0.0,
+                "tempWritten": 0.0,
+                "readMs": 0.0,
+                "writeMs": 0.0,
+                "tempReadMs": 0.0,
+                "tempWriteMs": 0.0,
+                "walBytes": 55296.0
+              },
+              "focusSamples": {
+                "Lock.transactionid": 66,
+                "Lock.tuple": 188,
+                "activeNoWait": 4
+              },
+              "frequent": [
+                {
+                  "shape": "select key from repos where key = ? and ? = ? and revision = ? for update",
+                  "calls": 1024.0,
+                  "execMs": 7133.235999999961,
+                  "planMs": 0.08260000000000023
+                },
+                {
+                  "shape": "insert into artifacts as ? ( repo , path , size , sha256 , ? , ? , ? , maven ) values ( ?list ) on conflict ( repo , path ) do update set size = size , sha256 = sha256 , ? = ? , ? = ? , ? = case when sha256 = sha256 and ? <> ? then ? end , usage_edges = case when sha256 = sha256 then usage_edges end , ? = case when sha256 = sha256 then ? else ? end , ? = case when sha256 = sha256 then ? else ? end , ? = ? , created = created where ? = ? or sha256 = sha256",
+                  "calls": 1024.0,
+                  "execMs": 282.5438999999983,
+                  "planMs": 0.040000000000000036
+                },
+                {
+                  "shape": "insert into events ( action , actor , path , repo ) values ( ?list ) returning *",
+                  "calls": 1024.0,
+                  "execMs": 48.95629999999983,
+                  "planMs": 0.03620000000000001
+                },
+                {
+                  "shape": "select ? from repos ? where key = ?",
+                  "calls": 2048.0,
+                  "execMs": 32.00350000000046,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select ? , ? , revision from accounts ? where revision = ?",
+                  "calls": 2048.0,
+                  "execMs": 25.585500000000664,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select key , ?list . enabled , revision , settings , ? , ? from repos ? where key = ?",
+                  "calls": 1024.0,
+                  "execMs": 24.980400000000145,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "select exists ( select ? from trash_files ? join trash_batches ? on id = ? where repo = ? and path = ? ) , exists ( select ? from purged_paths ? where repo = ? and path = ? and ? <> ? )",
+                  "calls": 1024.0,
+                  "execMs": 21.161499999999833,
+                  "planMs": 0.18130000000000024
+                },
+                {
+                  "shape": "select id from webhooks ? where enabled and repo = ? order by id for share ? ?",
+                  "calls": 1024.0,
+                  "execMs": 18.919500000000184,
+                  "planMs": 0.04670000000000041
+                },
+                {
+                  "shape": "select repo , path , size , sha256 , ?list . created , ? , ? from artifacts ? where repo = ? and path = ?",
+                  "calls": 1024.0,
+                  "execMs": 13.620600000000088,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin ? only",
+                  "calls": 1024.0,
+                  "execMs": 3.914399999999983,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.8796000000000053,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 3.6178000000000115,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "set ? ? as ? ? ? ? ?",
+                  "calls": 1024.0,
+                  "execMs": 2.627999999999977,
+                  "planMs": 0.0
+                },
+                {
+                  "shape": "begin",
+                  "calls": 1024.0,
+                  "execMs": 0.6138000000000443,
+                  "planMs": 0.0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -17,7 +17,7 @@ Geprüft unter Windows x64 am 26. Dezember 2026 mit getrennten Testordnern und d
 
 ## Regression
 
-- Web-Build und Maven `clean verify` erfolgreich. 49 Java-Tests ohne Fehler oder ausgelassene Tests, darunter sechs [neue Tests für Installation und Serverbetrieb](../src/test/java/dev/depot/OperationsTest.java).
+- Web-Build und Maven `clean verify` erfolgreich. 49 Java-Tests ohne Fehler oder ausgelassene Tests, darunter sechs [neue Tests für Installation und Serverbetrieb](../jarbor-server/src/test/java/dev/jarbor/operations/OperationsTest.java).
 - 2.150 gezählte HTTP-Prüfungen im Windows-Paketlauf. Davon 1.767 in den bisherigen zehn Prüfszenarien, 126 im Monitoring einschließlich 401 und 403 für den Serverstand, 171 bei Builds und 86 bei Sicherungen. Die Zahl der Statusabfragen bei Sicherungen hängt von deren Laufzeit ab.
 - Neun Chrome-Skripte bestanden. Telefonansichten wurden emuliert. 50 parallele Cache-Abrufe lieferten identische Inhalte. Remote-Tests deckten Basic, Bearer, Zertifikatsprofil und Proxy ab.
 - Zwei [Maven- und Gradle-Läufe](../qa/maven/README.md) mit je zwölf bestandenen Tests einschließlich Sammeltests. Maven 3.9.9 veröffentlichte Releases und Snapshots, meldete Build-Informationen und kompilierte auch nach Abschalten der externen Quelle mit erneut leerem Client-Cache. Gradle 8.14.3 bezog beide Versionstypen mit leeren Client-Caches. Der zweite Lauf nutzte individuelle Zugriffsrechte.
@@ -26,7 +26,7 @@ Geprüft unter Windows x64 am 26. Dezember 2026 mit getrennten Testordnern und d
 
 ## Paketprüfung
 
-Die [Windows-Datei](../release/Depot-1.0.0-windows-x64.zip) und die [Linux-Datei](../release/Depot-1.0.0-linux-x64.tar.gz) entsprechen den angegebenen SHA-256-Werten. Beide Pakete enthalten Java 21.0.13.1, PostgreSQL 17.12, das gebaute JAR mit 103 Anwendungsklassen, 38 Bibliotheken und elf Webdateien. Keine Testdaten oder Zugangsdaten im Paket gefunden.
+Die Windows-Datei (damals `release/Depot-1.0.0-windows-x64.zip`) und die Linux-Datei (damals `release/Depot-1.0.0-linux-x64.tar.gz`) entsprechen den angegebenen SHA-256-Werten. Beide Pakete enthalten Java 21.0.13.1, PostgreSQL 17.12, das gebaute JAR mit 103 Anwendungsklassen, 38 Bibliotheken und elf Webdateien. Keine Testdaten oder Zugangsdaten im Paket gefunden.
 
 - Windows enthält 1.815 Dateien, bytegleich mit dem entpackten Ordner. Alle 1.814 Werte im internen Manifest stimmen.
 - Linux enthält 1.130 reguläre Dateien, 159 intern auflösbare Verknüpfungen und 97 Verzeichnisse. Alle 1.288 Manifestwerte, die Ausführungsrechte sowie die Shellsyntax wurden geprüft.

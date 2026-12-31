@@ -16,11 +16,11 @@ Der [Prozesstest](../qa/cli39.mjs) startete die JAR-Variante 27-mal und prüfte 
 | Skripte | JSON-Antworten, Fehlermeldungen auf der Fehlerausgabe, Exitcodes 0 bis 5 |
 | GAVC | Exakte Filter, zwei Classifier-Fälle, Detailantwort wie bei Storage, ungültige Kombinationen, benachbarte Pfadrechte, Erteilung und Entzug |
 
-Die [Java-Tests zum Client](../src/test/java/dev/depot/JarborCliTest.java) prüfen die Ablehnung ungeeigneter Serveradressen sowie das Verhalten bei einer Umleitung und bei fehlendem oder falschem SHA-256-Header. Der Client folgte der Umleitung nicht. Der Antwortinhalt erschien nicht in der Fehlermeldung. Nach den fehlerhaften Downloads war der Testordner leer.
+Die [Java-Tests zum Client](../jarbor-cli/src/test/java/dev/jarbor/cli/JarborCliTest.java) prüfen die Ablehnung ungeeigneter Serveradressen sowie das Verhalten bei einer Umleitung und bei fehlendem oder falschem SHA-256-Header. Der Client folgte der Umleitung nicht. Der Antwortinhalt erschien nicht in der Fehlermeldung. Nach den fehlerhaften Downloads war der Testordner leer.
 
 ## CI und Kompatibilität
 
-Das [CI-Profil](../qa/ci-contract.mjs) bestand lokal mit 19 Aufrufen. Zu den bisherigen 14 kamen drei GAVC-Abfragen mit Storage-URIs, eine kompakte Antwort mit `specific=true` und die Dateiauskunft mit `X-Result-Detail: info` hinzu. Die bestehende Suche in [ArtifactSearch](../src/main/java/dev/depot/ArtifactSearch.java) bleibt für Rechte, Suchindex und Begrenzung zuständig. Die neuen Ausgabeformen verwenden dieselben Treffer. Die lokale API-Beschreibung bestand die OpenAPI-Prüfung.
+Das [CI-Profil](../qa/ci-contract.mjs) bestand lokal mit 19 Aufrufen. Zu den bisherigen 14 kamen drei GAVC-Abfragen mit Storage-URIs, eine kompakte Antwort mit `specific=true` und die Dateiauskunft mit `X-Result-Detail: info` hinzu. Die bestehende Suche in [ArtifactSearch](../jarbor-server/src/main/java/dev/jarbor/artifacts/ArtifactSearch.java) bleibt für Rechte, Suchindex und Begrenzung zuständig. Die neuen Ausgabeformen verwenden dieselben Treffer. Die lokale API-Beschreibung bestand die OpenAPI-Prüfung.
 
 Der direkte Abgleich mit Artifactory Self-Managed 7.146.25 steht aus. Die [Testanleitung](QS-2.9.0.md) beschreibt die Voraussetzungen für den getrennten Referenzlauf. Die Jarbor CLI hat eine eigene Befehlssyntax. Die lokale GAVC-Suche fragt keine Remote-Server ab und unterstützt keine virtuellen Suchziele oder die Detailoption `properties`.
 

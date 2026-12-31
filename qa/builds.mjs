@@ -140,9 +140,11 @@ async function register() {
   assert.deepEqual([row.artifacts,row.dependencies,row.promotions],[2,1,0]);
   assert.equal(created.artifacts.length,2);
   assert.equal(created.dependencies.length,1);
+  assert.deepEqual(created.artifacts.map(f=>f.path),[jar.ref.path,pom.ref.path]);
   for (const item of [jar,pom,dependency]) {
     const ref=[...created.artifacts,...created.dependencies].find(f=>f.path===item.ref.path);
     assert(ref && ref.state==='available' && ref.repo===item.ref.repo && ref.module===item.ref.module);
+    assert.deepEqual(Object.keys(ref).sort(),['module','path','repo','sha256','size','state']);
     assert.equal(ref.sha256,item.ref.sha256);
     assert.equal(ref.size,item.bytes.length);
   }
@@ -159,11 +161,13 @@ async function register() {
   assert.equal((await list({offset:1,limit:1})).items[0].id,row.id);
   assert.equal((await list({offset:2,limit:1})).items.length,0);
   assert.equal((await list({name:run})).total,0);
+  for (const q of ['%','_','001_blue','001%blue']) assert.deepEqual(await list({q},reader),{total:0,items:[]});
+  assert.deepEqual((await list({q:'  '+name.toUpperCase()+' 001+BLUE  '},reader)).items,[row]);
   for (const q of [name,input.number,jar.ref.module,jar.ref.path,dependency.ref.sha256]) {
     const hit=await list({q},reader);
     assert(hit.items.some(r=>r.id===row.id),'Ein Suchfeld berücksichtigt den Build nicht.');
   }
-  for (const filter of [{limit:0},{limit:201},{offset:-1}]) await list(filter,admin,400);
+  for (const filter of [{limit:0},{limit:201},{offset:-1},{q:'a'.repeat(513)},{name:'a'.repeat(129)}]) await list(filter,admin,400);
   await detail(randomUUID(),admin,404);
   console.log('Registrierung, CI-Scope, Eingabegrenzen, Suchfelder, Seiten und konkurrierende Anfragen geprüft.');
   return row.id;
@@ -345,6 +349,30 @@ async function success(id) {
   console.log('Freigabe der Ausgaben, unveränderte Quelle, Historie und verborgene Ziele geprüft.');
 }
 
+async function buildInfoImport() {
+  const route='/artifactory/api/build', key=run+'-adapter';
+  const body={name:key,number:'01',properties:{'buildInfo.env.QA':environmentMarker},
+    modules:[{id:jar.ref.module,artifacts:[{sha256:jar.ref.sha256}],dependencies:[{sha256:dependency.ref.sha256}]}]};
+  // The target contains the same bytes. Only the source is visible to the scoped token.
+  await request('PUT',route,409,admin,body);
+  await request('PUT',route,403,reader,body);
+  await read(route+'/'+key,admin,404);
+  await request('PUT',route,204,ci,body);
+  await request('PUT',route,409,ci,body);
+  const runs=await read(route+'/'+key,reader);
+  const result=await read(route+'/'+key+'/01',reader);
+  const {started,modules}=result.buildInfo;
+  assert(iso(started));
+  assert.deepEqual(runs.buildsNumbers,[{uri:'/01',started}]);
+  assert.deepEqual((await read(route,reader)).builds.filter(b=>b.uri==='/'+key),[{uri:'/'+key,lastStarted:started}]);
+  assert.equal(modules.length,1);
+  assert.equal(modules[0].id,jar.ref.module);
+  for (const [entries,{ref}] of [[modules[0].artifacts,jar],[modules[0].dependencies,dependency]]) {
+    assert.deepEqual(entries.map(({repo,path,sha256})=>({repo,path,sha256})),[{repo:ref.repo,path:ref.path,sha256:ref.sha256}]);
+  }
+  console.log('Build Info per PUT, SHA-256-Auflösung nach Leserechten und Build-Verzeichnisse geprüft.');
+}
+
 try {
   await setup();
   const id=await register();
@@ -352,6 +380,7 @@ try {
   await conflicts(id);
   await historical(id);
   await success(id);
+  await buildInfoImport();
 } finally {
   try {
     for (const id of pendingTokens) await request('DELETE',tokens + '/' + id,204,admin);

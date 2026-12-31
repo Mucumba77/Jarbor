@@ -6,7 +6,8 @@ import {tmpdir} from 'node:os'
 import {promisify} from 'node:util'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {randomUUID,createHash,X509Certificate} from 'node:crypto'
-import {lstat,mkdtemp,realpath,readFile,rmdir,unlink} from 'node:fs/promises'
+import {constants} from 'node:fs'
+import {lstat,mkdtemp,open,realpath,readFile,rmdir,unlink} from 'node:fs/promises'
 import {isAbsolute,join} from 'node:path'
 
 const env=process.env, base=env.DEPOT_URL
@@ -41,6 +42,7 @@ async function request(method,path,status,body,auth=admin){
 }
 const get=async(path,auth)=>(await request('GET',path,200,undefined,auth)).json()
 const post=async(path,body,status=200,auth)=>(await request('POST',path,status,body,auth)).json()
+const audit=async()=> (await get(api+'activities?action=SETTINGS&limit=100')).items
 
 async function login(){
   const login=await request('POST',api+'auth/login',204,{username:env.DEPOT_USERNAME,password:env.DEPOT_PASSWORD},ui)
@@ -148,11 +150,52 @@ async function conflict(revision){
   }finally{await request('POST',api+'auth/logout',204,{},other)}
 }
 
+async function fileConflict(current){
+  const {revision}=current
+  const {ticket}=await post(preview,{revision,changes:{DEPOT_SCAN_DAYS:'23'}})
+  assert(ticket)
+  const before=await audit()
+  assert(before.some(e=>e.path===revision))
+  const stat=await lstat(file,{bigint:true})
+  assert(stat.isFile()&&stat.nlink===1n)
+  const same=s=>s.isFile()&&s.nlink===1n&&s.dev===stat.dev&&s.ino===stat.ino
+  const flags=constants.O_RDWR|(constants.O_NOFOLLOW??0)
+  // Unter Windows erlaubt ein O_APPEND-Handle kein Kürzen. Beide Handles müssen dieselbe Datei betreffen.
+  const restore=await open(file,flags)
+  try{
+    assert(same(await restore.stat({bigint:true})))
+    const append=await open(file,flags|constants.O_APPEND)
+    let original
+    try{
+      assert(same(await append.stat({bigint:true})))
+      original=await append.readFile()
+      assert.equal(JSON.parse(original.toString()).entries[0].revision,revision)
+      await append.appendFile(' ')
+    }finally{await append.close()}
+    try{
+      const error=await post(apply,{ticket},409)
+      assert.match(error.message,/Konfiguration geändert/)
+    }finally{
+      assert(same(await lstat(file,{bigint:true})),'Ausgetauschte settings.json nicht verändern.')
+      const expected=Buffer.concat([original,Buffer.from(' ')])
+      assert((await restore.readFile()).equals(expected),'Fremde Dateiänderung nicht überschreiben.')
+      await restore.truncate(original.length)
+      assert((await readFile(file)).equals(original))
+    }
+  }finally{await restore.close()}
+  assert.deepEqual(await audit(),before)
+  const after=await get(settings)
+  assert.equal(after.revision,revision)
+  assert.deepEqual(after.history,current.history)
+  console.log('Dateikonflikt nach Audit-Eintrag lässt Revision, Historie und Audit unverändert.')
+}
+
 function configured(target,enabled){
   assert.equal(target.hasSecret,enabled)
   assert(!('DEPOT_OIDC_SECRET' in target.values))
   assert.equal(target.values.DEPOT_SCAN_DAYS,enabled?'19':'30')
   assert.equal(target.values.DEPOT_RELEASE_REPOS,enabled?repo:'')
+  assert.equal(target.values.DEPOT_WEBHOOK_HOSTS,enabled?'localhost:18444':'')
   assert.equal(target.values.DEPOT_OIDC_ISSUER,enabled?issuer:'')
   const cert=target.certificates.find(c=>c.name===profile)
   if(enabled){
@@ -191,9 +234,15 @@ async function prepare(start){
   await post(api+'repositories',{key:repo,type:'local',policy:'release'},201)
   await post(api+'groups',{name:group,description:id,members:[]},201)
   const current=await conflict(start.revision)
+  await fileConflict(current)
   assert(current.repositories.includes(repo)&&current.groups.includes(group))
+  for(const key of ['libs-snapshot-local','central-proxy','maven-public',id+'-missing']){
+    assert(!current.repositories.includes(key))
+    await request('POST',preview,400,{revision:current.revision,changes:{DEPOT_RELEASE_REPOS:key}})
+  }
   const changes={
     DEPOT_SCAN_DAYS:'19',DEPOT_RELEASE_REPOS:repo,DEPOT_DENIED_LICENSES:'GPL-3.0-only',
+    DEPOT_WEBHOOK_HOSTS:'localhost:18444',
     DEPOT_PRIVATE_HOSTS:'localhost:18444',DEPOT_PROXIES:'http://127.0.0.1:18445',
     DEPOT_OIDC_ISSUER:issuer,DEPOT_OIDC_ORIGIN:base,DEPOT_OIDC_CLIENT_ID:id,
     DEPOT_OIDC_GROUPS:JSON.stringify({engineering:group}),DEPOT_OIDC_CERTIFICATE:profile
@@ -202,6 +251,9 @@ async function prepare(start){
   secrets.push(secret,pem.split('\n')[1])
   const patch={revision:current.revision,changes,secret,addCertificates:{[profile]:pem}}
   await request('POST',preview,400,{...patch,secret:''})
+  const unknown=group+'-missing'
+  assert(!current.groups.includes(unknown))
+  await request('POST',preview,400,{...patch,changes:{...changes,DEPOT_OIDC_GROUPS:JSON.stringify({engineering:unknown})}})
   const plan=await post(preview,patch)
   assert(plan.ticket&&plan.pending&&Array.isArray(plan.warnings))
   assert(plan.changes.some(c=>c.field==='DEPOT_SCAN_DAYS'&&c.after==='19'))
@@ -256,12 +308,46 @@ async function backupWithCertificate(){
   assert.fail('Zeitüberschreitung beim Sichern der Testinstanz.')
 }
 
+async function pausedWebhook(start){
+  const hooks=api+'webhooks', revision=start.revision
+  const before=await audit()
+  assert(before.some(e=>e.path===revision))
+  const rollback={revision,restore:'initial'}
+  const removeProfile={revision,changes:{DEPOT_OIDC_ISSUER:'',DEPOT_OIDC_CERTIFICATE:''},removeCertificates:[profile]}
+  assert((await post(preview,removeProfile)).ticket)
+  const plan=await post(preview,rollback)
+  assert(plan.ticket&&plan.pending)
+  const secret=randomUUID()
+  secrets.push(secret)
+  const hook=await post(hooks,{name:id,repo,url:'https://localhost:18444/'+id,certificate:profile,secret},201)
+  const path=hooks+'/'+hook.id
+  try{
+    await request('PUT',path,204,{enabled:false})
+    const paused=(await get(hooks)).hooks.find(h=>h.id===hook.id)
+    assert.equal(paused.enabled,false)
+    assert.deepEqual(paused.deliveries,[])
+    await request('POST',preview,400,{revision,changes:{DEPOT_WEBHOOK_HOSTS:''}})
+    await request('POST',preview,400,removeProfile)
+    await request('POST',preview,400,rollback)
+    // Eine zwischenzeitlich entstandene Abhängigkeit muss auch die ältere Vorschau blockieren.
+    await request('POST',apply,400,{ticket:plan.ticket})
+    await request('POST',apply,409,{ticket:plan.ticket})
+    const after=await get(settings)
+    assert.equal(after.revision,revision)
+    assert.equal(after.pending,false)
+    assert.deepEqual(after.history,start.history)
+    assert.deepEqual(await audit(),before)
+  }finally{await request('DELETE',path,204)}
+  console.log('Pausierter Webhook schützt Ziel und Zertifikat auch bei Übernahme einer älteren Vorschau.')
+}
+
 async function restart(start){
   assert(!start.pending)
   configured(start.active,true)
   configured(start.saved,true)
   await live(true)
   await backupWithCertificate()
+  await pausedWebhook(start)
   const plan=await post(preview,{revision:start.revision,restore:'initial'})
   assert(plan.ticket&&plan.pending)
   assert.equal((await get(settings)).revision,start.revision)

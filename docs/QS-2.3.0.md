@@ -23,7 +23,7 @@ Auch [Moduldateien](../qa/module-files-browser.mjs) und [POM-Quelltext](../qa/po
 
 ## Schnittstelle und Index
 
-TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. Alle 120 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Die fünf [neuen Tests](../src/test/java/dev/depot/PomUsageIndexTest.java) prüfen Dateityp und Classifier, dynamische Versionen, lokale Properties und Versionsverwaltung, mehrere Scopes und unvollständige Modelle.
+TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. Alle 120 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Die fünf [neuen Tests](../jarbor-server/src/test/java/dev/jarbor/analysis/PomUsageIndexTest.java) prüfen Dateityp und Classifier, dynamische Versionen, lokale Properties und Versionsverwaltung, mehrere Scopes und unvollständige Modelle.
 
 Im Windows-Paket wurden in sieben Läufen 1.212 HTTP-Antworten geprüft. Die Anzahl enthält Abfragen, die auf die Hintergrundverarbeitung warten.
 

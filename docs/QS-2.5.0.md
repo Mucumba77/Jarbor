@@ -28,7 +28,7 @@ Die Fälle decken Konflikte bei gleicher Tiefe mit vertauschter Reihenfolge, ein
 
 ## Build und Regression
 
-TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. Alle 131 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Sechs [neue Tests](../src/test/java/dev/depot/MavenResolutionTest.java) prüfen Standardwerte, Profile, Properties, Eingabegrenzen, Snapshot-Zuordnung, das Nachrichtenformat und die Anzahl der Katalogabfragen. Nach 1.024 Nachfragen kann der Prüfprozess seinen Abschlussbericht übermitteln. Eine weitere Nachfrage führt vor dem Katalogzugriff zum Befund `incomplete`.
+TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. Alle 131 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Sechs [neue Tests](../jarbor-server/src/test/java/dev/jarbor/analysis/MavenResolutionTest.java) prüfen Standardwerte, Profile, Properties, Eingabegrenzen, Snapshot-Zuordnung, das Nachrichtenformat und die Anzahl der Katalogabfragen. Nach 1.024 Nachfragen kann der Prüfprozess seinen Abschlussbericht übermitteln. Eine weitere Nachfrage führt vor dem Katalogzugriff zum Befund `incomplete`.
 
 In neun HTTP-Prüfläufen gegen das Windows-Paket wurden 1.861 Antworten geprüft. Die Anzahl enthält Abfragen, die auf die Hintergrundverarbeitung warten.
 

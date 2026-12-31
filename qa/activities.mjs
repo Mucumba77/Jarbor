@@ -140,6 +140,9 @@ async function filters(){
   assert.deepEqual((await page({repo,q:'test+063.jar'})).items,[first])
   assert.deepEqual((await page({repo,q:start.actions.UPLOAD,limit:100})).items,current.items)
   assert.equal((await page({repo,q:'%_'})).items.length,0)
+  assert.deepEqual((await page({...filter,actor:'=QA%'})).items,[])
+  assert.deepEqual((await page({...filter,actor:'=QA_'})).items,[])
+  assert.deepEqual((await page({...filter,actor:' NDERUNG ',limit:100})).items,current.items.filter(e=>e.actor===actor))
   assert.equal((await page({...filter,actor:run,limit:100})).items.length,65)
   for(const key of ['CREATE_REPO','CREATE_TOKEN','DELETE_REPO','MONITOR_SETTINGS','UPLOAD','PROPERTIES'])
     assert(start.actions[key]&&start.actions[key]!==key)
@@ -158,6 +161,7 @@ async function filters(){
 async function access(){
   const auth=await grantToken(run+'-reader','read',account.username)
   assert.deepEqual((await page({repo},reader)).items,[])
+  assert.deepEqual((await get(api+'overview',reader)).events,[])
   await csv({repo},403,reader)
   await csv({repo},403,ci)
   const rule=await post(api+'permissions',{subjectType:'user',subject:account.username,repo,prefix,level:'read'})
@@ -170,6 +174,12 @@ async function access(){
   assert.deepEqual((await page({repo,limit:100},auth)).items,allowed.items)
   const overview=await get(api+'overview',reader)
   assert.deepEqual(overview.events.map(e=>e.path),allowed.items.slice(0,60).map(e=>e.path))
+  overview.events.forEach(({time,...rest},i)=>{
+    const expected=allowed.items[i]
+    assert.equal(typeof time,'string')
+    assert.equal(Date.parse(time),Date.parse(expected.time))
+    assert.deepEqual(rest,{actor:expected.actor,action:expected.action,repo:expected.repo,path:expected.path})
+  })
   for(const selection of [{repo:deleted},{action:'CREATE_TOKEN'},{q:sibling},{path:name(1,sibling)},{action:'GRANT'}]){
     const data=await page(selection,reader)
     assert.deepEqual(data.items,[])
@@ -188,8 +198,23 @@ async function access(){
   await remove(api+'permissions/'+rule.id)
   assert.deepEqual((await page({repo,before:first.next},reader)).items,[])
   assert.deepEqual((await page({repo},auth)).items,[])
+  assert.deepEqual((await get(api+'overview',auth)).events,[])
   await csv({repo},403,auth)
   console.log('Rechte, Präfixgrenzen, Abgleich mit Übersicht, Widerruf zwischen Seiten und CSV-Zugriff geprüft.')
+}
+
+async function publication(){
+  const file={repo,path:name(0)}
+  const detail=()=>get(api+'artifacts/detail'+query(file))
+  const before=await detail()
+  assert.equal(before.actor,actor)
+  assert.equal(before.action,'UPLOAD')
+  await json('PUT',api+'artifacts/properties',200,{...file,revision:before.propertyRevision,properties:{qa:[run]}})
+  assert.deepEqual((await page(file)).items.map(e=>e.action),['PROPERTIES','UPLOAD'])
+  const after=await detail()
+  assert.equal(after.actor,actor)
+  assert.equal(after.action,'UPLOAD')
+  console.log('Dateidetails zeigen nach einer Eigenschaftsänderung weiterhin die letzte Veröffentlichung.')
 }
 
 function decode({headers,raw}){
@@ -272,6 +297,7 @@ async function reusedRepository(){
   const filter={repo:key,path}
   const previous=await page(filter)
   assert(previous.items.some(e=>e.action==='UPLOAD'))
+  assert.equal(previous.items.filter(e=>e.action==='PURGE').length,1)
   assert.deepEqual((await page(filter,reader)).items,[])
   assert(!(await get(api+'overview',reader)).events.some(e=>e.repo===key))
   await request('PUT','/artifactory/'+key+'/'+path,201,Buffer.from(run+' new installation'))
@@ -310,6 +336,7 @@ try{
   await prepare()
   await filters()
   await access()
+  await publication()
   await exports()
   await invalid()
   await reusedRepository()

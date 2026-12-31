@@ -1,6 +1,7 @@
-// Node 24. Run only on a dedicated test host with free local PostgreSQL port 55438.
-// DEPOT_QA_FIXTURE=1 node qa/package.mjs <trusted unpacked Jarbor 3.9.0> [trusted unpacked Jarbor 3.8.0]
-// DEPOT_QA_SIGNED=1 also requires the native archive and SHA256SUMS.txt under release/.
+// Node 24. Free local PostgreSQL port 55438, plus 55439 for the upgrade and isolated restore.
+// DEPOT_QA_FIXTURE=1 node qa/package.mjs <new Jarbor> [<legacy 3.9.0> [<legacy 3.8.0>]]
+// All inputs are separate trusted unpacked packages. DEPOT_QA_SIGNED=1 additionally
+// requires the new native archive and SHA256SUMS.txt under DEPOT_QA_RELEASE or release/.
 import assert from 'node:assert/strict'
 import { spawn, execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
@@ -11,18 +12,20 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { signedFixture, version as toVersion } from './signed-update.mjs'
+import { signedFixture, verifiedJar, version as toVersion } from './signed-update.mjs'
 
-assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4].includes(process.argv.length))
+assert(process.env.DEPOT_QA_FIXTURE==='1' && [3,4,5].includes(process.argv.length))
 assert(process.env.NODE_USE_ENV_PROXY!=='1' && ![...process.execArgv,process.env.NODE_OPTIONS || '']
   .some(v=>v.includes('--use-env-proxy')),'Keinen Proxy für den lokalen Test verwenden.')
 const windows=process.platform==='win32'
-const fromVersion='3.8.0'
+const fromVersion='3.9.0'
 assert([undefined,'0','1'].includes(process.env.DEPOT_QA_SIGNED))
 const signed=process.env.DEPOT_QA_SIGNED==='1'
 assert(windows || (process.platform==='linux' && process.getuid()!==0))
 const source=await realpath(process.argv[2])
 const previous=process.argv[3]?await realpath(process.argv[3]):null
+const unsupported=process.argv[4]?await realpath(process.argv[4]):null
+assert(!unsupported||previous)
 const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>
     !/^(DEPOT_|SPRING_|JAVA_TOOL_OPTIONS|JDK_JAVA_OPTIONS|_JAVA_OPTIONS)/i.test(key)))
 env.DEPOT_QA_FIXTURE='1'
@@ -573,7 +576,7 @@ async function cycle(first,{root=program,database=data,rollback=false,launcher=f
     await available(55438)
     safe=true
   }
-  console.log(brand+' '+(old?fromVersion:toVersion)+' · '+(launcher?(windows?'Jarbor.cmd':'jarbor'):basename(command))+
+  console.log(brand+' '+(old?fromVersion+' (Altbestand)':toVersion)+' · '+(launcher?(windows?'Jarbor.cmd':'jarbor'):basename(command))+
     (first?' · Ersteinrichtung und Stopp OK':' · Neustart, Anmeldung und Stopp OK'))
 }
 // The signed path must yield the same inventory as the separately trusted setup.
@@ -591,19 +594,66 @@ async function deploySigned(bundle,update){
       err=>err.code===1 && /Signatur|Schl.ssel/.test(err.stderr))
     assert.deepEqual(await snapshot(),before)
     await setup(program,'verify')
+    // Recoveries belong to the old service. Even a verified update must leave their evidence intact.
+    const pending=join(data,'.settings-qa-interrupted.pending')
+    await writeFile(pending,'pending',{flag:'wx'})
+    try{
+      await assert.rejects(setup(source,'update-signed',...bundle.args,program,data),
+        err=>err.code===1 && /Offene Einstellungs.nderung/.test(err.stderr))
+      assert.equal(await readFile(pending,'utf8'),'pending')
+      assert.deepEqual(await snapshot(),before)
+      await setup(program,'verify')
+    }finally{
+      await rm(pending)
+    }
     await setup(source,'update-signed',...bundle.args,program,data)
   }else await setup(source,'install-signed',...bundle.args,program)
-  assert.deepEqual(await readFile(join(program,'files.sha256')),await readFile(join(source,'files.sha256')))
   console.log('Jarbor '+toVersion+' · '+(update?'update-signed mit vorheriger Abweisung des falschen Schlüssels':'install-signed')+' OK')
+}
+
+// Do not run the old server or touch its source package. Compatibility must be checked
+// before opening the data directory, validating a backup, or staging a replacement.
+async function rejectUnsupported(bundle,legacyJar,currentJar){
+  await setup(unsupported,'verify')
+  const jar=await verifiedJar(unsupported)
+  assert.notEqual(jar,legacyJar)
+  assert.notEqual(jar,currentJar)
+  const target=join(work,'Jarbor 3.8.0'), database=join(work,'Daten 3.8.0')
+  await setup(unsupported,'install',target)
+  await mkdir(database,{mode:0o700})
+  const marker=join(database,'marker.txt'), content=randomUUID()
+  await writeFile(marker,content,{flag:'wx'})
+  const before=(await readdir(work)).sort()
+  const command=bundle?['update-signed',...bundle.args]:['update']
+  await assert.rejects(setup(source,...command,target,database),
+    err=>err.code===1 && /Dieses Update erfordert Jarbor 3\.9\.0/.test(err.stderr))
+  assert.deepEqual((await readdir(work)).sort(),before)
+  assert.deepEqual(await readdir(database),['marker.txt'])
+  assert.equal(await readFile(marker,'utf8'),content)
+  assert.deepEqual(await readFile(join(target,'files.sha256')),await readFile(join(unsupported,'files.sha256')))
+  await setup(target,'verify')
+  console.log('Altbestand 3.8.0 vor Datenprüfung abgelehnt, Installation und Daten unverändert.')
+}
+
+async function verifyInstallation(expected){
+  assert.deepEqual(await readFile(join(program,'files.sha256')),await readFile(join(expected,'files.sha256')))
+  await setup(program,'verify')
 }
 
 try {
   await setup(source,'verify')
-  if(previous)await setup(previous,'verify')
+  const currentJar=await verifiedJar(source)
   const bundle=signed?await signedFixture(work):null
+  if(previous){
+    await setup(previous,'verify')
+    const legacyJar=await verifiedJar(previous)
+    // A restart of the same JAR is no upgrade, even if a package has been renamed.
+    assert.notEqual(legacyJar,currentJar,'Für das Update das ursprüngliche 3.9.0-Paket verwenden.')
+    if(unsupported)await rejectUnsupported(bundle,legacyJar,currentJar)
+  }
   if(bundle&&!previous)await deploySigned(bundle,false)
   else await setup(previous||source,'install',program)
-  await setup(program,'verify')
+  await verifyInstallation(previous||source)
   await checkLaunchers()
   await mkdir(data,{mode:0o700})
   await writeFile(join(data,'server.properties'),'port='+port+'\n')
@@ -613,7 +663,7 @@ try {
   if(previous){
     if(bundle)await deploySigned(bundle,true)
     else await setup(source,'update',program,data)
-    await setup(program,'verify')
+    await verifyInstallation(source)
     const saved=(await readdir(work,{withFileTypes:true})).filter(entry=>entry.isDirectory()&&
       entry.name.startsWith(basename(program)+'.previous-')&&/\.previous-[a-f0-9-]{36}$/.test(entry.name))
     assert.equal(saved.length,1)

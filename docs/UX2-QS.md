@@ -1,6 +1,6 @@
 # QS · Zweite Designrunde
 
-[Zur Bedienung und zu den Bildern](UX-Runde-2.md) · [Prüfsummen](../release/UX-Runde-2/SHA256SUMS.txt)
+[Zur Bedienung und zu den Bildern](UX-Runde-2.md) · Prüfsummen (damals `release/UX-Runde-2/SHA256SUMS.txt`)
 
 ## Arbeitsstand im Entwicklungsserver
 
@@ -13,7 +13,7 @@ Design, UI/UX und QS haben die drei Ansichten mit lokalen Testbeständen geprüf
 
 ## Auslieferungsstand
 
-TypeScript-Prüfung und Vite-Build erfolgreich. Maven `clean verify` mit JDK 21 bestand offline mit 66 Tests ohne Fehler oder übersprungene Tests. Die [Parser-Tests](../src/test/java/dev/depot/PomModelTest.java) berücksichtigen unter anderem Namensräume, lokale Versionsverwaltung, nicht auflösbare Platzhalter, DTDs, Tiefen- und Größenlimits.
+TypeScript-Prüfung und Vite-Build erfolgreich. Maven `clean verify` mit JDK 21 bestand offline mit 66 Tests ohne Fehler oder übersprungene Tests. Die [Parser-Tests](../jarbor-server/src/test/java/dev/jarbor/analysis/PomModelTest.java) berücksichtigen unter anderem Namensräume, lokale Versionsverwaltung, nicht auflösbare Platzhalter, DTDs, Tiefen- und Größenlimits.
 
 Die Prüfsummen beider Archive und ihre internen Manifeste wurden abgeglichen. In der Windows-Ausgabe wurden 1.814 Einträge, unter Linux 1.288 einschließlich symbolischer Links geprüft. Die JAR in beiden Archiven entspricht dem geprüften Build. Der eingebettete Webinhalt stimmt mit dem Web-Build überein. Die unveränderten 1.2.0-Archive im Arbeitsordner stimmen mit ihren vorhandenen Prüfsummen überein.
 

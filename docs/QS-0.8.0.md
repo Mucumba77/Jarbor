@@ -1,6 +1,6 @@
 # Depot 0.8.0 · Abnahme des lokalen Piloten
 
-Geprüft am 26. Dezember 2026 unter Windows x64. Der Paketlauf startete über [Depot.cmd](../release/Depot/Depot.cmd) mit den mitgelieferten Laufzeiten und einem leeren Testverzeichnis. Alle Störungen wurden in getrennten Testbeständen erzeugt. Die [Dashboard-Ansicht](Monitoring.png) und der [Meldungsverlauf](Meldungen.png) zeigen absichtlich provozierte Fehler und Quotenwarnungen.
+Geprüft am 26. Dezember 2026 unter Windows x64. Der Paketlauf startete über Depot.cmd (damals `release/Depot/Depot.cmd`) mit den mitgelieferten Laufzeiten und einem leeren Testverzeichnis. Alle Störungen wurden in getrennten Testbeständen erzeugt. Die [Dashboard-Ansicht](Monitoring.png) und der [Meldungsverlauf](Meldungen.png) zeigen absichtlich provozierte Fehler und Quotenwarnungen.
 
 ## Monitoring
 
@@ -19,7 +19,7 @@ Geprüft am 26. Dezember 2026 unter Windows x64. Der Paketlauf startete über [D
 ## Update und Regression
 
 - Eine Kopie des gestoppten Depot-0.7-Testbestands startete unter 0.8. Das Administratorkonto, die vorhandenen Repositories und die letzte Sicherung waren verfügbar. Ein zuvor veröffentlichtes JAR wurde über maven-public vor und nach dem Neustart mit passender SHA-256-Prüfsumme geladen. Grenzwert, Revision, Vorfalls-ID und Quittierung blieben erhalten. Der Downloadzähler begann neu.
-- TypeScript, Vite und Maven clean verify bestanden. Alle 37 Java-Tests einschließlich zehn [Monitoring-Tests](../src/test/java/dev/depot/MonitoringTest.java) liefen ohne Fehler oder Auslassungen.
+- TypeScript, Vite und Maven clean verify bestanden. Alle 37 Java-Tests einschließlich zehn [Monitoring-Tests](../jarbor-server/src/test/java/dev/jarbor/operations/MonitoringTest.java) liefen ohne Fehler oder Auslassungen.
 - Die zehn bisherigen HTTP-Prüfskripte erfassten 1.767 Prüfungen. Die [Monitoring-QS](../qa/monitoring.mjs) prüfte 124 HTTP-Antworten, die [Sicherungs-QS](../qa/backups.mjs) in diesem Lauf weitere 86 einschließlich Statusabfragen und 39 wiederhergestellte Objektdateien anhand ihrer Prüfsummen. Die Zahl der Statusabfragen hängt von der Laufzeit ab.
 - Die sieben Chrome-Skripte umfassten Ersteinrichtung, Anmeldung, Konten, Repositories, Berechtigungen, Artefakte, Speicher, Sicherungen und Monitoring. Mobilgeräte wurden über Fenstergrößen und Touch-Eingabe emuliert.
 - 50 gleichzeitige Abrufe aus zunächst leerem Cache ergaben übereinstimmende Bytes. Die Quellentests deckten Basic, Bearer, Zertifikatsprofil und Proxy ab.

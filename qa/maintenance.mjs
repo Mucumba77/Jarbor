@@ -192,13 +192,15 @@ async function manualCleanup(){
   const result=await post(storage+'/apply',body)
   assert.deepEqual([result.count,result.failed,result.freeBytes],[2,0,0])
   assert.equal((await preview()).count,0)
-  assert((await request('GET',url('keep'),200)).bytes.equals(shared))
   const orphans={mode:'orphans',repo:'',days:0}
   const plan=await post(storage+'/preview',orphans)
   assert.equal(plan.objects,0,'Nur geschützte Objekte erwartet.')
   assert.equal(plan.heldCount,1,'Das weiterhin referenzierte Objekt ist kein verwaistes Objekt.')
   const held=await post(storage+'/apply',{...orphans,revision:plan.revision,confirm:'LÖSCHEN'})
   assert.deepEqual([held.heldCount,held.objects,held.failed,held.freeBytes],[1,0,0,0])
+  // The download retains a shared storage lock until its retrieval has been recorded.
+  // Check that the shared bytes survived both exclusive cleanup passes.
+  assert((await request('GET',url('keep'),200)).bytes.equals(shared))
   const state=await read()
   assert.deepEqual(state.runs.map(r=>r.action).sort(),['orphans','trash'])
   assert(state.runs.every(r=>r.task==='cleanup' && !r.scheduled && r.status==='success' && r.summary))

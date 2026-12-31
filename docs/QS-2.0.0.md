@@ -8,7 +8,7 @@ Aus den Abschnitten 7 bis 9 des [Produktkonzepts](../output/pdf/Maven-Produktkon
 
 ## Funktionsprüfung
 
-- TypeScript, Vite und Maven mit JDK 21 erfolgreich. 107 Java-Tests ohne Fehler oder ausgelassene Tests. Die [sieben neuen Tests](../src/test/java/dev/depot/MavenDiffTest.java) behandeln Versionsreihenfolge, mehrwertige Eigenschaften, doppelte Deklarationen, Typ und Classifier, Änderungen an einzelnen Feldern, Snapshot-Zuordnung und Prüfung der POM-Datei.
+- TypeScript, Vite und Maven mit JDK 21 erfolgreich. 107 Java-Tests ohne Fehler oder ausgelassene Tests. Die [sieben neuen Tests](../jarbor-server/src/test/java/dev/jarbor/analysis/MavenDiffTest.java) behandeln Versionsreihenfolge, mehrwertige Eigenschaften, doppelte Deklarationen, Typ und Classifier, Änderungen an einzelnen Feldern, Snapshot-Zuordnung und Prüfung der POM-Datei.
 - Der [Vergleichstest](../qa/compare.mjs) bestand im Windows-Paket 161 HTTP-Prüfungen. Geprüft wurden unter anderem gleiche Pfade in zwei Repositories, Präfixgrenzen und Widerruf von Rechten, Filterung vor der Seitenauswahl, Snapshot-Ersetzung, JSON und Grenzen von 250 bzw. 251 direkten Abhängigkeiten.
 - Die QS prüfte den gemeinsamen Lesepfad von Abhängigkeitsansicht und Vergleich. Bei einer fehlenden katalogisierten POM-Datei blieb der Dateivergleich nutzbar. Die Abhängigkeitsansicht meldete HTTP 503 und nach Wiederherstellung wieder HTTP 200.
 - Die Variantenliste, 17 Vergleichspaare und ihre JSON-Downloads wurden gegen die OpenAPI-Schemas geprüft. Die Exporte stimmten mit den Ergebnissen überein.

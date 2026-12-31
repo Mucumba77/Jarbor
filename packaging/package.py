@@ -10,8 +10,8 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'release'
-NAME = 'Jarbor-3.9.0'
+VERSION = '4.0.0'
+NAME = 'Jarbor-' + VERSION
 JRE = 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/'
 PG = 'https://repo.maven.apache.org/maven2/io/zonky/test/postgres/'
 JRE_HASH = {
@@ -48,6 +48,7 @@ def files(os):
 
 def common():
     yield 'depot.jar', ROOT / 'target/depot.jar'
+    yield 'LICENSE', ROOT / 'LICENSE'
     yield 'README.md', ROOT / 'README.md'
     yield 'licenses/Nimbus.txt', ROOT / 'packaging/Nimbus-LICENSE'
     yield 'docs/Wartung-API.md', ROOT / 'docs/Wartung-API.md'
@@ -166,7 +167,9 @@ def linux():
 if __name__ == '__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--cache',type=Path,default=ROOT/'target/runtime')
+    parser.add_argument('--out',type=Path,default=ROOT/'release',help='Use a separate directory for test packages')
     args=parser.parse_args()
+    OUT=args.out.resolve()
     args.cache.mkdir(exist_ok=True,parents=True)
     OUT.mkdir(exist_ok=True)
     if os.path.lexists(OUT/'SHA256SUMS.txt.sig'):
@@ -180,7 +183,14 @@ if __name__ == '__main__':
                 or any(jar.read(f) != expected[f.filename[len(prefix):]].read_bytes() for f in assets)):
             parser.error('Web assets differ from web/dist. Rebuild the UI and run mvn clean verify before packaging.')
         assert b'Jarbor' in jar.read('BOOT-INF/classes/static/index.html'), 'Build the UI first'
-        assert ('Implementation-Version: '+NAME.split('-')[1]).encode() in jar.read('META-INF/MANIFEST.MF'), 'Wrong JAR version'
+        # Only the main attributes identify the application. Reject duplicate values and version prefixes.
+        main=jar.read('META-INF/MANIFEST.MF').decode('utf-8').replace('\r\n','\n').split('\n\n',1)[0]
+        fields=main.replace('\n ','').splitlines()
+        for key,value in [('Implementation-Version',VERSION),('Start-Class','dev.jarbor.Jarbor'),
+                          ('Main-Class','org.springframework.boot.loader.launch.JarLauncher')]:
+            matches=[line for line in fields if line.lower().startswith(key.lower()+':')]
+            if matches!=[key+': '+value]:
+                parser.error(f'Expected exactly one {key}: {value} in the JAR manifest.')
     paths=[windows(),linux()]
     sums=''.join(f'{digest(path)}  {path.name}\n' for path in paths)
     (OUT/'SHA256SUMS.txt').write_text(sums,encoding='ascii',newline='\n')

@@ -24,7 +24,7 @@ const run='qa-get-'+randomUUID().slice(0,8)
 const api='/api/v1/', url=api+'retrievals', repos=api+'repositories'
 const a=run+'-a', b=run+'-b', group=run+'-group', off=run+'-off', filtered=run+'-filtered'
 const remote=run+'-remote', empty=run+'-empty', guest={username:run,role:'scoped',password:randomUUID()}
-const actor='Abruf-QS '+run, marker=randomUUID(), fakeId=randomUUID()
+const actor='Abruf-QS %_! '+run, marker=randomUUID(), fakeId=randomUUID()
 const privateGroup='com.firma.'+run, prefix=privateGroup.replaceAll('.','/')+'/core'
 const file=prefix+'/1.0/core-1.0+qa.jar', meta=prefix+'/maven-metadata.xml'
 const dir=prefix+'/2.0-SNAPSHOT/', snap=dir+'core-2.0-20260101.120000-8.jar'
@@ -78,6 +78,7 @@ async function login(username,password){
   return {Cookie}
 }
 function validEntry(row){
+  for(const name of ['id','requestId','time'])assert.equal(typeof row[name],'string')
   assert.match(row.id,/^[1-9]\d*$/)
   assert.match(row.requestId,uuid)
   assert(Number.isFinite(Date.parse(row.time)))
@@ -158,7 +159,12 @@ async function prepare(){
   await local(off,{enabled:false})
   await local(filtered,{excludes:[privateGroup]})
   await local(empty)
-  const remoteRepo=await post(repos,{key:remote,type:'remote',offline:true,url:'https://repo.maven.apache.org/maven2/'})
+  // CI allows only the loopback TLS fixture. A default standalone installation uses its
+  // configured Central endpoint solely as an offline record and never fetches from it.
+  const loopback=info.allowedHosts.includes('localhost:18444')
+  if(env.DEPOT_QA_RETRIEVAL_REMOTE==='1') assert(loopback,'Lokale HTTPS-Testquelle fehlt in DEPOT_HOSTS.')
+  const offlineUrl=loopback?'https://localhost:18444/offline/':'https://repo.maven.apache.org/maven2/'
+  const remoteRepo=await post(repos,{key:remote,type:'remote',offline:true,url:offlineUrl})
   assert.equal(remoteRepo.offline,true)
   groupDef=await post(repos,{key:group,type:'virtual',members:[a,b]})
   await post(api+'users',guest)
@@ -284,6 +290,18 @@ async function rights(){
   assert(first.row.steps[2].access.includes(guest.username))
   assert(first.row.steps[2].access.includes(prefix))
   assert.deepEqual(ids((await page({actor:actor.toUpperCase(),repo:group})).items),[first.row.requestId])
+  const selected={requestId:first.row.requestId,repo:group}
+  assert.deepEqual((await page({...selected,source:b,actor:'%_!',q:'%_!'})).items,[first.row])
+  for(const wrong of [{actor:'A_ruf-QS'},{actor:'A%ruf-QS'},{q:'A_ruf-QS'},{q:'A%ruf-QS'},{source:a}]){
+    const data=await page({...selected,...wrong})
+    assert.deepEqual(data.items,[])
+    assert.equal(data.next,null)
+  }
+  // An account or token may not inspect its own request through the administrative history.
+  for(const auth of [member,ci]){
+    await page(selected,auth,403)
+    await get(exportPath(first.row.requestId),auth,403)
+  }
   await remove(api+'permissions/'+rule.id)
   await fetchFile(b,file,404,{outcome:'DENIED',source:'',sha256:''},{auth:ci})
   assert.deepEqual(await get(exportPath(first.row.requestId)),first.row)
@@ -359,7 +377,9 @@ async function remoteHistory(){
   const miss=[404,'MISS','MISS',false], limited=[429,'ERROR','ERROR',false]
   for(const key of [basic,bearer]){
     const path=pom('probe')
-    assert.deepEqual(await rows(key,path),[fresh,cached])
+    // changeDuringFetch in remote.mjs also reads the bearer repository's cached POM offline.
+    const expected=key===bearer?[fresh,cached,[200,'OFFLINE','OFFLINE',false]]:[fresh,cached]
+    assert.deepEqual(await rows(key,path),expected)
     await fetchFile(key,path,200,{rule:'DIRECT',source:key,outcome:'OFFLINE'},{steps:[[key,'OFFLINE']]})
   }
   for(const name of ['busy','rate'])assert.deepEqual(await rows(basic,pom(name)),[fresh])

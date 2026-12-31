@@ -16,14 +16,14 @@ Geprüft am 26. Dezember 2026 unter Windows x64 auf getrennten Depot-Testinstanz
 
 ## Update und Rücksicherung
 
-- Der [Assistent](../src/main/java/dev/depot/Setup.java) aktualisierte eine gestoppte Kopie von Depot 1.1.0. Alle 1.815 Dateien der aufbewahrten Programmversion stimmten mit dem 1.1-ZIP überein. Über den Windows-Diensthost im Testmodus wurden 397 aktive Pfade indiziert.
+- Der [Assistent](../jarbor-installer/src/main/java/dev/jarbor/setup/Setup.java) aktualisierte eine gestoppte Kopie von Depot 1.1.0. Alle 1.815 Dateien der aufbewahrten Programmversion stimmten mit dem 1.1-ZIP überein. Über den Windows-Diensthost im Testmodus wurden 397 aktive Pfade indiziert.
 - Eine Sicherung aus 1.1 im Format 3 wurde geprüft, separat wiederhergestellt und gestartet. In beiden Beständen lieferte die Suche mit `artifactId=cor&groupId=firma&property=stage&value=approved` das frühere JAR. Seine Prüfsumme, Eigenschaften und Koordinaten stimmten. Ein freigegebener Build war über beide APIs lesbar. Auch virtuelle Downloads und die Zuordnung zu Quelle und Freigabeziel wurden geprüft.
 - Eine weitere Sicherung nach 2.500 zusätzlichen Test-Deployments enthielt 2.589 Dateien einschließlich Papierkorb und 2.570 Objekte. Nach Prüfung und Rücksicherung meldete der Diensthost den ersten Stapel mit 500 und zum Abschluss 2.588 aktive Pfade. Vor dem Bereitschaftssignal war der Index vollständig. Die letzte Seite mit zehn von 2.500 Treffern und der exakte Treffer `mod-1234` einschließlich Download und SHA-256 wurden geprüft.
 - Bei einer zusätzlichen Sicherung nach dem [Remote-Test](../qa/remote.mjs) erkannte Depot korrekt das fehlende temporäre Zertifikat. Die Testbereinigung entfernt jetzt zunächst die Referenzen der Offline-Testquellen unter Wahrung ihrer Cache-Identität und löscht anschließend das Testzertifikat. Der Nachtest mit 34 HTTP-Prüfungen sowie anschließender Sicherung und Archivprüfung bestand.
 
 ## Regression und Pakete
 
-- TypeScript, Vite und Maven `clean verify` erfolgreich. 62 Java-Tests ohne Fehler oder Auslassungen, darunter sechs [neue Tests](../src/test/java/dev/depot/MavenCoordinatesTest.java).
+- TypeScript, Vite und Maven `clean verify` erfolgreich. 62 Java-Tests ohne Fehler oder Auslassungen, darunter sechs [neue Tests](../jarbor-server/src/test/java/dev/jarbor/artifacts/MavenCoordinatesTest.java).
 - Elf Chrome-Skripte und 2.637 gezählte HTTP-Antworten in 16 Skripten im vollständigen Windows-Paketlauf. Davon 1.767 im bisherigen Grundumfang, 126 im Monitoring, 183 bei Builds, 223 bei Eigenschaften, 88 bei Sicherungen, 167 bei der Maven-Suche und 83 bei Build-Verweisen. Die Abfragen des Sicherungsfortschritts variieren. Die zusätzlichen Nachtests sind separat ausgewiesen.
 - Zwei [Pilotläufe](../qa/maven/pilot.mjs) mit Maven 3.9.9 und Gradle 8.14.3 bestanden mit je zwölf Tests einschließlich Sammeltests. Release, Snapshot, Parent, BOM, Plugin, Build-Info, erneuter Build bei abgeschalteter Quelle und eingeschränkte Rechte geprüft. 50 parallele Cache-Anfragen ergaben identische Inhalte.
 - Der [Pakettest](../qa/package.mjs) bestand mit Installation in einen neuen Ordner, Ersteinrichtung, Stopp, Neustart und erneuter Anmeldung. Über den Windows-Diensthost im Testmodus bestanden die [HTTPS-Prüfung](../qa/https.mjs) und erneut die 167 HTTP-Prüfungen zur Maven-Suche.

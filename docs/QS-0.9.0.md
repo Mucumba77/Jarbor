@@ -1,6 +1,6 @@
 # Depot 0.9.0 · Abnahme des lokalen Piloten
 
-Geprüft am 26. Dezember 2026 unter Windows x64. Der Paketlauf erfolgte mit [Depot.cmd](../release/Depot/Depot.cmd), den mitgelieferten Laufzeiten und einem eigenen leeren Datenverzeichnis. Update, Dateiaustausch, Löschtests und Wiederherstellungen erfolgten ausschließlich in isolierten Testbeständen.
+Geprüft am 26. Dezember 2026 unter Windows x64. Der Paketlauf erfolgte mit Depot.cmd (damals `release/Depot/Depot.cmd`), den mitgelieferten Laufzeiten und einem eigenen leeren Datenverzeichnis. Update, Dateiaustausch, Löschtests und Wiederherstellungen erfolgten ausschließlich in isolierten Testbeständen.
 
 ## Build-Informationen und Freigabe
 
@@ -22,7 +22,7 @@ Geprüft am 26. Dezember 2026 unter Windows x64. Der Paketlauf erfolgte mit [Dep
 
 ## Regression und Pakete
 
-- Web-Build mit TypeScript und Vite sowie Maven clean verify bestanden. Alle 43 Java-Tests liefen erfolgreich, darunter fünf neue [Build-Tests](../src/test/java/dev/depot/BuildReportTest.java) und der zusätzliche Formatvergleich.
+- Web-Build mit TypeScript und Vite sowie Maven clean verify bestanden. Alle 43 Java-Tests liefen erfolgreich, darunter fünf neue [Build-Tests](../jarbor-server/src/test/java/dev/jarbor/builds/BuildReportTest.java) und der zusätzliche Formatvergleich.
 - Insgesamt 2.150 gezählte HTTP-Prüfungen im Paketlauf. Die bisherigen zehn Skripte umfassen 1.767 Prüfungen, das Monitoring 124, die [Build-QS](../qa/builds.mjs) 171 und die Sicherungs-QS 88. Die Zahl der Statusabfragen für Sicherungsaufträge ist laufzeitabhängig.
 - Acht Chrome-Skripte deckten die Weboberfläche ab. Die kleinen Fenstergrößen waren emuliert. 50 parallele Cache-Abrufe übermittelten identische Daten. Der Quellentest prüfte Basic, Bearer, Zertifikatsprofil und Proxy.
 - Zwei [Maven- und Gradle-Läufe](../qa/maven/README.md) mit Maven 3.9.9 und Gradle 8.14.3 bestanden mit je zwölf Tests einschließlich Sammeltests. Beide meldeten das tatsächlich veröffentlichte Release mit JAR, POM und Compiler-Plugin über die Build-Info-Teilmenge. Die Prüfsummen entsprachen den lokal berechneten Werten. Der erste Lauf wiederholte den Maven-Build bei abgeschalteter Quelle und leerem Client-Cache. Der zweite verwendete vier eingeschränkte Freigaben. Das Testkonto wurde entfernt.

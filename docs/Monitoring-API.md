@@ -99,6 +99,19 @@ Neue Gauges ohne dynamische Labels, jeweils mit Präfix `depot_`
 | `http_requests_5m`, `http_errors_5xx_5m` | Anfragen und HTTP 5xx in den letzten fünf Minuten |
 | `threshold_cpu_percent`, `threshold_database_seconds`, `threshold_http_requests_5m` | Konfigurierte Grenzen, 0 bedeutet aus |
 
+### Datenbankpool ab 4.0
+
+Spring Boot Actuator bindet die HikariCP-Messwerte an Micrometer. Jarbor gibt nur die folgenden aggregierten Serien im bisherigen Admin-Export aus. Der Export enthält keine Poolnamen, URLs oder anderen dynamischen Labels. Fehlende Messwerte werden ausgelassen. Es ist kein separater Actuator-Port erforderlich.
+
+| Serie | Bedeutung |
+| --- | --- |
+| `depot_database_connections_active`, `_idle`, `_pending`, `_max` | Ausgeliehene und freie Verbindungen, wartende Anfragen und konfigurierte Höchstzahl |
+| `depot_database_connection_acquire_count_total`, `depot_database_connection_acquire_seconds_total` | Anzahl und gesamte Wartezeit erfolgreicher Ausleihen |
+| `depot_database_connection_usage_count_total`, `depot_database_connection_usage_seconds_total` | Anzahl und gesamte Dauer abgeschlossener Ausleihen |
+| `depot_database_connection_timeouts_total` | Zeitüberschreitungen beim Bezug einer Verbindung |
+
+Die Zähler gelten seit dem Start der jeweiligen Pools. Für eine mittlere Wartezeit im Beobachtungsfenster die Zunahme der Wartezeit durch die Zunahme der Ausleihen teilen. Bei null Ausleihen ist der Mittelwert nicht definiert.
+
 ## Schwellen und Meldungen
 
 Vor PUT die `settings` aus der aktuellen Antwort lesen und deren Revision unverändert mitsenden. Beispiel mit Standardwerten und einer beispielhaften Revision

@@ -26,7 +26,7 @@ Vor dem Verschieben oder Löschen einer einzelnen Datei zeigt die Vorschau beide
 
 ## Depot 2.1 · Dunkle Oberfläche
 
-Seit **Depot 2.1** gehört die dunkle Oberfläche zur regulären Anwendung. Die [Paketabnahme](QS-2.1.0.md) enthält Aufnahmen der ausgelieferten Fassung und des neuen Wegs vom [Abhängigkeitsgraph](2.1/graph.png) zu den [Moduldateien](2.1/quellen.png). Die frühere [Entwurfsdokumentation](Design-Entwurf.md) und die [Bildergalerie](../output/Depot-Entwurf/index.html) zeigen den Entwicklungsstand vor 2.1.
+Seit **Depot 2.1** gehört die dunkle Oberfläche zur regulären Anwendung. Die [Paketabnahme](QS-2.1.0.md) enthält Aufnahmen der ausgelieferten Fassung und des neuen Wegs vom [Abhängigkeitsgraph](2.1/graph.png) zu den [Moduldateien](2.1/quellen.png). Die frühere [Entwurfsdokumentation](Design-Entwurf.md) und die Bildergalerie (damals `output/Depot-Entwurf/index.html`) zeigen den Entwicklungsstand vor 2.1.
 
 Die folgenden Abschnitte dokumentieren die bisherigen Fassungen.
 
@@ -36,7 +36,7 @@ Der Entwurf richtet sich an Entwickler, Build-Verantwortliche und Administratore
 
 ## Visuelle Identität
 
-Das [Signet](../web/public/depot.svg) zeigt ein offenes D. Drei waagerechte Ebenen greifen das Stapeln von Paketen auf. Die mittlere Ebene steht leicht vor, die untere ist wie eine gefaltete Lasche abgesetzt. Die Wortmarke „Depot“ steht rechts daneben in Inter, 23 px, Gewicht 700. Signet in der Navigation 34 px, im Browser-Tab 16 px. Steht die Wortmarke daneben, ist das Signet für Screenreader dekorativ.
+Das Signet (damals `web/public/depot.svg`) zeigt ein offenes D. Drei waagerechte Ebenen greifen das Stapeln von Paketen auf. Die mittlere Ebene steht leicht vor, die untere ist wie eine gefaltete Lasche abgesetzt. Die Wortmarke „Depot“ steht rechts daneben in Inter, 23 px, Gewicht 700. Signet in der Navigation 34 px, im Browser-Tab 16 px. Steht die Wortmarke daneben, ist das Signet für Screenreader dekorativ.
 
 | Einsatz | Farbe | Text oder Akzent | Kontrast |
 |---|---|---|---|

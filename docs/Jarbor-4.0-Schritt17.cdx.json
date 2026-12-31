@@ -1,0 +1,2489 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:maven/dev.jarbor/jarbor-server@4.0.0",
+      "name": "jarbor-server",
+      "version": "4.0.0",
+      "purl": "pkg:maven/dev.jarbor/jarbor-server@4.0.0",
+      "group": "dev.jarbor",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f7ef56678ff0e5c97b9045468419b4d4c1a74f14ffa3b4161e008df6c343ee2c"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/ch.qos.logback/logback-classic@1.6.8",
+      "name": "logback-classic",
+      "version": "1.6.8",
+      "purl": "pkg:maven/ch.qos.logback/logback-classic@1.6.8",
+      "group": "ch.qos.logback",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3fb623a3dd20bcc00790616165a0d53b40b3a7407d78e56d985ad3a7bd1d2ef0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/logback-classic-1.6.8.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/ch.qos.logback/logback-core@1.6.8",
+      "name": "logback-core",
+      "version": "1.6.8",
+      "purl": "pkg:maven/ch.qos.logback/logback-core@1.6.8",
+      "group": "ch.qos.logback",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc59a732c3fcb60b9a5df01c459a705fccf7dbe3b4858267265ffc72706685fa"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/logback-core-1.6.8.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21",
+      "name": "jackson-annotations",
+      "version": "2.21",
+      "purl": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21",
+      "group": "com.fasterxml.jackson.core",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jackson-annotations-2.21.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.fasterxml/classmate@1.8.0",
+      "name": "classmate",
+      "version": "1.8.0",
+      "purl": "pkg:maven/com.fasterxml/classmate@1.8.0",
+      "group": "com.fasterxml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "87356fc32fbb01f8cffd826281abe4f0677d9643c7e2912de11b11789a43aa62"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/classmate-1.8.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.github.stephenc.jcip/jcip-annotations@1.0-1",
+      "name": "jcip-annotations",
+      "version": "1.0-1",
+      "purl": "pkg:maven/com.github.stephenc.jcip/jcip-annotations@1.0-1",
+      "group": "com.github.stephenc.jcip",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4fccff8382aafc589962c4edb262f6aa595e34f1e11e61057d1c6a96e8fc7323"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jcip-annotations-1.0-1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.nimbusds/content-type@2.3",
+      "name": "content-type",
+      "version": "2.3",
+      "purl": "pkg:maven/com.nimbusds/content-type@2.3",
+      "group": "com.nimbusds",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "60349793e006fba96b532cb0c21e10e969fe0db8d87f91c3b9eaf82ba2998895"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/content-type-2.3.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.nimbusds/lang-tag@1.7",
+      "name": "lang-tag",
+      "version": "1.7",
+      "purl": "pkg:maven/com.nimbusds/lang-tag@1.7",
+      "group": "com.nimbusds",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e8c1c594e2425bdbea2d860de55c69b69fc5d59454452449a0f0913c2a5b8a31"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/lang-tag-1.7.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.11.1",
+      "name": "nimbus-jose-jwt",
+      "version": "10.11.1",
+      "purl": "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.11.1",
+      "group": "com.nimbusds",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ffd6a3d4652ef4bc0bc3b688d63124e97a5e67f9ddd24a64f236e3c98f64d7c4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/nimbus-jose-jwt-10.11.1.jar"
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "bom-ref": "BOOT-INF/lib/nimbus-jose-jwt-10.11.1.jar!/pkg:maven/com.github.stephenc.jcip/jcip-annotations@1.0-1",
+          "name": "jcip-annotations",
+          "version": "1.0-1",
+          "purl": "pkg:maven/com.github.stephenc.jcip/jcip-annotations@1.0-1",
+          "group": "com.github.stephenc.jcip",
+          "properties": [
+            {
+              "name": "jarbor:maven:evidence",
+              "value": "embedded pom.properties"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "bom-ref": "BOOT-INF/lib/nimbus-jose-jwt-10.11.1.jar!/pkg:maven/com.google.code.gson/gson@2.14.0",
+          "name": "gson",
+          "version": "2.14.0",
+          "purl": "pkg:maven/com.google.code.gson/gson@2.14.0",
+          "group": "com.google.code.gson",
+          "properties": [
+            {
+              "name": "jarbor:maven:evidence",
+              "value": "embedded pom.properties"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.nimbusds/oauth2-oidc-sdk@11.38.2",
+      "name": "oauth2-oidc-sdk",
+      "version": "11.38.2",
+      "purl": "pkg:maven/com.nimbusds/oauth2-oidc-sdk@11.38.2",
+      "group": "com.nimbusds",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "30e63220c15bd93006c557bd0d614bb57a5f00232188693577c222383ea4bbe7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/oauth2-oidc-sdk-11.38.2.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.sun.istack/istack-commons-runtime@4.1.2",
+      "name": "istack-commons-runtime",
+      "version": "4.1.2",
+      "purl": "pkg:maven/com.sun.istack/istack-commons-runtime@4.1.2",
+      "group": "com.sun.istack",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7fd6792361f4dd00f8c56af4a20cecc0066deea4a8f3dec38348af23fc2296ee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/istack-commons-runtime-4.1.2.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.zaxxer/HikariCP@7.1.0",
+      "name": "HikariCP",
+      "version": "7.1.0",
+      "purl": "pkg:maven/com.zaxxer/HikariCP@7.1.0",
+      "group": "com.zaxxer",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2be45c641b841e81df87292e181f2c203500c5f0e9a1676f135927387f3cf40b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/HikariCP-7.1.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/commons-logging/commons-logging@1.4.0",
+      "name": "commons-logging",
+      "version": "1.4.0",
+      "purl": "pkg:maven/commons-logging/commons-logging@1.4.0",
+      "group": "commons-logging",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/commons-logging-1.4.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/dev.jarbor/jarbor-artifact-model@4.0.0",
+      "name": "jarbor-artifact-model",
+      "version": "4.0.0",
+      "purl": "pkg:maven/dev.jarbor/jarbor-artifact-model@4.0.0",
+      "group": "dev.jarbor",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f70851bbd5b8206d6eceedcb6828f709bc6a5cf45e2002e48e09a9cf065320a0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jarbor-artifact-model-4.0.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/dev.jarbor/jarbor-cli@4.0.0",
+      "name": "jarbor-cli",
+      "version": "4.0.0",
+      "purl": "pkg:maven/dev.jarbor/jarbor-cli@4.0.0",
+      "group": "dev.jarbor",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "384f71a6691e3ffef6ced62a3b511f44e3bb340cd63642643d8016904b4191a8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jarbor-cli-4.0.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/dev.jarbor/jarbor-installer@4.0.0",
+      "name": "jarbor-installer",
+      "version": "4.0.0",
+      "purl": "pkg:maven/dev.jarbor/jarbor-installer@4.0.0",
+      "group": "dev.jarbor",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c8a02b0054562b6193a1c8ec6ef0a954e007b7a1bd199579b31944b023276b24"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jarbor-installer-4.0.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.micrometer/micrometer-commons@1.18.1",
+      "name": "micrometer-commons",
+      "version": "1.18.1",
+      "purl": "pkg:maven/io.micrometer/micrometer-commons@1.18.1",
+      "group": "io.micrometer",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d01cbe477254327d478c7b830240a25500d63a409893dd1c6b080c012b1160c5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/micrometer-commons-1.18.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.micrometer/micrometer-core@1.18.1",
+      "name": "micrometer-core",
+      "version": "1.18.1",
+      "purl": "pkg:maven/io.micrometer/micrometer-core@1.18.1",
+      "group": "io.micrometer",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f77bf4d7ca59d67df6a39ec7538c21b3e9971925ade81aadbf5cba94ff263abf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/micrometer-core-1.18.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.micrometer/micrometer-jakarta9@1.18.1",
+      "name": "micrometer-jakarta9",
+      "version": "1.18.1",
+      "purl": "pkg:maven/io.micrometer/micrometer-jakarta9@1.18.1",
+      "group": "io.micrometer",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de02fbcb986476de53e5a827a646117308db2fc25597cd10a9bc786e1546236a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/micrometer-jakarta9-1.18.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/io.micrometer/micrometer-observation@1.18.1",
+      "name": "micrometer-observation",
+      "version": "1.18.1",
+      "purl": "pkg:maven/io.micrometer/micrometer-observation@1.18.1",
+      "group": "io.micrometer",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cbb7900c87820e8d86908b88b2e9132cd3ab72c4d5fa64454c226912683563d5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/micrometer-observation-1.18.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/jakarta.activation/jakarta.activation-api@2.1.4",
+      "name": "jakarta.activation-api",
+      "version": "2.1.4",
+      "purl": "pkg:maven/jakarta.activation/jakarta.activation-api@2.1.4",
+      "group": "jakarta.activation",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c9db52100ce6c8aac95cc39075f95720d2e561b11f8051b81c121ad4effd7004"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jakarta.activation-api-2.1.4.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0",
+      "name": "jakarta.annotation-api",
+      "version": "3.0.0",
+      "purl": "pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0",
+      "group": "jakarta.annotation",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b01f55552284cfb149411e64eabca75e942d26d2e1786b32914250e4330afaa2"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jakarta.annotation-api-3.0.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/jakarta.inject/jakarta.inject-api@2.0.1",
+      "name": "jakarta.inject-api",
+      "version": "2.0.1",
+      "purl": "pkg:maven/jakarta.inject/jakarta.inject-api@2.0.1",
+      "group": "jakarta.inject",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f7dc98062fccf14126abb751b64fab12c312566e8cbdc8483598bffcea93af7c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jakarta.inject-api-2.0.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/jakarta.persistence/jakarta.persistence-api@3.2.0",
+      "name": "jakarta.persistence-api",
+      "version": "3.2.0",
+      "purl": "pkg:maven/jakarta.persistence/jakarta.persistence-api@3.2.0",
+      "group": "jakarta.persistence",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "be8a26b0e75c84c1b7600f759256fbc68d60333d89ec0ce3f784fc3ffa09aa8c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jakarta.persistence-api-3.2.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/jakarta.transaction/jakarta.transaction-api@2.0.1",
+      "name": "jakarta.transaction-api",
+      "version": "2.0.1",
+      "purl": "pkg:maven/jakarta.transaction/jakarta.transaction-api@2.0.1",
+      "group": "jakarta.transaction",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50c0a7c760c13ae6c042acf182b28f0047413db95b4636fb8879bcffab5ba875"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jakarta.transaction-api-2.0.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/jakarta.validation/jakarta.validation-api@3.1.1",
+      "name": "jakarta.validation-api",
+      "version": "3.1.1",
+      "purl": "pkg:maven/jakarta.validation/jakarta.validation-api@3.1.1",
+      "group": "jakarta.validation",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "63ce00156388c365f3ac1be71fcfaf114682fc0c452020b5df6e7ec236e142ab"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jakarta.validation-api-3.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/jakarta.xml.bind/jakarta.xml.bind-api@4.0.5",
+      "name": "jakarta.xml.bind-api",
+      "version": "4.0.5",
+      "purl": "pkg:maven/jakarta.xml.bind/jakarta.xml.bind-api@4.0.5",
+      "group": "jakarta.xml.bind",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e489b6c874c4119e003ff1403db523ee3a8959ec499f3de29e77245efccf216"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jakarta.xml.bind-api-4.0.5.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/javax.inject/javax.inject@1",
+      "name": "javax.inject",
+      "version": "1",
+      "purl": "pkg:maven/javax.inject/javax.inject@1",
+      "group": "javax.inject",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/javax.inject-1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/net.bytebuddy/byte-buddy@1.18.17",
+      "name": "byte-buddy",
+      "version": "1.18.17",
+      "purl": "pkg:maven/net.bytebuddy/byte-buddy@1.18.17",
+      "group": "net.bytebuddy",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bb78cc9d290d13e27e86fe89fb171521516a33c9822a528c0f151bece5790276"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/byte-buddy-1.18.17.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/net.minidev/accessors-smart@2.6.1",
+      "name": "accessors-smart",
+      "version": "2.6.1",
+      "purl": "pkg:maven/net.minidev/accessors-smart@2.6.1",
+      "group": "net.minidev",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "05d0bbc1ca20163b8ed60a45596d95ed526a71732c47e5cc58e6454d6a5c9694"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/accessors-smart-2.6.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/net.minidev/json-smart@2.6.1",
+      "name": "json-smart",
+      "version": "2.6.1",
+      "purl": "pkg:maven/net.minidev/json-smart@2.6.1",
+      "group": "net.minidev",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "30f83e94e2ed0fe0e090b5d00fcae8bc0c95aa6883d3b9601ea67fc51418237e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/json-smart-2.6.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.antlr/antlr4-runtime@4.13.2",
+      "name": "antlr4-runtime",
+      "version": "4.13.2",
+      "purl": "pkg:maven/org.antlr/antlr4-runtime@4.13.2",
+      "group": "org.antlr",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dd3e8a13a2d669bf84fb8d834de35ce4875f27157698d206241ec8488aadcaf7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/antlr4-runtime-4.13.2.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-api@2.26.1",
+      "name": "log4j-api",
+      "version": "2.26.1",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-api@2.26.1",
+      "group": "org.apache.logging.log4j",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/log4j-api-2.26.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.logging.log4j/log4j-to-slf4j@2.26.1",
+      "name": "log4j-to-slf4j",
+      "version": "2.26.1",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-to-slf4j@2.26.1",
+      "group": "org.apache.logging.log4j",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6b10bc838a3c773b3fd02979c7ef4e7a443371fa89bda4415d89099bbee224df"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/log4j-to-slf4j-2.26.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven.resolver/maven-resolver-api@1.9.27",
+      "name": "maven-resolver-api",
+      "version": "1.9.27",
+      "purl": "pkg:maven/org.apache.maven.resolver/maven-resolver-api@1.9.27",
+      "group": "org.apache.maven.resolver",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a895d222283666a7320ddc76615e2e93a41fabd93ce9a6bf9ddee39272bb87b4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-resolver-api-1.9.27.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven.resolver/maven-resolver-impl@1.9.27",
+      "name": "maven-resolver-impl",
+      "version": "1.9.27",
+      "purl": "pkg:maven/org.apache.maven.resolver/maven-resolver-impl@1.9.27",
+      "group": "org.apache.maven.resolver",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "295d48ea2a8bb3aef51888967f105fb6251997d111f13c32d28919fd9b1c951e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-resolver-impl-1.9.27.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven.resolver/maven-resolver-named-locks@1.9.27",
+      "name": "maven-resolver-named-locks",
+      "version": "1.9.27",
+      "purl": "pkg:maven/org.apache.maven.resolver/maven-resolver-named-locks@1.9.27",
+      "group": "org.apache.maven.resolver",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b39ecd4da98fdac5068e6f5d16910a71f4e4d48e95e17d107f6603e18f2b3fdf"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-resolver-named-locks-1.9.27.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven.resolver/maven-resolver-spi@1.9.27",
+      "name": "maven-resolver-spi",
+      "version": "1.9.27",
+      "purl": "pkg:maven/org.apache.maven.resolver/maven-resolver-spi@1.9.27",
+      "group": "org.apache.maven.resolver",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1cab02f45bc58d5f4d8e084eaf032f13ea1a5fc9021d8bd74f8360ebb6593e5a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-resolver-spi-1.9.27.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven.resolver/maven-resolver-util@1.9.27",
+      "name": "maven-resolver-util",
+      "version": "1.9.27",
+      "purl": "pkg:maven/org.apache.maven.resolver/maven-resolver-util@1.9.27",
+      "group": "org.apache.maven.resolver",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "74a12548f0d6aad13c728666288c1e81201c24bd05bb4e4ec8c1558517b379a7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-resolver-util-1.9.27.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven/maven-artifact@3.9.16",
+      "name": "maven-artifact",
+      "version": "3.9.16",
+      "purl": "pkg:maven/org.apache.maven/maven-artifact@3.9.16",
+      "group": "org.apache.maven",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "54cc1c1ef932e3d4a903352111b42b4d3c3ed8e7a1d0de73b625309d9c3ad3e8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-artifact-3.9.16.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven/maven-builder-support@3.9.16",
+      "name": "maven-builder-support",
+      "version": "3.9.16",
+      "purl": "pkg:maven/org.apache.maven/maven-builder-support@3.9.16",
+      "group": "org.apache.maven",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "02972384eae3495801565fd27abb84cfd75a8e6d2cbb1ae0c556752ebc2b1cde"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-builder-support-3.9.16.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven/maven-model-builder@3.9.16",
+      "name": "maven-model-builder",
+      "version": "3.9.16",
+      "purl": "pkg:maven/org.apache.maven/maven-model-builder@3.9.16",
+      "group": "org.apache.maven",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "002be86d1f53b36f559a0786034a17598d71087f1935f205a1f9e51d4dd124b3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-model-builder-3.9.16.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven/maven-model@3.9.16",
+      "name": "maven-model",
+      "version": "3.9.16",
+      "purl": "pkg:maven/org.apache.maven/maven-model@3.9.16",
+      "group": "org.apache.maven",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f59d86a507c241bf17bbf050050d1b8b9c0d34d5010a7e2386c3cab7c83b93de"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-model-3.9.16.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven/maven-repository-metadata@3.9.16",
+      "name": "maven-repository-metadata",
+      "version": "3.9.16",
+      "purl": "pkg:maven/org.apache.maven/maven-repository-metadata@3.9.16",
+      "group": "org.apache.maven",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bc3dd413b89a16b695f35a5d0496b58ea2787c30b7b6062c130d24d6d764720f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-repository-metadata-3.9.16.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.maven/maven-resolver-provider@3.9.16",
+      "name": "maven-resolver-provider",
+      "version": "3.9.16",
+      "purl": "pkg:maven/org.apache.maven/maven-resolver-provider@3.9.16",
+      "group": "org.apache.maven",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72a2d6aad3708e2c708b659b292ae9587a4d170ec88f48466290318730221118"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/maven-resolver-provider-3.9.16.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.30",
+      "name": "tomcat-embed-core",
+      "version": "11.0.30",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core@11.0.30",
+      "group": "org.apache.tomcat.embed",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0743278a16033d44e83f70dd26f5a7cfad2d8d7f6068c76cfc3201c89a1323a9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/tomcat-embed-core-11.0.30.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@11.0.30",
+      "name": "tomcat-embed-el",
+      "version": "11.0.30",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-el@11.0.30",
+      "group": "org.apache.tomcat.embed",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "86efcb8abd3a2aba0abafc8cf970fe83a4cbaa74ea81d80e5a55b32a38046396"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/tomcat-embed-el-11.0.30.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-websocket@11.0.30",
+      "name": "tomcat-embed-websocket",
+      "version": "11.0.30",
+      "purl": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-websocket@11.0.30",
+      "group": "org.apache.tomcat.embed",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c3ec8f4da2fb0235c9d95b2043f08e6966233cb1bc93264fe58a685e37ef0e9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/tomcat-embed-websocket-11.0.30.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.aspectj/aspectjweaver@1.9.27",
+      "name": "aspectjweaver",
+      "version": "1.9.27",
+      "purl": "pkg:maven/org.aspectj/aspectjweaver@1.9.27",
+      "group": "org.aspectj",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d8f63b252500ba50ec201a2e9fd1de74603e46c9537896b9b0b4cf14b22dbfa5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/aspectjweaver-1.9.27.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.checkerframework/checker-qual@3.55.1",
+      "name": "checker-qual",
+      "version": "3.55.1",
+      "purl": "pkg:maven/org.checkerframework/checker-qual@3.55.1",
+      "group": "org.checkerframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "857658c8bdcbff794949a8d9922f88d63ee3751c203c7cd7d21ea97f9e745288"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/checker-qual-3.55.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.codehaus.plexus/plexus-interpolation@1.29",
+      "name": "plexus-interpolation",
+      "version": "1.29",
+      "purl": "pkg:maven/org.codehaus.plexus/plexus-interpolation@1.29",
+      "group": "org.codehaus.plexus",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "088d444dbcedfb384630d8686697ece3c401d6f33c8f8b3aa7259ea1c6996878"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/plexus-interpolation-1.29.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.codehaus.plexus/plexus-utils@3.6.1",
+      "name": "plexus-utils",
+      "version": "3.6.1",
+      "purl": "pkg:maven/org.codehaus.plexus/plexus-utils@3.6.1",
+      "group": "org.codehaus.plexus",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "05a63effd67e2d6b9d610cc82e2bd7473289d34802e57a529b28110f28af5679"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/plexus-utils-3.6.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.angus/angus-activation@2.0.3",
+      "name": "angus-activation",
+      "version": "2.0.3",
+      "purl": "pkg:maven/org.eclipse.angus/angus-activation@2.0.3",
+      "group": "org.eclipse.angus",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a6bd35c538cf90fff941ad6258c40c08fca0b5c9c3f536c657114f27ce0527a7"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/angus-activation-2.0.3.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.eclipse.sisu/org.eclipse.sisu.inject@1.0.0",
+      "name": "org.eclipse.sisu.inject",
+      "version": "1.0.0",
+      "purl": "pkg:maven/org.eclipse.sisu/org.eclipse.sisu.inject@1.0.0",
+      "group": "org.eclipse.sisu",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3ab8d7bfe68f3b6ec95c1a0a47e628edbc9d76e90634cb0a0ba121fbb11b8e42"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/org.eclipse.sisu.inject-1.0.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.flywaydb/flyway-core@12.11.0",
+      "name": "flyway-core",
+      "version": "12.11.0",
+      "purl": "pkg:maven/org.flywaydb/flyway-core@12.11.0",
+      "group": "org.flywaydb",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "34c9696e6fd4ebae87ba36e021fa491dfcb853c72e8dbe3e4177da22a1e9eacc"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/flyway-core-12.11.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.flywaydb/flyway-database-postgresql@12.11.0",
+      "name": "flyway-database-postgresql",
+      "version": "12.11.0",
+      "purl": "pkg:maven/org.flywaydb/flyway-database-postgresql@12.11.0",
+      "group": "org.flywaydb",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38836ae3d6851869e7235d5e2093c0eb4c45b97507b625de5cc38701f56a0439"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/flyway-database-postgresql-12.11.0.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.glassfish.jaxb/jaxb-core@4.0.9",
+      "name": "jaxb-core",
+      "version": "4.0.9",
+      "purl": "pkg:maven/org.glassfish.jaxb/jaxb-core@4.0.9",
+      "group": "org.glassfish.jaxb",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6b014df25d22c8446cc2df0a378c5b2137747f197a731d99eb24c756b26f7e8d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jaxb-core-4.0.9.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.glassfish.jaxb/jaxb-runtime@4.0.9",
+      "name": "jaxb-runtime",
+      "version": "4.0.9",
+      "purl": "pkg:maven/org.glassfish.jaxb/jaxb-runtime@4.0.9",
+      "group": "org.glassfish.jaxb",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93e09b7316b6af68d6e2083e4c297daf28e8957f45d725077af812c0b12c39ab"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jaxb-runtime-4.0.9.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.glassfish.jaxb/txw2@4.0.9",
+      "name": "txw2",
+      "version": "4.0.9",
+      "purl": "pkg:maven/org.glassfish.jaxb/txw2@4.0.9",
+      "group": "org.glassfish.jaxb",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d6343e5945d87266ca4e8974a0a2a876e1bd147a00fb65ed3f2e1a3a00f3a82a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/txw2-4.0.9.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.hdrhistogram/HdrHistogram@2.2.2",
+      "name": "HdrHistogram",
+      "version": "2.2.2",
+      "purl": "pkg:maven/org.hdrhistogram/HdrHistogram@2.2.2",
+      "group": "org.hdrhistogram",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "22d1d4316c4ec13a68b559e98c8256d69071593731da96136640f864fa14fad8"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/HdrHistogram-2.2.2.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.hibernate.models/hibernate-models@1.1.2",
+      "name": "hibernate-models",
+      "version": "1.1.2",
+      "purl": "pkg:maven/org.hibernate.models/hibernate-models@1.1.2",
+      "group": "org.hibernate.models",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d683d70e2592b23c5f2fbc3510d2e087aa61f2ac399a9090b941a1a42d3f3a98"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/hibernate-models-1.1.2.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.hibernate.orm/hibernate-core@7.4.18.Final",
+      "name": "hibernate-core",
+      "version": "7.4.18.Final",
+      "purl": "pkg:maven/org.hibernate.orm/hibernate-core@7.4.18.Final",
+      "group": "org.hibernate.orm",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdb08f5a28c35c916f18db9287b4ca470a7bd730236eccee50c4e68a53596313"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/hibernate-core-7.4.18.Final.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.hibernate.validator/hibernate-validator@9.1.6.Final",
+      "name": "hibernate-validator",
+      "version": "9.1.6.Final",
+      "purl": "pkg:maven/org.hibernate.validator/hibernate-validator@9.1.6.Final",
+      "group": "org.hibernate.validator",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cfd28c001c726db7a4ff68c25c8cfe4cf85af067cb068fca539c33d492339ff6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/hibernate-validator-9.1.6.Final.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jboss.logging/jboss-logging@3.6.3.Final",
+      "name": "jboss-logging",
+      "version": "3.6.3.Final",
+      "purl": "pkg:maven/org.jboss.logging/jboss-logging@3.6.3.Final",
+      "group": "org.jboss.logging",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7c12ee575508f81e22b1db9334b969d0ec54ef0fd1dcba24eeab1a44235fc366"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jboss-logging-3.6.3.Final.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jspecify/jspecify@1.0.1",
+      "name": "jspecify",
+      "version": "1.0.1",
+      "purl": "pkg:maven/org.jspecify/jspecify@1.0.1",
+      "group": "org.jspecify",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jspecify-1.0.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.ow2.asm/asm@9.9.1",
+      "name": "asm",
+      "version": "9.9.1",
+      "purl": "pkg:maven/org.ow2.asm/asm@9.9.1",
+      "group": "org.ow2.asm",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6f3828a215c920059a5efa2fb55c233d6c54ec5cadca99ce1b1bdd10077c7ddd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/asm-9.9.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.postgresql/postgresql@42.7.15",
+      "name": "postgresql",
+      "version": "42.7.15",
+      "purl": "pkg:maven/org.postgresql/postgresql@42.7.15",
+      "group": "org.postgresql",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/postgresql-42.7.15.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.slf4j/jul-to-slf4j@2.0.20",
+      "name": "jul-to-slf4j",
+      "version": "2.0.20",
+      "purl": "pkg:maven/org.slf4j/jul-to-slf4j@2.0.20",
+      "group": "org.slf4j",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "062249d0677a0e08039120a2292a8db064c69d04282bf562af2e54c53ff06976"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jul-to-slf4j-2.0.20.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.slf4j/slf4j-api@2.0.20",
+      "name": "slf4j-api",
+      "version": "2.0.20",
+      "purl": "pkg:maven/org.slf4j/slf4j-api@2.0.20",
+      "group": "org.slf4j",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/slf4j-api-2.0.20.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure@4.2.1",
+      "name": "spring-boot-actuator-autoconfigure",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5be4ba22c26f26547da79e68c79e0153e96082cedb42e99a6af129caed89f9a9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-actuator-autoconfigure-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-actuator@4.2.1",
+      "name": "spring-boot-actuator",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-actuator@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "db7c150a2e039234d2b016ede18dfd656686d99174e26fef0d0a17d68ebb6a0d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-actuator-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure@4.2.1",
+      "name": "spring-boot-autoconfigure",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7d4ee86a4419b322bf9a54fc68543f02302c5c7a247c8b2cbd7778e084e5ffcb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-autoconfigure-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-data-commons@4.2.1",
+      "name": "spring-boot-data-commons",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-data-commons@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "376b687311861d142fc2d318044c9d2c4bfb7e9f746e642fe0f4b46e317c9641"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-data-commons-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-data-jpa@4.2.1",
+      "name": "spring-boot-data-jpa",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-data-jpa@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "197a974791786a48e16322115be5647ee9c20559fcb1c50f8125e8fa00f9acc5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-data-jpa-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-flyway@4.2.1",
+      "name": "spring-boot-flyway",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-flyway@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dd1997207b5d538b67df1610ca5f601133a6eadbfbe1cac451acfe6490552a41"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-flyway-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-health@4.2.1",
+      "name": "spring-boot-health",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-health@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b560a00490f5a43b4d5178114fdf39296e8ab006dbb9e57c5f3bcb77ac2b817"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-health-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-hibernate@4.2.1",
+      "name": "spring-boot-hibernate",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-hibernate@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c6286361b6083a3ab680450a7dea4ed91c253bbf15754f592026399062531769"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-hibernate-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-http-converter@4.2.1",
+      "name": "spring-boot-http-converter",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-http-converter@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "52e88a70cfd06fffc129e1efc3280dfe1586dbdcffcb81a9755b2fb5f4c98e31"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-http-converter-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-jackson@4.2.1",
+      "name": "spring-boot-jackson",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-jackson@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "514380571a85f316c83d810e1c77e6edc738dae2fc6a97099d0a474c948f704c"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-jackson-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-jarmode-tools@4.2.1",
+      "name": "spring-boot-jarmode-tools",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-jarmode-tools@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ebb25da59261abfaa2d5eafe3440f60b45ec74fd1d324fba5bffc5afb08c8a4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-jarmode-tools-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.2.1",
+      "name": "spring-boot-jdbc",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0976b7dbe40b8173caa6700a79b7bb6d9886a5a4ef166179c50b590d0fd7dfc3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-jdbc-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-jpa@4.2.1",
+      "name": "spring-boot-jpa",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-jpa@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1a1055cffac150bc2568b2fb31b71e82202a65d74d2250bfb593afbe74a784d4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-jpa-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-micrometer-metrics@4.2.1",
+      "name": "spring-boot-micrometer-metrics",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-micrometer-metrics@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50ce4612a45260c862231f3cdcebe2c98e60d9675ad925c430fb5de15b21906b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-micrometer-metrics-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-micrometer-observation@4.2.1",
+      "name": "spring-boot-micrometer-observation",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-micrometer-observation@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fab69de9246029d9d4ada4c3e717c345023dd0a3bbbdba59ba49311cf776bd31"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-micrometer-observation-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-persistence@4.2.1",
+      "name": "spring-boot-persistence",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-persistence@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f3299bc9cc76763c422aeea0619a4a9dada0f5d515c3ec977f368a7738a41c6b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-persistence-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-security-oauth2-client@4.2.1",
+      "name": "spring-boot-security-oauth2-client",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-security-oauth2-client@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fdebe1e9a37a97fffd8036dbc01feb06e932e9b774ff37f0b8c9905dcd92e275"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-security-oauth2-client-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-security@4.2.1",
+      "name": "spring-boot-security",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-security@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0b2484cd8e188379960b193513075b1ea5d0d11773c20c44fd41feca71a50de5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-security-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-servlet@4.2.1",
+      "name": "spring-boot-servlet",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-servlet@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "521d9f36c4feb1c7ef3cfdb672a78f413e7847b5d92ac0c2bb5aed647944e1c6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-servlet-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-sql@4.2.1",
+      "name": "spring-boot-sql",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-sql@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2b312ff03d726f5983ebc650dd6411f0fa06b21fea8c4b468238e366931f6f55"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-sql-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-tomcat@4.2.1",
+      "name": "spring-boot-tomcat",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-tomcat@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "554efe0c0fc5d873785f15a4bc9cce5c4e7efd19bee5a9254deb5103b5645f7d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-tomcat-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-transaction@4.2.1",
+      "name": "spring-boot-transaction",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-transaction@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c6bcf50777381dfb21320f630af7417ad90ceba679986fb96e38ce298ebd0b5e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-transaction-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-validation@4.2.1",
+      "name": "spring-boot-validation",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-validation@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7d103f7b60bca44971c66fc3d969ff4ca29f134f565630594059f66705348ff6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-validation-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-web-server@4.2.1",
+      "name": "spring-boot-web-server",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-web-server@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bf5d0e1b3bd2a76b3d5e94aa7b83dba2c3902f8fc94f16b41212961c4753f6cb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-web-server-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot-webmvc@4.2.1",
+      "name": "spring-boot-webmvc",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot-webmvc@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "84a9021d0aeecd3b1bdf6851f20aee6d9c0a3e81755f204974808109b216ad99"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-webmvc-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.boot/spring-boot@4.2.1",
+      "name": "spring-boot",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.boot/spring-boot@4.2.1",
+      "group": "org.springframework.boot",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c1871a30b4b2ee99281e4beb1edddc429182e59991523774b3fad30f39850e7f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-boot-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.data/spring-data-commons@4.2.1",
+      "name": "spring-data-commons",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.data/spring-data-commons@4.2.1",
+      "group": "org.springframework.data",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5eb47c17a7e2e313c198562cacff2e2d0e4077df602caf3cc4ee5ddbaa8ad924"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-data-commons-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.data/spring-data-jpa@4.2.1",
+      "name": "spring-data-jpa",
+      "version": "4.2.1",
+      "purl": "pkg:maven/org.springframework.data/spring-data-jpa@4.2.1",
+      "group": "org.springframework.data",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "edf258d1fd8639b711818fc868679ebe4137bd66a67d518756dee80e045458bd"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-data-jpa-4.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.security/spring-security-config@7.2.1",
+      "name": "spring-security-config",
+      "version": "7.2.1",
+      "purl": "pkg:maven/org.springframework.security/spring-security-config@7.2.1",
+      "group": "org.springframework.security",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dafaaf6ebcebb0fe0b56afbf8e14e264cd47ae6fac7e495ae22dfa3a97c37da0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-security-config-7.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.security/spring-security-core@7.2.1",
+      "name": "spring-security-core",
+      "version": "7.2.1",
+      "purl": "pkg:maven/org.springframework.security/spring-security-core@7.2.1",
+      "group": "org.springframework.security",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "720f15562b95ca381cb338a2101ac0a068f4dce5af9b0e32d1e7345ab2b0557a"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-security-core-7.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.security/spring-security-crypto@7.2.1",
+      "name": "spring-security-crypto",
+      "version": "7.2.1",
+      "purl": "pkg:maven/org.springframework.security/spring-security-crypto@7.2.1",
+      "group": "org.springframework.security",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "121d3f29944aef02233274dfb791d02a961913fc7f8bcde376688747d5656901"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-security-crypto-7.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.security/spring-security-oauth2-client@7.2.1",
+      "name": "spring-security-oauth2-client",
+      "version": "7.2.1",
+      "purl": "pkg:maven/org.springframework.security/spring-security-oauth2-client@7.2.1",
+      "group": "org.springframework.security",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "4de5baa96752940eaceea254d56d9ffa8fc905b15d8e63282a30dd3d4b66498f"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-security-oauth2-client-7.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.2.1",
+      "name": "spring-security-oauth2-core",
+      "version": "7.2.1",
+      "purl": "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.2.1",
+      "group": "org.springframework.security",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "143cd308f2e50794f6114bea67fffbd59f76c9dd0c082e602d9afb1d04cf0111"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-security-oauth2-core-7.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.2.1",
+      "name": "spring-security-oauth2-jose",
+      "version": "7.2.1",
+      "purl": "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.2.1",
+      "group": "org.springframework.security",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c6eee01edad6d4bd44b368f48d9fa2a61b51d04514c21347593210de958cd06d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-security-oauth2-jose-7.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework.security/spring-security-web@7.2.1",
+      "name": "spring-security-web",
+      "version": "7.2.1",
+      "purl": "pkg:maven/org.springframework.security/spring-security-web@7.2.1",
+      "group": "org.springframework.security",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "fc5e327a70b0dbe7226342f4796b29865191b5fdc8322129a34f55ab82d173ee"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-security-web-7.2.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-aop@7.1.1",
+      "name": "spring-aop",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-aop@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5df8b5560545306fa31afeab4439491772faee6774e22f815f823e1482161df4"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-aop-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-aspects@7.1.1",
+      "name": "spring-aspects",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-aspects@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a531a6b5912769d68a11ac410867559f2cf830a3e0beb200a2e04f91dac1ae6d"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-aspects-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-beans@7.1.1",
+      "name": "spring-beans",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-beans@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "62abcf01b50bfbec2833e4a20feb81ba7a0115716b20f6e1b3e5bbbdafd3481b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-beans-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-context@7.1.1",
+      "name": "spring-context",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-context@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "94981c5460f843a749400816b367f2d6f8d73a3f46b84c594ac5b8fe280a8d41"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-context-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-core@7.1.1",
+      "name": "spring-core",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-core@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a3509bf54dddca757288445a9866f60eead836685884344bc3be8419a3764b62"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-core-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-expression@7.1.1",
+      "name": "spring-expression",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-expression@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b52dd08738d00c169f8dafe74aab192f68815dce47c59b7a3e95e692e7fd97b9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-expression-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-jdbc@7.1.1",
+      "name": "spring-jdbc",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-jdbc@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "079b3325743d3049d4a03af81eb68db0994d08489246f0845614c09790507858"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-jdbc-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-orm@7.1.1",
+      "name": "spring-orm",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-orm@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ec8d4cdbaabb9ea9537e057b9cb97b6b83d60ec7aaedd48a990976dd2d91cc3"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-orm-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-tx@7.1.1",
+      "name": "spring-tx",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-tx@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a921da9f3c51d6a75b6e5ef63bac2666346f366e0f6c7df9fbb37bd83156d246"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-tx-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-web@7.1.1",
+      "name": "spring-web",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-web@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9435f94c2060143380c8a83537fb65ca3e93212d8d60197d4c84cb56b1e0ce95"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-web-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.springframework/spring-webmvc@7.1.1",
+      "name": "spring-webmvc",
+      "version": "7.1.1",
+      "purl": "pkg:maven/org.springframework/spring-webmvc@7.1.1",
+      "group": "org.springframework",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d9f40e13f6481472ba3af66f723c6b8d7aadbae36a60ceb6976668394b527cb6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/spring-webmvc-7.1.1.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.yaml/snakeyaml@2.7",
+      "name": "snakeyaml",
+      "version": "2.7",
+      "purl": "pkg:maven/org.yaml/snakeyaml@2.7",
+      "group": "org.yaml",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2e194eba45a67dee19a4e272f4a04b18de8054e9f598b094382f6dae0b0e4b5e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/snakeyaml-2.7.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/tools.jackson.core/jackson-core@3.1.9",
+      "name": "jackson-core",
+      "version": "3.1.9",
+      "purl": "pkg:maven/tools.jackson.core/jackson-core@3.1.9",
+      "group": "tools.jackson.core",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dc6e0d853415795ada57874748af9bbe48ac20d402f8d327368569fa1732ddb6"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jackson-core-3.1.9.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/tools.jackson.core/jackson-databind@3.1.9",
+      "name": "jackson-databind",
+      "version": "3.1.9",
+      "purl": "pkg:maven/tools.jackson.core/jackson-databind@3.1.9",
+      "group": "tools.jackson.core",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "925583a256e5be730f9b58b86c76f63ab25f26e1a43ff52544de60418653a229"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:archive:path",
+          "value": "BOOT-INF/lib/jackson-databind-3.1.9.jar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40fontsource-variable/inter@5.3.2",
+      "name": "inter",
+      "version": "5.3.2",
+      "purl": "pkg:npm/%40fontsource-variable/inter@5.3.2",
+      "group": "@fontsource-variable",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b8266f54c917487c7f6487f1e1a8551451f58b223e2e6daeb4f2395f5d8d5d77e80235819b9d2d0ba37d7259b9bc1ac0974166d2c6b956b9ebd6a606704b3aec"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:npm:source",
+          "value": "web/package-lock.json#node_modules/@fontsource-variable/inter"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lucide-react@0.562.0",
+      "name": "lucide-react",
+      "version": "0.562.0",
+      "purl": "pkg:npm/lucide-react@0.562.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f3684e02eef2d1d6d5b857e63b86d81755c4c1893f9846cce44f9bd6381c8bfb9d501104fd1ecb179229d020849977bc0326d133c2fed3878ff8b199783be48b"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:npm:source",
+          "value": "web/package-lock.json#node_modules/lucide-react"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/react-dom@19.3.1",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react-dom@19.3.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "6346c0473e77961102d4d302012b34fe3f9f681ff3aaddd1f21a6f8357bcfbad59549e142f451d0b87016d77d931c22e86b7e07882d32def9978109abd03ed29"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:npm:source",
+          "value": "web/package-lock.json#node_modules/react-dom"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/react@19.3.1",
+      "name": "react",
+      "version": "19.3.1",
+      "purl": "pkg:npm/react@19.3.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:npm:source",
+          "value": "web/package-lock.json#node_modules/react"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/scheduler@0.28.0",
+      "name": "scheduler",
+      "version": "0.28.0",
+      "purl": "pkg:npm/scheduler@0.28.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8eea2b7c2988908c3cb53fa9e415d29ba3c98d017fc9c11898acb3511088b7f45a64884bf8fba56d0f58bb6cf51dd3890dda834e5c40d7ec4a0661d726c73303"
+        }
+      ],
+      "properties": [
+        {
+          "name": "jarbor:npm:source",
+          "value": "web/package-lock.json#node_modules/scheduler"
+        }
+      ]
+    }
+  ]
+}

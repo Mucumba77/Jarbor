@@ -1,0 +1,460 @@
+column|accounts|password_hash|text|t||
+column|accounts|revision|uuid|t||
+column|accounts|role|text|t||
+column|accounts|username|text|t||
+column|artifacts|created|timestamp with time zone|t|||now()
+column|artifacts|maven|jsonb|f||
+column|artifacts|md5|text|t||
+column|artifacts|path|text|t||
+column|artifacts|properties|jsonb|t|||'{}'::jsonb
+column|artifacts|property_revision|uuid|t|||gen_random_uuid()
+column|artifacts|repo|text|t||
+column|artifacts|sha1|text|t||
+column|artifacts|sha256|text|t||
+column|artifacts|sha512|text|t||
+column|artifacts|size|bigint|t||
+column|artifacts|submitted_hashes|jsonb|t|||'[]'::jsonb
+column|artifacts|usage_edges|jsonb|f||
+column|artifacts|usage_format|smallint|f||
+column|artifacts|usage_state|text|f||
+column|backup_files|bytes|bigint|t||
+column|backup_files|created|timestamp with time zone|t||
+column|backup_files|files|bigint|t||
+column|backup_files|id|uuid|t||
+column|backup_files|objects|bigint|t||
+column|backup_files|scheduled|boolean|t||
+column|backup_files|sha256|text|t||
+column|backup_files|valid|boolean|f||
+column|backup_files|verified|timestamp with time zone|f||
+column|backup_jobs|action|text|t||
+column|backup_jobs|backup_id|uuid|t||
+column|backup_jobs|finished|timestamp with time zone|f||
+column|backup_jobs|id|uuid|t||
+column|backup_jobs|message|text|t|||''::text
+column|backup_jobs|scheduled|boolean|t||
+column|backup_jobs|started|timestamp with time zone|t|||now()
+column|backup_jobs|status|text|t|||'running'::text
+column|backup_jobs|target|text|t|||''::text
+column|backup_policy|daily|text|t|||'02:00'::text
+column|backup_policy|next_run|timestamp with time zone|f||
+column|backup_policy|revision|uuid|t|||gen_random_uuid()
+column|backup_policy|singleton|boolean|t|||true
+column|build_files|build_id|uuid|t||
+column|build_files|dependency|boolean|t||
+column|build_files|instance_id|uuid|t||
+column|build_files|module|text|t||
+column|build_files|path|text|t||
+column|build_files|position|integer|t||
+column|build_files|repo|text|t||
+column|build_files|sha256|text|t||
+column|build_files|size|bigint|t||
+column|build_promotions|actor|text|t||
+column|build_promotions|build_id|uuid|t||
+column|build_promotions|bytes|bigint|t||
+column|build_promotions|created|timestamp with time zone|t|||now()
+column|build_promotions|files|integer|t||
+column|build_promotions|id|uuid|t|||gen_random_uuid()
+column|build_promotions|instance_id|uuid|t||
+column|build_promotions|target|text|t||
+column|builds|actor|text|t||
+column|builds|created|timestamp with time zone|t|||now()
+column|builds|id|uuid|t|||gen_random_uuid()
+column|builds|name|text|t||
+column|builds|number|text|t||
+column|deleted_repos|key|text|t||
+column|deleted_repos|revision|bigint|t||
+column|depot_setup|step|text|t||
+column|events|action|text|t||
+column|events|actor|text|t||
+column|events|id|bigint|t|||nextval('events_id_seq'::regclass)
+column|events|path|text|t||
+column|events|repo|text|t||
+column|events|time|timestamp with time zone|t|||now()
+column|integrity_history|id|uuid|t||
+column|integrity_history|position|bigint|t|a|
+column|integrity_history|report|jsonb|t||
+column|integrity_history|scheduled|boolean|t||
+column|integrity_plan|daily|text|t|||'03:00'::text
+column|integrity_plan|damage|boolean|t|||false
+column|integrity_plan|failed|boolean|t|||false
+column|integrity_plan|next_run|timestamp with time zone|f||
+column|integrity_plan|revision|uuid|t|||gen_random_uuid()
+column|integrity_plan|singleton|boolean|t|||true
+column|integrity_plan|weekday|integer|t|||0
+column|integrity_report|report|jsonb|t||
+column|integrity_report|scheduled|boolean|t|||false
+column|integrity_report|singleton|boolean|t|||true
+column|maintenance_runs|action|text|t||
+column|maintenance_runs|finished|timestamp with time zone|f||
+column|maintenance_runs|id|uuid|t|||gen_random_uuid()
+column|maintenance_runs|scheduled|boolean|t||
+column|maintenance_runs|started|timestamp with time zone|t|||now()
+column|maintenance_runs|status|text|t||
+column|maintenance_runs|summary|text|t||
+column|maintenance_runs|task|text|t||
+column|memberships|group_name|text|t||
+column|memberships|username|text|t||
+column|monitor_alerts|acknowledged_by|text|t|||''::text
+column|monitor_alerts|acknowledged|timestamp with time zone|f||
+column|monitor_alerts|code|text|t||
+column|monitor_alerts|id|uuid|t|||gen_random_uuid()
+column|monitor_alerts|message|text|t||
+column|monitor_alerts|opened|timestamp with time zone|t|||now()
+column|monitor_alerts|repo|text|t||
+column|monitor_alerts|resolved|timestamp with time zone|f||
+column|monitor_alerts|severity|text|t||
+column|monitor_alerts|source|text|t||
+column|monitor_policy|backup_hours|integer|t|||0
+column|monitor_policy|cpu_percent|integer|t|||0
+column|monitor_policy|database_ms|integer|t|||0
+column|monitor_policy|disk_percent|integer|t|||90
+column|monitor_policy|failures|integer|t|||3
+column|monitor_policy|heap_percent|integer|t|||90
+column|monitor_policy|quota_percent|integer|t|||90
+column|monitor_policy|requests_5m|integer|t|||0
+column|monitor_policy|revision|uuid|t|||gen_random_uuid()
+column|monitor_policy|singleton|boolean|t|||true
+column|monitor_samples|alerts|integer|t||
+column|monitor_samples|cpu_percent|double precision|f||
+column|monitor_samples|database_ms|double precision|f||
+column|monitor_samples|disk_percent|double precision|f||
+column|monitor_samples|errors_5xx_5m|bigint|t||
+column|monitor_samples|heap_percent|double precision|f||
+column|monitor_samples|measured|timestamp with time zone|t||
+column|monitor_samples|requests_5m|bigint|t||
+column|oidc_logins|expires|timestamp with time zone|t||
+column|oidc_logins|groups_csv|text|t||
+column|oidc_logins|principal|text|t||
+column|oidc_logins|revision|uuid|t||
+column|orphan_observations|observed_at|timestamp with time zone|t|||clock_timestamp()
+column|orphan_observations|sha256|text|t||
+column|permissions|group_name|text|f||
+column|permissions|id|uuid|t|||gen_random_uuid()
+column|permissions|level|text|t||
+column|permissions|prefix|text|t||
+column|permissions|repo|text|t||
+column|permissions|username|text|f||
+column|pom_worker|paused|boolean|t|||false
+column|pom_worker|singleton|boolean|t|||true
+column|purged_paths|path|text|t||
+column|purged_paths|release_hash|text|f||
+column|purged_paths|repo|text|t||
+column|release_checks|actor|text|t||
+column|release_checks|block_reason|text|t||
+column|release_checks|generation|bigint|t||
+column|release_checks|recorded|timestamp with time zone|t|||now()
+column|release_checks|report|text|f||
+column|release_checks|revision|uuid|t||
+column|release_checks|sha256|text|t||
+column|release_proofs|actor|text|t||
+column|release_proofs|build_id|uuid|t||
+column|release_proofs|created|timestamp with time zone|t|||now()
+column|release_proofs|policy|text|t||
+column|release_proofs|revision|uuid|t||
+column|release_proofs|sha256|text|t||
+column|release_proofs|target_instance|uuid|t||
+column|repos|credential|text|t|||''::text
+column|repos|enabled|boolean|t|||true
+column|repos|instance_id|uuid|t|||gen_random_uuid()
+column|repos|key|text|t||
+column|repos|members|text|t|||''::text
+column|repos|offline|boolean|t|||false
+column|repos|policy|text|t||
+column|repos|quota_bytes|bigint|t|||0
+column|repos|quota_revision|uuid|t|||gen_random_uuid()
+column|repos|revision|bigint|t|||1
+column|repos|settings|jsonb|t|||'{}'::jsonb
+column|repos|type|text|t||
+column|repos|url|text|t|||''::text
+column|retrievals|actor|text|t||
+column|retrievals|checksum|text|t||
+column|retrievals|duration_ms|bigint|t||
+column|retrievals|identity_kind|text|t||
+column|retrievals|id|bigint|t|||nextval('retrievals_id_seq'::regclass)
+column|retrievals|method|text|t||
+column|retrievals|outcome|text|t||
+column|retrievals|path|text|t||
+column|retrievals|repo|text|t||
+column|retrievals|request_id|uuid|t||
+column|retrievals|rule|text|t||
+column|retrievals|sha256|text|t||
+column|retrievals|sources|jsonb|t||
+column|retrievals|source|text|t||
+column|retrievals|stale|boolean|t||
+column|retrievals|status|integer|t||
+column|retrievals|steps|jsonb|t||
+column|retrievals|time|timestamp with time zone|t||
+column|retrievals|virtual|boolean|t||
+column|storage_policy|bound|boolean|t|||false
+column|storage_policy|cleanup_frequency|text|t|||'hourly'::text
+column|storage_policy|cleanup_next|timestamp with time zone|f||
+column|storage_policy|cleanup_time|text|t|||'04:00'::text
+column|storage_policy|cleanup_weekday|integer|t|||0
+column|storage_policy|days|integer|t|||0
+column|storage_policy|last_failed|boolean|t|||false
+column|storage_policy|last_result|text|t|||''::text
+column|storage_policy|last_run|timestamp with time zone|f||
+column|storage_policy|orphan_days|integer|t|||7
+column|storage_policy|revision|uuid|t|||gen_random_uuid()
+column|storage_policy|singleton|boolean|t|||true
+column|storage_policy|store_id|uuid|t|||gen_random_uuid()
+column|tokens|digest|text|t||
+column|tokens|expires|timestamp with time zone|t||
+column|tokens|id|uuid|t||
+column|tokens|name|text|t||
+column|tokens|owner|text|f||
+column|tokens|prefix|text|t||
+column|tokens|repo|text|t||
+column|tokens|role|text|t||
+column|trash_batches|action|text|t||
+column|trash_batches|actor|text|t||
+column|trash_batches|deleted|timestamp with time zone|t|||now()
+column|trash_batches|id|uuid|t||
+column|trash_batches|indexed|boolean|t||
+column|trash_batches|path|text|t||
+column|trash_batches|repo|text|t||
+column|trash_batches|whole|boolean|t||
+column|trash_files|batch|uuid|t||
+column|trash_files|created|timestamp with time zone|t||
+column|trash_files|md5|text|t||
+column|trash_files|path|text|t||
+column|trash_files|properties|jsonb|t|||'{}'::jsonb
+column|trash_files|property_revision|uuid|t|||gen_random_uuid()
+column|trash_files|sha1|text|t||
+column|trash_files|sha256|text|t||
+column|trash_files|sha512|text|t||
+column|trash_files|size|bigint|t||
+column|user_groups|description|text|t||
+column|user_groups|name|text|t||
+column|user_groups|revision|bigint|t|||nextval('group_revision'::regclass)
+column|webhook_events|attempts|integer|t|||0
+column|webhook_events|created|timestamp with time zone|t||
+column|webhook_events|due|timestamp with time zone|f|||now()
+column|webhook_events|error|text|t|||''::text
+column|webhook_events|hook|uuid|t||
+column|webhook_events|id|uuid|t||
+column|webhook_events|kind|text|t||
+column|webhook_events|lease|uuid|f||
+column|webhook_events|path|text|t||
+column|webhook_events|payload|text|t||
+column|webhook_events|state|text|t|||'pending'::text
+column|webhook_events|status|integer|f||
+column|webhooks|certificate|text|t||
+column|webhooks|credential|text|t||
+column|webhooks|enabled|boolean|t|||true
+column|webhooks|id|uuid|t||
+column|webhooks|name|text|t||
+column|webhooks|repo|text|t||
+column|webhooks|url|text|t||
+constraint|accounts|accounts_pkey|t|PRIMARY KEY (username)
+constraint|accounts|accounts_revision_key|t|UNIQUE (revision)
+constraint|accounts|accounts_role_check|t|CHECK ((role = ANY (ARRAY['admin'::text, 'deploy'::text, 'read'::text, 'scoped'::text])))
+constraint|artifacts|artifacts_pkey|t|PRIMARY KEY (repo, path)
+constraint|artifacts|artifacts_repo_fkey|t|FOREIGN KEY (repo) REFERENCES repos(key)
+constraint|backup_files|backup_files_pkey|t|PRIMARY KEY (id)
+constraint|backup_jobs|backup_jobs_pkey|t|PRIMARY KEY (id)
+constraint|backup_policy|backup_policy_pkey|t|PRIMARY KEY (singleton)
+constraint|backup_policy|backup_policy_singleton_check|t|CHECK (singleton)
+constraint|build_files|build_files_build_id_fkey|t|FOREIGN KEY (build_id) REFERENCES builds(id)
+constraint|build_files|build_files_pkey|t|PRIMARY KEY (build_id, "position")
+constraint|build_files|build_files_size_check|t|CHECK ((size >= 0))
+constraint|build_promotions|build_promotions_build_id_fkey|t|FOREIGN KEY (build_id) REFERENCES builds(id)
+constraint|build_promotions|build_promotions_bytes_check|t|CHECK ((bytes >= 0))
+constraint|build_promotions|build_promotions_files_check|t|CHECK ((files > 0))
+constraint|build_promotions|build_promotions_pkey|t|PRIMARY KEY (id)
+constraint|builds|builds_name_number_key|t|UNIQUE (name, number)
+constraint|builds|builds_pkey|t|PRIMARY KEY (id)
+constraint|deleted_repos|deleted_repos_pkey|t|PRIMARY KEY (key)
+constraint|depot_setup|depot_setup_pkey|t|PRIMARY KEY (step)
+constraint|events|events_pkey|t|PRIMARY KEY (id)
+constraint|integrity_history|integrity_history_id_key|t|UNIQUE (id)
+constraint|integrity_history|integrity_history_pkey|t|PRIMARY KEY ("position")
+constraint|integrity_plan|integrity_plan_pkey|t|PRIMARY KEY (singleton)
+constraint|integrity_plan|integrity_plan_singleton_check|t|CHECK (singleton)
+constraint|integrity_plan|integrity_plan_weekday_check|t|CHECK (((weekday >= 0) AND (weekday <= 7)))
+constraint|integrity_report|integrity_report_pkey|t|PRIMARY KEY (singleton)
+constraint|integrity_report|integrity_report_singleton_check|t|CHECK (singleton)
+constraint|maintenance_runs|maintenance_runs_pkey|t|PRIMARY KEY (id)
+constraint|memberships|memberships_group_name_fkey|t|FOREIGN KEY (group_name) REFERENCES user_groups(name) ON DELETE CASCADE
+constraint|memberships|memberships_pkey|t|PRIMARY KEY (group_name, username)
+constraint|memberships|memberships_username_fkey|t|FOREIGN KEY (username) REFERENCES accounts(username) ON DELETE CASCADE
+constraint|monitor_alerts|monitor_alerts_pkey|t|PRIMARY KEY (id)
+constraint|monitor_policy|monitor_policy_backup_hours_check|t|CHECK (((backup_hours >= 0) AND (backup_hours <= 8760)))
+constraint|monitor_policy|monitor_policy_cpu_percent_check|t|CHECK (((cpu_percent >= 0) AND (cpu_percent <= 100)))
+constraint|monitor_policy|monitor_policy_database_ms_check|t|CHECK (((database_ms >= 0) AND (database_ms <= 60000)))
+constraint|monitor_policy|monitor_policy_disk_percent_check|t|CHECK (((disk_percent >= 1) AND (disk_percent <= 100)))
+constraint|monitor_policy|monitor_policy_failures_check|t|CHECK (((failures >= 1) AND (failures <= 10000)))
+constraint|monitor_policy|monitor_policy_heap_percent_check|t|CHECK (((heap_percent >= 1) AND (heap_percent <= 100)))
+constraint|monitor_policy|monitor_policy_pkey|t|PRIMARY KEY (singleton)
+constraint|monitor_policy|monitor_policy_quota_percent_check|t|CHECK (((quota_percent >= 1) AND (quota_percent <= 100)))
+constraint|monitor_policy|monitor_policy_requests_5m_check|t|CHECK (((requests_5m >= 0) AND (requests_5m <= 1000000000)))
+constraint|monitor_policy|monitor_policy_singleton_check|t|CHECK (singleton)
+constraint|monitor_samples|monitor_samples_pkey|t|PRIMARY KEY (measured)
+constraint|oidc_logins|oidc_logins_pkey|t|PRIMARY KEY (principal)
+constraint|oidc_logins|oidc_logins_revision_key|t|UNIQUE (revision)
+constraint|orphan_observations|orphan_observations_pkey|t|PRIMARY KEY (sha256)
+constraint|permissions|permissions_check|t|CHECK ((num_nonnulls(username, group_name) = 1))
+constraint|permissions|permissions_group_name_fkey|t|FOREIGN KEY (group_name) REFERENCES user_groups(name) ON DELETE CASCADE
+constraint|permissions|permissions_level_check|t|CHECK ((level = ANY (ARRAY['read'::text, 'deploy'::text, 'overwrite'::text, 'remove'::text])))
+constraint|permissions|permissions_pkey|t|PRIMARY KEY (id)
+constraint|permissions|permissions_repo_fkey|t|FOREIGN KEY (repo) REFERENCES repos(key) ON DELETE CASCADE
+constraint|permissions|permissions_username_fkey|t|FOREIGN KEY (username) REFERENCES accounts(username) ON DELETE CASCADE
+constraint|pom_worker|pom_worker_pkey|t|PRIMARY KEY (singleton)
+constraint|pom_worker|pom_worker_singleton_check|t|CHECK (singleton)
+constraint|purged_paths|purged_paths_pkey|t|PRIMARY KEY (repo, path)
+constraint|purged_paths|purged_paths_repo_fkey|t|FOREIGN KEY (repo) REFERENCES repos(key) ON DELETE CASCADE
+constraint|release_checks|release_checks_pkey|t|PRIMARY KEY (sha256, generation)
+constraint|release_checks|release_checks_revision_key|t|UNIQUE (revision)
+constraint|release_proofs|release_proofs_revision_fkey|t|FOREIGN KEY (revision) REFERENCES release_checks(revision)
+constraint|repos|repos_pkey|t|PRIMARY KEY (key)
+constraint|repos|repos_quota_bytes_check|t|CHECK ((quota_bytes >= 0))
+constraint|retrievals|retrievals_pkey|t|PRIMARY KEY (id)
+constraint|retrievals|retrievals_request_id_key|t|UNIQUE (request_id)
+constraint|storage_policy|storage_policy_cleanup_frequency_check|t|CHECK ((cleanup_frequency = ANY (ARRAY['hourly'::text, 'daily'::text, 'weekly'::text])))
+constraint|storage_policy|storage_policy_cleanup_weekday_check|t|CHECK (((cleanup_weekday >= 0) AND (cleanup_weekday <= 7)))
+constraint|storage_policy|storage_policy_days_check|t|CHECK (((days >= 0) AND (days <= 3650)))
+constraint|storage_policy|storage_policy_orphan_days_check|t|CHECK (((orphan_days >= 1) AND (orphan_days <= 3650)))
+constraint|storage_policy|storage_policy_pkey|t|PRIMARY KEY (singleton)
+constraint|storage_policy|storage_policy_singleton_check|t|CHECK (singleton)
+constraint|tokens|tokens_digest_key|t|UNIQUE (digest)
+constraint|tokens|tokens_owner_fkey|t|FOREIGN KEY (owner) REFERENCES accounts(username) ON DELETE CASCADE
+constraint|tokens|tokens_pkey|t|PRIMARY KEY (id)
+constraint|trash_batches|trash_batches_pkey|t|PRIMARY KEY (id)
+constraint|trash_batches|trash_batches_repo_fkey|t|FOREIGN KEY (repo) REFERENCES repos(key)
+constraint|trash_files|trash_files_batch_fkey|t|FOREIGN KEY (batch) REFERENCES trash_batches(id) ON DELETE CASCADE
+constraint|trash_files|trash_files_pkey|t|PRIMARY KEY (batch, path)
+constraint|user_groups|user_groups_pkey|t|PRIMARY KEY (name)
+constraint|webhook_events|webhook_events_hook_fkey|t|FOREIGN KEY (hook) REFERENCES webhooks(id) ON DELETE CASCADE
+constraint|webhook_events|webhook_events_pkey|t|PRIMARY KEY (id)
+constraint|webhooks|webhooks_pkey|t|PRIMARY KEY (id)
+constraint|webhooks|webhooks_repo_fkey|t|FOREIGN KEY (repo) REFERENCES repos(key)
+constraint|webhooks|webhooks_repo_url_key|t|UNIQUE (repo, url)
+function|depot_track_object||plpgsql|f| begin if TG_OP = 'UPDATE' and old.sha256 = new.sha256 then return null; end if; if TG_OP <> 'DELETE' then delete from orphan_observations where sha256=new.sha256; end if; if TG_OP <> 'INSERT' and not exists(select 1 from artifacts where sha256=old.sha256) and not exists(select 1 from trash_files where sha256=old.sha256) then insert into orphan_observations(sha256,observed_at) values(old.sha256,clock_timestamp()) on conflict(sha256) do update set observed_at=clock_timestamp(); end if; return null; end;
+index|accounts|accounts_name|t|t|CREATE UNIQUE INDEX accounts_name ON accounts USING btree (lower(username))
+index|accounts|accounts_pkey|t|t|CREATE UNIQUE INDEX accounts_pkey ON accounts USING btree (username)
+index|accounts|accounts_revision_key|t|t|CREATE UNIQUE INDEX accounts_revision_key ON accounts USING btree (revision)
+index|artifacts|artifact_hash|t|t|CREATE INDEX artifact_hash ON artifacts USING btree (sha256)
+index|artifacts|artifact_md5|t|t|CREATE INDEX artifact_md5 ON artifacts USING btree (md5)
+index|artifacts|artifact_properties|t|t|CREATE INDEX artifact_properties ON artifacts USING gin (properties)
+index|artifacts|artifact_recent|t|t|CREATE INDEX artifact_recent ON artifacts USING btree (created DESC)
+index|artifacts|artifact_sha1|t|t|CREATE INDEX artifact_sha1 ON artifacts USING btree (sha1)
+index|artifacts|artifacts_by_path|t|t|CREATE INDEX artifacts_by_path ON artifacts USING btree (path)
+index|artifacts|artifacts_maven|t|t|CREATE INDEX artifacts_maven ON artifacts USING gin (maven jsonb_path_ops)
+index|artifacts|artifacts_not_indexed|t|t|CREATE INDEX artifacts_not_indexed ON artifacts USING btree (repo, path) WHERE (maven IS NULL)
+index|artifacts|artifacts_pkey|t|t|CREATE UNIQUE INDEX artifacts_pkey ON artifacts USING btree (repo, path)
+index|artifacts|pom_coverage_v2|t|t|CREATE INDEX pom_coverage_v2 ON artifacts USING btree (repo, path) INCLUDE (usage_state, usage_format) WHERE (maven @> '{"extension": "pom", "classifier": ""}'::jsonb)
+index|artifacts|pom_dependencies|t|t|CREATE INDEX pom_dependencies ON artifacts USING gin (usage_edges jsonb_path_ops) WHERE (usage_edges IS NOT NULL)
+index|artifacts|pom_queue_v2|t|t|CREATE INDEX pom_queue_v2 ON artifacts USING btree (repo, path) WHERE (((usage_state IS NULL) OR (usage_format IS NULL)) AND (maven @> '{"extension": "pom", "classifier": ""}'::jsonb))
+index|backup_files|backup_files_pkey|t|t|CREATE UNIQUE INDEX backup_files_pkey ON backup_files USING btree (id)
+index|backup_jobs|backup_jobs_pkey|t|t|CREATE UNIQUE INDEX backup_jobs_pkey ON backup_jobs USING btree (id)
+index|backup_jobs|backup_recent|t|t|CREATE INDEX backup_recent ON backup_jobs USING btree (started DESC)
+index|backup_policy|backup_policy_pkey|t|t|CREATE UNIQUE INDEX backup_policy_pkey ON backup_policy USING btree (singleton)
+index|build_files|build_files_pkey|t|t|CREATE UNIQUE INDEX build_files_pkey ON build_files USING btree (build_id, "position")
+index|build_files|build_hash|t|t|CREATE INDEX build_hash ON build_files USING btree (sha256)
+index|build_files|build_input|t|t|CREATE UNIQUE INDEX build_input ON build_files USING btree (build_id, module, repo, path) WHERE dependency
+index|build_files|build_output|t|t|CREATE UNIQUE INDEX build_output ON build_files USING btree (build_id, path) WHERE (NOT dependency)
+index|build_promotions|build_promotions_pkey|t|t|CREATE UNIQUE INDEX build_promotions_pkey ON build_promotions USING btree (id)
+index|build_promotions|promoted_build|t|t|CREATE INDEX promoted_build ON build_promotions USING btree (build_id, created DESC)
+index|builds|builds_name_number_key|t|t|CREATE UNIQUE INDEX builds_name_number_key ON builds USING btree (name, number)
+index|builds|builds_pkey|t|t|CREATE UNIQUE INDEX builds_pkey ON builds USING btree (id)
+index|builds|builds_recent|t|t|CREATE INDEX builds_recent ON builds USING btree (created DESC, id)
+index|deleted_repos|deleted_repos_pkey|t|t|CREATE UNIQUE INDEX deleted_repos_pkey ON deleted_repos USING btree (key)
+index|depot_setup|depot_setup_pkey|t|t|CREATE UNIQUE INDEX depot_setup_pkey ON depot_setup USING btree (step)
+index|events|artifact_history|t|t|CREATE INDEX artifact_history ON events USING btree (repo, path, id DESC)
+index|events|event_repo_deleted|t|t|CREATE INDEX event_repo_deleted ON events USING btree (repo, id DESC) WHERE (action = 'DELETE_REPO'::text)
+index|events|event_repo_history|t|t|CREATE INDEX event_repo_history ON events USING btree (repo, id DESC)
+index|events|events_pkey|t|t|CREATE UNIQUE INDEX events_pkey ON events USING btree (id)
+index|integrity_history|integrity_history_id_key|t|t|CREATE UNIQUE INDEX integrity_history_id_key ON integrity_history USING btree (id)
+index|integrity_history|integrity_history_pkey|t|t|CREATE UNIQUE INDEX integrity_history_pkey ON integrity_history USING btree ("position")
+index|integrity_plan|integrity_plan_pkey|t|t|CREATE UNIQUE INDEX integrity_plan_pkey ON integrity_plan USING btree (singleton)
+index|integrity_report|integrity_report_pkey|t|t|CREATE UNIQUE INDEX integrity_report_pkey ON integrity_report USING btree (singleton)
+index|maintenance_runs|maintenance_recent|t|t|CREATE INDEX maintenance_recent ON maintenance_runs USING btree (started DESC, id)
+index|maintenance_runs|maintenance_runs_pkey|t|t|CREATE UNIQUE INDEX maintenance_runs_pkey ON maintenance_runs USING btree (id)
+index|memberships|membership_user|t|t|CREATE INDEX membership_user ON memberships USING btree (username)
+index|memberships|memberships_pkey|t|t|CREATE UNIQUE INDEX memberships_pkey ON memberships USING btree (group_name, username)
+index|monitor_alerts|monitor_active|t|t|CREATE UNIQUE INDEX monitor_active ON monitor_alerts USING btree (code, source) WHERE (resolved IS NULL)
+index|monitor_alerts|monitor_alerts_pkey|t|t|CREATE UNIQUE INDEX monitor_alerts_pkey ON monitor_alerts USING btree (id)
+index|monitor_alerts|monitor_history|t|t|CREATE INDEX monitor_history ON monitor_alerts USING btree (resolved DESC)
+index|monitor_policy|monitor_policy_pkey|t|t|CREATE UNIQUE INDEX monitor_policy_pkey ON monitor_policy USING btree (singleton)
+index|monitor_samples|monitor_samples_pkey|t|t|CREATE UNIQUE INDEX monitor_samples_pkey ON monitor_samples USING btree (measured)
+index|oidc_logins|oidc_logins_pkey|t|t|CREATE UNIQUE INDEX oidc_logins_pkey ON oidc_logins USING btree (principal)
+index|oidc_logins|oidc_logins_revision_key|t|t|CREATE UNIQUE INDEX oidc_logins_revision_key ON oidc_logins USING btree (revision)
+index|orphan_observations|orphan_observations_pkey|t|t|CREATE UNIQUE INDEX orphan_observations_pkey ON orphan_observations USING btree (sha256)
+index|permissions|group_rule_level|t|t|CREATE UNIQUE INDEX group_rule_level ON permissions USING btree (group_name, repo, prefix, ((level = 'remove'::text)))
+index|permissions|permissions_pkey|t|t|CREATE UNIQUE INDEX permissions_pkey ON permissions USING btree (id)
+index|permissions|rule_repo|t|t|CREATE INDEX rule_repo ON permissions USING btree (repo)
+index|permissions|user_rule_level|t|t|CREATE UNIQUE INDEX user_rule_level ON permissions USING btree (username, repo, prefix, ((level = 'remove'::text)))
+index|pom_worker|pom_worker_pkey|t|t|CREATE UNIQUE INDEX pom_worker_pkey ON pom_worker USING btree (singleton)
+index|purged_paths|purged_paths_pkey|t|t|CREATE UNIQUE INDEX purged_paths_pkey ON purged_paths USING btree (repo, path)
+index|release_checks|release_checks_pkey|t|t|CREATE UNIQUE INDEX release_checks_pkey ON release_checks USING btree (sha256, generation)
+index|release_checks|release_checks_revision_key|t|t|CREATE UNIQUE INDEX release_checks_revision_key ON release_checks USING btree (revision)
+index|repos|repos_pkey|t|t|CREATE UNIQUE INDEX repos_pkey ON repos USING btree (key)
+index|retrievals|retrievals_by_path|t|t|CREATE INDEX retrievals_by_path ON retrievals USING btree (path, id DESC)
+index|retrievals|retrievals_by_repo|t|t|CREATE INDEX retrievals_by_repo ON retrievals USING btree (repo, id DESC)
+index|retrievals|retrievals_by_source|t|t|CREATE INDEX retrievals_by_source ON retrievals USING gin (sources jsonb_path_ops)
+index|retrievals|retrievals_by_time|t|t|CREATE INDEX retrievals_by_time ON retrievals USING btree ("time")
+index|retrievals|retrievals_pkey|t|t|CREATE UNIQUE INDEX retrievals_pkey ON retrievals USING btree (id)
+index|retrievals|retrievals_request_id_key|t|t|CREATE UNIQUE INDEX retrievals_request_id_key ON retrievals USING btree (request_id)
+index|storage_policy|storage_policy_pkey|t|t|CREATE UNIQUE INDEX storage_policy_pkey ON storage_policy USING btree (singleton)
+index|tokens|token_owner|t|t|CREATE INDEX token_owner ON tokens USING btree (owner)
+index|tokens|tokens_digest_key|t|t|CREATE UNIQUE INDEX tokens_digest_key ON tokens USING btree (digest)
+index|tokens|tokens_pkey|t|t|CREATE UNIQUE INDEX tokens_pkey ON tokens USING btree (id)
+index|trash_batches|trash_batches_pkey|t|t|CREATE UNIQUE INDEX trash_batches_pkey ON trash_batches USING btree (id)
+index|trash_batches|trash_recent|t|t|CREATE INDEX trash_recent ON trash_batches USING btree (deleted DESC)
+index|trash_batches|trash_repository|t|t|CREATE INDEX trash_repository ON trash_batches USING btree (repo)
+index|trash_files|trash_files_pkey|t|t|CREATE UNIQUE INDEX trash_files_pkey ON trash_files USING btree (batch, path)
+index|trash_files|trash_hash|t|t|CREATE INDEX trash_hash ON trash_files USING btree (sha256)
+index|trash_files|trash_path|t|t|CREATE INDEX trash_path ON trash_files USING btree (path)
+index|user_groups|group_name|t|t|CREATE UNIQUE INDEX group_name ON user_groups USING btree (lower(name))
+index|user_groups|user_groups_pkey|t|t|CREATE UNIQUE INDEX user_groups_pkey ON user_groups USING btree (name)
+index|webhook_events|webhook_events_pkey|t|t|CREATE UNIQUE INDEX webhook_events_pkey ON webhook_events USING btree (id)
+index|webhook_events|webhook_history|t|t|CREATE INDEX webhook_history ON webhook_events USING btree (hook, created DESC, id DESC)
+index|webhook_events|webhook_queue|t|t|CREATE INDEX webhook_queue ON webhook_events USING btree (hook, due, created, id) WHERE (due IS NOT NULL)
+index|webhook_events|webhook_retention|t|t|CREATE INDEX webhook_retention ON webhook_events USING btree (created)
+index|webhooks|webhooks_pkey|t|t|CREATE UNIQUE INDEX webhooks_pkey ON webhooks USING btree (id)
+index|webhooks|webhooks_repo_url_key|t|t|CREATE UNIQUE INDEX webhooks_repo_url_key ON webhooks USING btree (repo, url)
+relation|accounts|r|p|f
+relation|artifacts|r|p|f
+relation|backup_files|r|p|f
+relation|backup_jobs|r|p|f
+relation|backup_policy|r|p|f
+relation|build_files|r|p|f
+relation|build_promotions|r|p|f
+relation|builds|r|p|f
+relation|deleted_repos|r|p|f
+relation|depot_setup|r|p|f
+relation|events_id_seq|S|p|f
+relation|events|r|p|f
+relation|group_revision|S|p|f
+relation|integrity_history_position_seq|S|p|f
+relation|integrity_history|r|p|f
+relation|integrity_plan|r|p|f
+relation|integrity_report|r|p|f
+relation|maintenance_runs|r|p|f
+relation|memberships|r|p|f
+relation|monitor_alerts|r|p|f
+relation|monitor_policy|r|p|f
+relation|monitor_samples|r|p|f
+relation|oidc_logins|r|u|f
+relation|orphan_observations|r|p|f
+relation|permissions|r|p|f
+relation|pom_worker|r|p|f
+relation|purged_paths|r|p|f
+relation|release_checks|r|p|f
+relation|release_proofs|r|p|f
+relation|repos|r|p|f
+relation|retrievals_id_seq|S|p|f
+relation|retrievals|r|p|f
+relation|storage_policy|r|p|f
+relation|tokens|r|p|f
+relation|trash_batches|r|p|f
+relation|trash_files|r|p|f
+relation|user_groups|r|p|f
+relation|webhook_events|r|p|f
+relation|webhooks|r|p|f
+sequence|events_id_seq|bigint|1|1|9223372036854775807|f
+sequence|group_revision|bigint|1|1|9223372036854775807|f
+sequence|integrity_history_position_seq|bigint|1|1|9223372036854775807|f
+sequence|retrievals_id_seq|bigint|1|1|9223372036854775807|f
+trigger|artifacts|O|CREATE TRIGGER depot_artifact_reference AFTER INSERT OR DELETE OR UPDATE OF sha256 ON artifacts FOR EACH ROW EXECUTE FUNCTION depot_track_object()
+trigger|trash_files|O|CREATE TRIGGER depot_trash_reference AFTER INSERT OR DELETE OR UPDATE OF sha256 ON trash_files FOR EACH ROW EXECUTE FUNCTION depot_track_object()

@@ -1,6 +1,6 @@
 # Aktivitäten in Depot 1.3
 
-[Bedienung](../README.md) · [OpenAPI für die neuen GET-Endpunkte](OpenAPI-1.3.json) · [Implementierung](../src/main/java/dev/depot/Activities.java) · [HTTP-Prüfung](../qa/activities.mjs)
+[Bedienung](../README.md) · [OpenAPI für die neuen GET-Endpunkte](OpenAPI-1.3.json) · [Implementierung](../jarbor-server/src/main/java/dev/jarbor/audit/Activities.java) · [HTTP-Prüfung](../qa/activities.mjs)
 
 ## Was wurde an einer Datei geändert?
 

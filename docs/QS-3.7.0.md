@@ -15,7 +15,7 @@ Der [Graphentest](../qa/graph37.mjs) bestand 77 HTTP-Prüfungen einschließlich 
 | Gleich lange Wege | Im Versandportal gewinnt 2.1.0. Nach Vertauschen der Deklarationen gewinnt 2.3.0. Beide gegensätzlichen Pfade führen zur jeweiligen Quell-POM. |
 | Kürzerer Weg | Die direkte Abhängigkeit 2.3.0 gewinnt gegen den indirekten Verweis auf 2.1.0. |
 | Versionsverwaltung | Das Profil ladenetz importiert die BOM und setzt beide Anforderungen auf 2.4.0. Die Anzeige nennt zwei Änderungen, eine Mehrfachreferenz und keinen Konflikt. |
-| Versionsbereich | Der erste Durchlauf wertete jede weitere verfügbare Version in einem Bereich als Konflikt. Die korrigierte Projektion zeigt bei `[2.0,2.4.0)` mit 2.1.0 und 2.3.0 nur die gewählte 2.3.0. Ein eigener [Java-Test](../src/test/java/dev/depot/DependencyGraphTest.java) deckt auch die Auswahl über einen anderen Pfad ab. |
+| Versionsbereich | Der erste Durchlauf wertete jede weitere verfügbare Version in einem Bereich als Konflikt. Die korrigierte Projektion zeigt bei `[2.0,2.4.0)` mit 2.1.0 und 2.3.0 nur die gewählte 2.3.0. Ein eigener [Java-Test](../jarbor-server/src/test/java/dev/jarbor/analysis/DependencyGraphTest.java) deckt auch die Auswahl über einen anderen Pfad ab. |
 | Varianten und Scope | Classifier bleiben getrennt. Ausschnitte nach Scope behalten nötige Zwischenstufen, ohne sie zur Zahl gewählter Abhängigkeiten zu addieren. Ausschlüsse, optionale Abhängigkeiten und Maven-Properties wurden geprüft. |
 | Zugriff | Fehlende Projektberechtigung ergibt 404, eine ersetzte POM 409. Bei fehlender Leseberechtigung für eine benötigte POM blieb die Auflösung unvollständig. Nach Vergabe und anschließendem Entzug war der geschützte Fundort wieder unsichtbar. |
 

@@ -1,12 +1,38 @@
-# Jarbor 3.9.0
+# Jarbor 4.0.0
 
 Eigenständiger Maven-Repository-Manager für Windows und Linux im internen Netz. Die Startpakete enthalten die deutsche Weboberfläche, Eclipse Temurin 21, den Spring-Boot-Server und PostgreSQL 17.12. Beim ersten Start entstehen ein eigener Datenbestand und vier leere Repositories. Dein erstes Konto legst du direkt im Browser an. Für externe Maven-Quellen, Webhooks und die optionale Firmenanmeldung muss der jeweilige Dienst erreichbar sein.
 
-## Neu in 3.9
+**[Download 4.0.0](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.0)** · [Wiki](https://github.com/Mucumba77/Jarbor/wiki) · [Handbuch im Quellcode](https://github.com/Mucumba77/Jarbor/tree/v4.0.0/docs/wiki) · [Windows](#unter-windows-starten) · [Linux](#unter-linux-starten) · [Erste Schritte](#erste-schritte) · [Roadmap auf GitHub](https://github.com/Mucumba77/Jarbor/blob/main/docs/Roadmap.md)
+
+Jarbor bündelt eigene Maven-Artefakte und externe Quellen in virtuellen Repositories. Suche nach Maven-Koordinaten, prüfe die Herkunft eines Downloads und verfolge direkte und transitive Abhängigkeiten über die Weboberfläche.
+
+## Aus dem Quellcode bauen
+
+Mit JDK 21, Maven 3.9 und Node.js 24 samt npm im Suchpfad im Projektverzeichnis ausführen.
+
+| System | Build mit Tests |
+| --- | --- |
+| Windows (PowerShell) | `.uild.ps1` |
+| Linux | `sh build.sh` |
+
+Die Skripte installieren die Webabhängigkeiten aus der Lockdatei und bauen den Server unter `target/depot.jar`. Die Startpakete mit Java und PostgreSQL entstehen separat über `packaging/package.py`.
+
+## Lizenz
+
+Jarbor 4.0 steht unter der [Apache License 2.0](LICENSE). Für mitgelieferte Drittsoftware gelten die jeweiligen Lizenztexte. Die Startpakete enthalten zusätzliche Hinweise im Verzeichnis `licenses` und in den Laufzeitverzeichnissen.
+
+## Neu in 4.0
+
+Der Server verwendet Spring Boot, Spring Security, Hibernate und Flyway. Beim Wechsel von 3.9.0 müssen Programm und Daten getrennt gesichert sein. Vor dem ersten Start die Hinweise zur Datenübernahme und zur [Betriebsabnahme](docs/Betriebsabnahme.md) lesen. Teste das Update zuerst in einer getrennten Umgebung. Die Archive von 4.0.0 werden mit SHA-256-Prüfsummen und ohne externe Freigabesignatur ausgeliefert. Die signierten Setup-Befehle setzen eine separat signierte Distribution voraus.
+
+## Kommandozeile
 
 Im **Entwicklerportal → Jarbor CLI** kannst du Befehle für PowerShell und Linux kopieren. Die Pakete enthalten die CLI und die passende Java-Laufzeit. Du kannst einen Server prüfen, Repositories auflisten, Maven-Koordinaten suchen, Details abrufen und einzelne Dateien übertragen. Der Downloadbefehl aus den JAR-Details prüft auch die bei der Auswahl angezeigte SHA-256-Summe.
 
-[CLI und Beispiele](docs/CLI.md) · [Prüfbericht](docs/QS-3.9.0.md) · [OpenAPI](docs/OpenAPI-3.9.json)
+[CLI und Beispiele](docs/CLI.md) · [Betriebsabnahme](docs/Betriebsabnahme.md) · [OpenAPI-Teilbeschreibung aus 3.9](docs/OpenAPI-3.9.json)
+
+<details>
+<summary>Funktionsverlauf von 1.4 bis 3.8</summary>
 
 ## Neu in 3.8
 
@@ -67,6 +93,8 @@ Unter **Betrieb → Einstellungen** verwaltest du Netzwerk, Zertifikatsprofile, 
 1. Änderungen prüfen. Die Vorschau zeigt bisherige und neue Werte sowie Auswirkungen. Externe Vorgaben bleiben gesperrt.
 2. Speichern und den Dienst zum geplanten Zeitpunkt neu starten. Bis dahin gilt der aktive Stand.
 3. Den aktiven Stand im Browser kontrollieren. Unter **Verlauf** kannst du einen früheren Stand erneut prüfen und als neue Revision speichern.
+
+Bei einer unterbrochenen Einstellungsänderung kann im Datenverzeichnis eine Datei nach dem Muster `.settings-*.pending` verbleiben. Diese Datei zusammen mit der bisherigen Konfiguration aufbewahren. Beim Neustart gleicht Jarbor die Revision mit dem Audit der zugehörigen Datenbank ab. Bei einem Konflikt die Zuordnung von Datenbank und Objektverzeichnis prüfen. Die vorbereitete Datei weder löschen noch selbst in `settings.json` umbenennen. [Details zum Wiederanlauf](docs/QS-Transaktionen-4.0.md)
 
 **Vor einer Rücksicherung** die Instanzkonfiguration separat sichern. `settings.json` enthält den Verlauf und gegebenenfalls verschlüsselte Zugangsdaten. Die Datei ist kein Bestandteil des regulären Datenarchivs. Der Start mit einer fehlenden Konfiguration kann Freigabeschutz und Netzwerkeinstellungen verändern.
 
@@ -243,6 +271,8 @@ Die Aufzeichnung beginnt mit 1.4 und umfasst authentifizierte GET- und HEAD-Anfr
 
 Für bestehende Installationen vor dem Wechsel den Abschnitt zum Update lesen. Die regulären Datenpfade bleiben erhalten. Die Testordner der Vorschauen `Jarbor-UX` und `Jarbor-UX2` werden nicht automatisch eingebunden. Ein explizit gesetztes `DEPOT_DATA` hat weiterhin Vorrang.
 
+</details>
+
 ## Unter Windows starten
 
 1. Das ZIP vollständig in einen beschreibbaren Benutzerordner entpacken und **Jarbor.cmd** öffnen. Das Konsolenfenster geöffnet lassen.
@@ -257,7 +287,7 @@ Für Windows x64. Der PostgreSQL-Build kann die x64-Laufzeitbibliotheken von Mic
 Für x86-64 mit glibc. Als normaler Benutzer ausführen.
 
 ```sh
-tar -xzf Jarbor-3.9.0-linux-x64.tar.gz
+tar -xzf Jarbor-4.0.0-linux-x64.tar.gz
 cd jarbor
 ./jarbor
 ```
@@ -270,7 +300,7 @@ Unter **Serverbetrieb** sehen Administratoren Version, Startart, Verbindungsdate
 
 ### Signierte Installation oder Aktualisierung
 
-Verwende ein bereits vertrauenswürdiges Setup ab 3.4 aus einem separaten Ordner. Der öffentliche Schlüssel muss aus einer unabhängigen Quelle stammen. Die [Anleitung zur Betriebsabnahme](docs/Betriebsabnahme.md) enthält vollständige Befehle für beide Plattformen, die Sicherung und den Rückweg.
+Verwende das bereits vertrauenswürdige vollständige Setup des Zielstands aus einem separaten Ordner. Der öffentliche Schlüssel muss aus einer unabhängigen Quelle stammen. Die [Anleitung zur Betriebsabnahme](docs/Betriebsabnahme.md) enthält vollständige Befehle für beide Plattformen, die Sicherung und den Rückweg.
 
 | Befehl | Wirkung |
 | --- | --- |
@@ -278,9 +308,9 @@ Verwende ein bereits vertrauenswürdiges Setup ab 3.4 aus einem separaten Ordner
 | `install-signed <Paketordner> <Version> <Schlüssel> <Ziel>` | Prüft erneut, entpackt die verifizierte Kopie und installiert in einen neuen Ordner. |
 | `update-signed <Paketordner> <Version> <Schlüssel> <Ziel> <Datenordner>` | Prüft erneut und aktualisiert die gestoppte Installation nach Prüfung der lokalen Sicherung. Lehnt ältere Versionen ab. |
 
-### Installationsassistent für lokale Testpakete
+### Installationsassistent für unsignierte Pakete
 
-Prüfe vor der Ausführung die Herkunft und den SHA-256-Wert des Archivs anhand einer vertrauenswürdigen Kopie der Prüfsummen. Die lokalen Testpakete sind unsigniert. Entpacke sie in einen separaten, gegen fremde Schreibzugriffe geschützten Ordner. `Setup.cmd` unter Windows bzw. `./setup` unter Linux startet ohne Argumente einen Dialog. Für Skripte stehen vier Befehle bereit.
+Prüfe vor der Ausführung die Herkunft und den SHA-256-Wert des Archivs anhand einer vertrauenswürdigen Kopie der Prüfsummen. Die Downloadpakete für 4.0.0 sind unsigniert. Entpacke sie in einen separaten, gegen fremde Schreibzugriffe geschützten Ordner. `Setup.cmd` unter Windows bzw. `./setup` unter Linux startet ohne Argumente einen Dialog. Für Skripte stehen vier Befehle bereit.
 
 | Befehl | Wirkung |
 | --- | --- |
@@ -334,15 +364,19 @@ tls=true
 
 ### Update und Rückkehr zum vorherigen Stand
 
-Der Assistent unterstützt Depot 0.9.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 sowie Jarbor 2.6.0, 2.7.0, 2.8.0, 2.9.0, 3.0.0, 3.1.0, 3.2.0, 3.3.0, 3.4.0, 3.5.0, 3.6.0, 3.7.0, 3.8.0 und 3.9.0 mit integriertem PostgreSQL 17. Mit externem PostgreSQL das Update einschließlich konsistenter Datenbanksicherung separat planen.
+**Datenübernahme für 4.0** · Flyway übernimmt ein leeres Schema oder einen geprüften Jarbor-3.9-Schemastand. Bei älteren Installationen zuerst mit der bisherigen 3.9.0-Version aktualisieren und eine geprüfte Sicherung erstellen. [Ablauf und Grenzen der Erstübernahme](docs/QS-Flyway-4.0.md)
+
+Der neue Installer akzeptiert als Ausgangsstand die veröffentlichte Version 3.9.0 oder eine Wiederholung desselben neuen Stands mit integriertem PostgreSQL 17. Ältere Installationen zuerst mit dem bisherigen 3.9.0-Setup aktualisieren, anschließend 3.9.0 starten, prüfen und erneut sichern. Bei externem PostgreSQL den Wechsel einschließlich konsistenter Datenbanksicherung separat planen.
+
+Frühere Entwicklungsstände mit der Nummer 3.9.0 und neuer Startklasse sind keine unterstützte Updatequelle. Das neue Setup prüft deshalb zusätzlich die Startklasse im JAR-Manifest. Verwende für die Installation und das Update ausschließlich ein unabhängig geprüftes vollständiges Setup desselben neuen Builds. Alte Prüfer können die Signatur prüfen, aber den Programmwechsel auf diesen Stand nicht durchführen.
 
 1. Schreibzugriffe und Jobs anhalten. Aktuelle Sicherung unter **Sicherungen** erstellen und prüfen. ZIP und JSON-Index müssen im Standardverzeichnis `backups` unter dem Datenordner liegen. Beide zusätzlich geschützt separat aufbewahren.
 2. Programm und Datenbank vollständig stoppen. Den gesamten Datenordner einschließlich versteckter Dateien im gestoppten Zustand separat sichern. Den tatsächlichen Programm- und Datenpfad aus **Serverbetrieb** verwenden. Der Assistent kann die Zuordnung dieser beiden Pfade und die Aktualität des letzten Backups nicht selbst feststellen.
-3. Plane für den ersten Start nach dem Wechsel auf 1.1 zusätzliche Zeit und freien Speicher für die Erweiterung der Tabellen und des Suchindex ein. Im separat entpackten neuen Paket mit ausreichenden Rechten `.\Setup.cmd update "$env:ProgramFiles\Depot" "$env:ProgramData\Depot\data"` oder `sudo ./setup update /opt/depot /var/lib/depot` ausführen. Die Prüfung umfasst die Datensperre, PostgreSQL, Serverkonfiguration, die neueste Sicherung und deren Zuordnung zum Objektspeicher. Setup prüft eine bereitgestellte Kopie und behält die bisherige Installation im Nachbarordner mit Endung `.previous-<ID>`.
+3. Offene Einstellungsänderungen vor dem Wechsel mit dem bisherigen Dienst abschließen. Für die Vorprüfung und den ersten Start zusätzlich Zeit und freien Platz einplanen. Im separat entpackten neuen Paket mit ausreichenden Rechten `.\Setup.cmd update "$env:ProgramFiles\Depot" "$env:ProgramData\Depot\data"` oder `sudo ./setup update /opt/depot /var/lib/depot` ausführen. Unter der Datensperre prüft Setup die Konfiguration, die neueste lokale Sicherung und die Zuordnung zum Objektspeicher. Es startet den vorhandenen PostgreSQL-Cluster für Leseabfragen über Loopback, prüft Schema und Migrationshistorie und beendet ihn vor dem Austausch. PostgreSQL kann dabei Betriebsdateien schreiben. Die Migration erfolgt erst beim Dienststart. Unter Linux benötigt das Dienstkonto bei Ausführung mit sudo Zugriff auf die PostgreSQL-Programme des Prüfers und das Systemprogramm /usr/sbin/runuser muss verfügbar sein. Setup prüft eine bereitgestellte Kopie und behält die bisherige Installation im Nachbarordner mit Endung `.previous-<ID>`.
 4. Unter Linux kann nach erfolgreichem Update `sudo /opt/depot/service refresh` die unveränderte Standard-Unit für systemd aktualisieren. Eigene Dienstdateien werden abgelehnt. Die Funktion startet den Dienst nicht.
 5. Erst nach Erfolg neu starten. Bereitschaft, Version, Anmeldung, einen bekannten Download und die Prüfsumme kontrollieren. Für die Rückkehr beide Prozesse anhalten, fehlerhaften Stand separat aufbewahren und die vorherige Programmversion mit dem zugehörigen vollständigen Datenstand von vor dem Update wieder einsetzen. Spätere Änderungen müssen dann separat nachgeführt werden.
 
-Technische Grundlagen sind die [HTTPS-Konfiguration von Spring Boot](https://docs.spring.io/spring-boot/3.5/how-to/webserver.html) und die [Dienststeuerung über ServiceBase](https://learn.microsoft.com/en-us/dotnet/api/system.serviceprocess.servicebase.onstop?view=netframework-4.8.1).
+Technische Grundlagen sind die [HTTPS-Konfiguration von Spring Boot](https://docs.spring.io/spring-boot/how-to/webserver.html) und die [Dienststeuerung über ServiceBase](https://learn.microsoft.com/en-us/dotnet/api/system.serviceprocess.servicebase.onstop?view=netframework-4.8.1).
 
 ## Anmeldung und Konten
 
@@ -630,15 +664,17 @@ Die Artifactory-Routen bilden eine getestete Teilmenge für Maven und Gradle. Di
 
 ### Aus dem Quellcode bauen
 
-JDK 21, Maven 3.9, Node.js 24 und npm. Im Projektstamm `./build.ps1` oder `sh build.sh` ausführen. Die Skripte erstellen die Weboberfläche vor dem Maven-Build. Das Ergebnis ist `target/depot.jar`. Den direkten JAR-Start mit DEPOT_PG_HOME oder DEPOT_JDBC konfigurieren.
+Der aktuelle Quellstand verwendet [Spring Boot 4.2.1](docs/QS-Spring-Boot-4.2.md), [Spring Security 7.2.1](docs/QS-Spring-Security-4.0.md) und [Flyway für PostgreSQL](docs/QS-Flyway-4.0.md). Die [Repository-Verwaltung](docs/QS-JPA-Repositories-4.0.md), die [Identitätsverwaltung](docs/QS-JPA-Identity-4.0.md), das [Audit-Modul](docs/QS-JPA-Audit-4.0.md), die [Artefaktverwaltung](docs/QS-JPA-Artifacts-4.0.md), das [Maven-Modul](docs/QS-JPA-Maven-4.0.md), das [Build-Modul](docs/QS-JPA-Builds-4.0.md), das [Analyse-Modul](docs/QS-JPA-Analysis-4.0.md), das [Webhook-Modul](docs/QS-JPA-Webhooks-4.0.md), die [Konfiguration](docs/QS-JPA-Configuration-4.0.md) und [Betrieb und Wartung](docs/QS-JPA-Operations-4.0.md) verwenden Hibernate und Spring Data JPA. Die [Architekturtests](docs/QS-Architektur-4.0.md) laufen mit Spring Modulith und ArchUnit als Teil der Maven-Tests. Für die [Integrationstests mit PostgreSQL](docs/QS-PostgreSQL-4.0.md) startet `mvn -Ppostgres-it verify` zusätzlich eine isolierte Jarbor-Instanz mit Spring Boot Test und Testcontainers. Für den Build werden JDK 21, Maven 3.9, Node.js 24 und npm benötigt. Im Projektstamm `./build.ps1` oder `sh build.sh` ausführen. Die Skripte installieren zuerst die Web-Abhängigkeiten mit `npm --prefix web ci`. Anschließend baut `mvn clean verify` alle [fünf Module](docs/Modulstruktur-4.0.md) einschließlich der Oberfläche. Das ausführbare JAR liegt unter `target/depot.jar`. Den direkten JAR-Start mit DEPOT_PG_HOME oder DEPOT_JDBC konfigurieren.
 
-Die Pakete erstellt `python packaging/package.py` mit Python ab 3.11 und einem C#-Compiler (Framework csc.exe unter Windows oder mcs unter Linux). Das Skript lädt die festgelegten Laufzeitarchive von Eclipse Adoptium und PostgreSQL-Binärdateien aus dem Zonky-Projekt über Maven Central und prüft ihre SHA-256-Werte. Die Lizenztexte liegen unter licenses sowie im Laufzeitverzeichnis. Die Pakete sind lokale Testbuilds ohne Codesignatur.
+Für einen gezielten CLI-Test genügt `mvn -pl jarbor-cli -am test`. Dafür sind weder Node.js noch PostgreSQL erforderlich. Nach dem vollständigen Build prüft `python qa/modules.py` mit Python 3.11 und dem JDK die Modulabhängigkeiten, die eingebetteten Webdateien und den CLI-Start aus einem leeren Verzeichnis.
+
+Die Testpakete erstellt `python packaging/package.py --out target/qa-release` mit Python ab 3.11 und einem C#-Compiler (Framework csc.exe unter Windows oder mcs unter Linux). Das Skript lädt die festgelegten Laufzeitarchive von Eclipse Adoptium und PostgreSQL-Binärdateien aus dem Zonky-Projekt über Maven Central und prüft ihre SHA-256-Werte. Die Lizenztexte liegen unter licenses sowie im Laufzeitverzeichnis. Die Pakete sind lokale Testbuilds ohne Codesignatur.
 
 ### Signatur der Release-Archive
 
-Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign release 3.9.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
+Für eine Freigabe mit einem extern verwahrten Ed25519-Schlüssel steht im Quellprojekt `packaging/release-signature.mjs` bereit. Der Befehl `node packaging/release-signature.mjs sign <Freigabeordner> 4.0.0 <privater-PEM-Pfad>` prüft beide Archive und signiert die unveränderte Prüfsummenliste. Den privaten Schlüssel nur auf dem Freigabesystem außerhalb des Projekts bereitstellen. Bereits vorhandene Signaturen werden nicht überschrieben.
 
-Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 3.9.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
+Zur unabhängigen Kontrolle das Skript und den öffentlichen PEM-Schlüssel aus einer vertrauenswürdigen Quelle beziehen. Beide Archive, `SHA256SUMS.txt` und `SHA256SUMS.txt.sig` in einem Ordner bereitstellen. **Vor dem Entpacken** mit `node packaging/release-signature.mjs verify <Ordner> 4.0.0 <öffentlicher-PEM-Pfad>` prüfen. Bei einem Fehler abbrechen. Die Signatur betrifft die Paketliste mit den beiden Archiv-Hashes. Die lokalen Testpakete werden ohne Signatur erzeugt.
 
 ### Qualitätssicherung
 
@@ -678,7 +714,7 @@ Die Java-Tests laufen mit Maven. Für die zusätzlichen Prüfungen immer eine le
 - `node qa/maven/pilot.mjs` führt Maven und Gradle aus. Details unter qa/maven/README.md im Quellcode.
 - Für [Wiederanlauf, Last und signierte Pakettests](docs/Betriebsabnahme.md) eine eigene Wegwerfinstanz verwenden.
 - `node qa/search36.mjs` und `node qa/explorer35.mjs` prüfen die erweiterte Suche, die Modulansicht und ihre API mit eingeschränktem Lesezugang in einer isolierten Testinstallation. Erfordert Chrome, `playwright-core`, `axe-core`, `DEPOT_QA_FIXTURE=1`, `DEPOT_URL` auf lokalem HTTP unter 127.0.0.1 sowie `DEPOT_USERNAME` und `DEPOT_PASSWORD` des Testadministrators. Test-Repositories und Artefakte bleiben in der Testinstanz erhalten.
-- `node qa/package.mjs <Paketordner>` prüft die Installation. Ein zweiter entpackter Paketordner der Version 3.5.0 aktiviert die Prüfung des Updates auf 3.6 einschließlich erweiterter Suche, Modul-Explorer, Wartungsplänen, Sicherung, Prüfplan, Berichtsverlauf, Versionsvergleich, Moduldateien, POM-Quelltext, Verwendungsanalyse und Neustart.
+- `node qa/package.mjs <neues Paket> [<veröffentlichtes 3.9.0> [<3.8.0>]]` verwendet getrennte entpackte Pakete. Ohne Zusatzargument prüft es die Neuinstallation. Mit 3.9.0 prüft es den Wechsel einschließlich Sicherung, Wiederherstellung und Neustart. Das dritte Argument testet die Ablehnung einer nicht unterstützten Version. Nur in einer isolierten Testumgebung mit `DEPOT_QA_FIXTURE=1` verwenden. Für den signierten Test zusätzlich `DEPOT_QA_SIGNED=1` und `DEPOT_QA_RELEASE` auf den absoluten Ordner der neuen Archive mit Prüfsummenliste setzen. `node qa/signed-update.mjs <neues Paket>` prüft die Signatur- und Ablehnungsfälle mit einem kurzlebigen Testschlüssel.
 - `node qa/resolution.mjs` vergleicht die Klassenpfade mit dem offline ausgeführten Maven Dependency Plugin 3.8.1. Benötigt eine eigene lokale Testinstanz mit DEPOT_QA_FIXTURE=1, DEPOT_DATA, MAVEN_HOME, JAVA_HOME und dem bereits zwischengespeicherten Plugin. Mit der ausgegebenen DEPOT_RESOLUTION_ID prüft `node qa/resolution-browser.mjs` den Maven-Reiter.
 - `node qa/transitive.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Pfade und Rechte. DEPOT_TRANSITIVE_LIMIT=1 aktiviert die Belastungsfälle. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_TRANSITIVE_ID setzen. Für den direkten Browserlauf diese Variable wieder entfernen.
 - `node qa/usage.mjs` prüft auf einer isolierten lokalen Instanz mit DEPOT_QA_FIXTURE=1 und DEPOT_DATA die Verwendung. Für `node qa/usage-browser.mjs` die ausgegebene DEPOT_USAGE_ID setzen. Für diese Prüfung werden Chrome, Playwright und axe-core benötigt.

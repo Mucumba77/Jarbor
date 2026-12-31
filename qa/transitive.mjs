@@ -178,6 +178,8 @@ async function fixture(){
   }
   // Root-only filters do not cut off necessary intermediate layers or match ancestors.
   await check(target,publicPaths.slice(1),{q:'HaFeN-',limit:100,direct:0,coverage})
+  const prefix=(release+'/'+root+'/hafen-').toUpperCase()
+  await check(target,publicPaths.slice(1),{q:'  '+prefix+'  ',offset:10,limit:2,direct:0,coverage})
   await check(target,[publicPaths[12]],{q:group+':hafen-12:1.0',direct:0,coverage})
   await check(target,[publicPaths[0]],{q:stage,direct:1,coverage})
   await check(target,[publicPaths[0]],{q:'wasserstand',direct:0,coverage})

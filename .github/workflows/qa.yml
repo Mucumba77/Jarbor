@@ -29,13 +29,23 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: npm ci --no-audit --no-fund
-      - name: Build web UI
-        working-directory: web
-        run: npm run build
-      - name: Test and package Jarbor
-        run: mvn --batch-mode --no-transfer-progress verify
+      - name: Build and verify with Spring Boot and PostgreSQL Testcontainers
+        if: runner.os == 'Linux'
+        run: mvn --batch-mode --no-transfer-progress -Ppostgres-it,coverage clean verify
+      - name: Build and verify with Spring Boot and disposable local PostgreSQL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:DEPOT_PG_HOME = $env:PGROOT
+          mvn.cmd --batch-mode --no-transfer-progress "-Ppostgres-it,coverage" "-Djarbor.it.postgres=local" clean verify
+      - name: Check Java line and branch coverage by module
+        run: python qa/coverage_gate.py
+      - name: Verify module boundaries, web assets and launcher compatibility
+        run: python qa/modules.py
+      - name: Verify Flyway, JPA transactions, backup formats and retention on PostgreSQL
+        run: python qa/flyway.py
 
-      - name: Verify publishing, search, caching, Maven impact, integrations and configuration restarts
+      - name: Verify publishing, search, caching, Maven retrievals and impact, integrations and configuration restarts
         shell: bash
         env:
           DEPOT_QA_FIXTURE: '1'
@@ -98,13 +108,25 @@ jobs:
                 })
                 assert.equal(setup.status, 204)
               }
-              if (settingsPhase?.startsWith('maintenance-')) {
+              if (settingsPhase === 'artifacts') {
+                env.DEPOT_TRANSITIVE_LIMIT = '1'
+                for (const name of ['artifacts', 'properties', 'snapshots', 'module-files', 'compare', 'storage', 'builds', 'build-links',
+                                    'dependencies', 'usage', 'usage-backlog', 'transitive', 'pom-source']) {
+                  await test(name)
+                }
+                delete env.DEPOT_TRANSITIVE_LIMIT
+              } else if (settingsPhase?.startsWith('operations-')) {
+                await test(settingsPhase.slice('operations-'.length))
+              } else if (settingsPhase?.startsWith('maintenance-')) {
                 await test('maintenance', settingsPhase.slice('maintenance-'.length))
               } else if (settingsPhase) {
                 await test('settings', settingsPhase)
               } else if (first) {
                 await test('concurrent-publish')
-                await test('remote')
+                // Run the existing loopback HTTPS suite once and verify its recorded retrievals.
+                env.DEPOT_QA_RETRIEVAL_REMOTE = '1'
+                await test('retrievals')
+                delete env.DEPOT_QA_RETRIEVAL_REMOTE
                 env.DEPOT_QA_SLOW = '1'
                 await test('performance', 'pause')
                 await test('monitoring-history', 'prepare')
@@ -117,6 +139,13 @@ jobs:
                 await test('cli39')
                 await test('integrations')
                 await test('gates')
+                await test('spring-security')
+                await test('identity-jpa')
+                await test('accounts')
+                await test('repository-jpa')
+                await test('activities')
+                await test('preview')
+                await test('permissions')
               }
             } finally {
               if (server.exitCode === null) {
@@ -131,6 +160,10 @@ jobs:
           await cycle(true)
           await cycle(false)
 
+          // Use a separate store so quota and trash fixtures cannot affect later restart checks.
+          data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
+          await cycle(true, 'artifacts')
+
           // Exercise the UI settings on a fresh instance with no locked policy or test endpoints.
           data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
           for (const key of ['HOSTS','WEBHOOK_HOSTS','PRIVATE_HOSTS','RELEASE_REPOS','DENIED_LICENSES','QA_SLOW']) {
@@ -139,6 +172,12 @@ jobs:
           await cycle(true, 'prepare')
           await cycle(false, 'restart')
           await cycle(false, 'verify')
+
+          // Each suite owns its object store, schedule, history and backup directory.
+          for (const suite of ['monitoring', 'storage', 'integrity', 'integrity-plan', 'repair', 'backups']) {
+            data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())
+            await cycle(true, 'operations-' + suite)
+          }
 
           // Independent plans, with no inherited runs or customer data.
           data = join(env.RUNNER_TEMP, 'jarbor-' + randomUUID())

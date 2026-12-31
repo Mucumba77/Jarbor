@@ -115,8 +115,8 @@ async function exercise(width,height) {
       const system=windows?'Windows':'Linux';
       const platformId=windows?'windows':'linux';
       const setup=windows?'.\\Setup.cmd':'./setup';
-      const signedArgs=windows?"'C:\\Jarbor\\Pakete' 3.9.0 'C:\\Jarbor\\Schluessel\\release.pem'":
-        '/srv/jarbor/packages 3.9.0 /etc/jarbor/release.pem';
+      const signedArgs=windows?"'C:\\Jarbor\\Pakete' 4.0.0 'C:\\Jarbor\\Schluessel\\release.pem'":
+        '/srv/jarbor/packages 4.0.0 /etc/jarbor/release.pem';
       const verify=setup+' verify-release '+signedArgs;
       const installCommand=windows?".\\Setup.cmd install-signed "+signedArgs+" 'C:\\Program Files\\Depot'":
         'sudo ./setup install-signed '+signedArgs+' /opt/depot';
@@ -127,7 +127,7 @@ async function exercise(width,height) {
       await pressed(system);
       await active('Dienst installieren');
       await packageMode(true);
-      assert((await guide.textContent()).includes('Jarbor-3.9.0-'+(windows?'windows-x64.zip':'linux-x64.tar.gz')));
+      assert((await guide.textContent()).includes('Jarbor-4.0.0-'+(windows?'windows-x64.zip':'linux-x64.tar.gz')));
       const service=windows?"Set-Location -LiteralPath 'C:\\Program Files\\Depot'\n.\\DepotService.ps1 -Action Install":
         'cd /opt/depot\nsudo ./service install';
       assert.deepEqual(await commands.allTextContents(),[verify,installCommand,service]);

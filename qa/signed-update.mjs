@@ -1,4 +1,6 @@
-// Node 24. DEPOT_QA_FIXTURE=1 node qa/signed-update.mjs <trusted unpacked Jarbor 3.9.0>
+// Node 24. DEPOT_QA_FIXTURE=1 node qa/signed-update.mjs <trusted unpacked new Jarbor>
+// DEPOT_QA_RELEASE overrides release/. DEPOT_QA_LEGACY_RELEASE optionally supplies the
+// original 3.9.0 archives for a signed legacy-candidate rejection test.
 // Uses only the local release archive. No service is started and no private key is written.
 import assert from 'node:assert/strict'
 import {execFile} from 'node:child_process'
@@ -6,14 +8,15 @@ import {createHash,generateKeyPairSync,sign} from 'node:crypto'
 import {createReadStream} from 'node:fs'
 import {appendFile,copyFile,lstat,mkdir,mkdtemp,readFile,readdir,realpath,rename,rm,writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
-import {basename,dirname,join} from 'node:path'
+import {basename,dirname,isAbsolute,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
 
 const windows=process.platform==='win32'
-const release=fileURLToPath(new URL('../release/',import.meta.url))
-export const version='3.9.0'
-const archiveName='Jarbor-'+version+(windows?'-windows-x64.zip':'-linux-x64.tar.gz')
+const release=process.env.DEPOT_QA_RELEASE??fileURLToPath(new URL('../release/',import.meta.url))
+export const version='4.0.0'
+const archiveFor=v=>'Jarbor-'+v+(windows?'-windows-x64.zip':'-linux-x64.tar.gz')
+const archiveName=archiveFor(version)
 const publicPem=key=>key.export({type:'spki',format:'pem'})
 
 async function signList(manifest,key,signature){
@@ -23,15 +26,18 @@ async function signList(manifest,key,signature){
   await writeFile(signature,sign(null,manifest,privateKey),options)
 }
 
-export async function signedFixture(work){
+export async function signedFixture(work,packages=release,packageVersion=version){
   assert(process.env.DEPOT_QA_FIXTURE==='1' && (windows||process.platform==='linux'))
+  assert([version,'3.9.0'].includes(packageVersion))
+  const archiveName=archiveFor(packageVersion)
+  assert(isAbsolute(packages),'Absoluten Pfad zum Releaseordner angeben.')
   assert.equal(await realpath(work),work)
   const dir=join(work,'Signierte Pakete'), archive=join(dir,archiveName)
   const list=join(dir,'SHA256SUMS.txt'), signature=list+'.sig'
   const key=join(work,'Pruefschluessel QA.pem'),other=join(work,'Anderer Schluessel.pem')
   await mkdir(dir,{mode:0o700})
   for(const name of [archiveName,'SHA256SUMS.txt']){
-    const path=join(release,name)
+    const path=join(packages,name)
     assert((await lstat(path)).isFile())
     await copyFile(path,join(dir,name))
   }
@@ -42,7 +48,18 @@ export async function signedFixture(work){
   assert(lines.includes(hash.digest('hex')+'  '+archiveName),'Archiv und Prüfsummenliste stimmen nicht überein.')
   await signList(manifest,key,signature)
   await writeFile(other,publicPem(generateKeyPairSync('ed25519').publicKey),{mode:0o600,flag:'wx'})
-  return {dir,archive,list,signature,key,other,args:[dir,version,key]}
+  return {dir,archive,list,signature,key,other,args:[dir,packageVersion,key]}
+}
+
+// Keep the trusted unpacked setup separate from the incoming signed archive and its target.
+export async function verifiedJar(root){
+  const inventory=await readFile(join(root,'files.sha256'),'utf8')
+  const jar=inventory.match(/^([a-f0-9]{64})  depot\.jar$/m)
+  assert(jar,'depot.jar fehlt im geprüften Paket')
+  const postgres='postgres/bin/'+(windows?'postgres.exe':'postgres')
+  assert(inventory.split(/\r?\n/).some(line=>line.slice(64)==='  '+postgres),'PostgreSQL fehlt im geprüften Paket')
+  assert((await lstat(join(root,postgres))).isFile())
+  return jar[1]
 }
 
 async function check(){
@@ -55,16 +72,17 @@ async function check(){
     windows?['-jar',join(trusted,'depot.jar'),'setup',...args]:args,
     {env,windowsHide:true,timeout:180000})
   await setup('verify')
+  await verifiedJar(trusted)
   const parent=await realpath(tmpdir())
   const work=await mkdtemp(join(parent,'jarbor-signed-'))
   try{
     const {dir,archive,list,signature,key,other,args}=await signedFixture(work)
     const target=join(work,'Jarbor Server')
     const manifest=await readFile(list), sig=await readFile(signature)
-    const verify=async()=>{
-      const {stdout}=await setup('verify-release',...args)
+    const verify=async(params=args)=>{
+      const {stdout}=await setup('verify-release',...params)
       assert.match(stdout,/Signatur g.ltig/)
-      assert(stdout.includes(version) && stdout.includes(archiveName))
+      assert(stdout.includes(archiveFor(params[1])))
     }
     let refusals=0
     const reject=async(pattern,...params)=>{
@@ -75,6 +93,15 @@ async function check(){
       refusals++
     }
     await verify()
+    if(process.env.DEPOT_QA_LEGACY_RELEASE!==undefined){
+      const legacyWork=join(work,'Altbestand')
+      await mkdir(legacyWork,{mode:0o700})
+      const legacy=await signedFixture(legacyWork,process.env.DEPOT_QA_LEGACY_RELEASE,'3.9.0')
+      assert(!manifest.equals(await readFile(legacy.list)),'Neues und altes Paket stimmen überein.')
+      await verify(legacy.args)
+      await reject(/Version des Programms.*Installer/,'install-signed',...legacy.args,target)
+      console.log('Signiertes Altarchiv 3.9.0 geprüft und als Installationsziel abgelehnt.')
+    }
     await reject(/Schl.ssel|Signatur/,'install-signed',dir,version,other,target)
     await reject(/Version/,'verify-release',dir,'3.8.0',key)
     const nested=join(dir,'Installation')

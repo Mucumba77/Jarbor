@@ -3,54 +3,59 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.16</version>
+    <version>4.2.1</version>
     <relativePath/>
   </parent>
-  <groupId>dev.depot</groupId>
-  <artifactId>depot</artifactId>
-  <version>3.9.0</version>
+  <groupId>dev.jarbor</groupId>
+  <artifactId>jarbor-parent</artifactId>
+  <version>4.0.0</version>
+  <packaging>pom</packaging>
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
   <name>Jarbor</name>
+  <modules>
+    <module>jarbor-artifact-model</module>
+    <module>jarbor-cli</module>
+    <module>jarbor-installer</module>
+    <module>web</module>
+    <module>jarbor-server</module>
+  </modules>
   <properties>
     <java.version>21</java.version>
     <maven.api>3.9.16</maven.api>
   </properties>
-  <dependencies>
-    <dependency>
-      <groupId>com.nimbusds</groupId><artifactId>nimbus-jose-jwt</artifactId><version>10.11.1</version>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.security</groupId><artifactId>spring-security-crypto</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.postgresql</groupId><artifactId>postgresql</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.maven</groupId><artifactId>maven-repository-metadata</artifactId><version>${maven.api}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.maven</groupId><artifactId>maven-artifact</artifactId><version>${maven.api}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.maven</groupId><artifactId>maven-resolver-provider</artifactId><version>${maven.api}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope>
-    </dependency>
-  </dependencies>
-  <build>
-    <finalName>depot</finalName>
-    <resources>
-      <resource><directory>src/main/resources</directory></resource>
-      <resource><directory>web/dist</directory><targetPath>static</targetPath></resource>
-    </resources>
-    <plugins>
-      <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
-    </plugins>
-  </build>
+  <profiles>
+    <profile>
+      <id>coverage</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <version>0.8.14</version>
+            <executions>
+              <execution>
+                <id>measure-tests</id>
+                <goals><goal>prepare-agent</goal></goals>
+                <configuration>
+                  <includes><include>dev.jarbor.*</include></includes>
+                  <append>true</append>
+                </configuration>
+              </execution>
+              <execution>
+                <id>coverage-report</id>
+                <phase>verify</phase>
+                <goals><goal>report</goal></goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

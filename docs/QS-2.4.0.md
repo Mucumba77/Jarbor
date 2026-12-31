@@ -15,7 +15,7 @@ Design und UI/UX haben alle acht Bilder geprüft. Der erste Schritt ist gekürzt
 
 ## Server und Datenbank
 
-TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. Alle 125 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Fünf [neue Tests](../src/test/java/dev/depot/TransitiveUsageTest.java) prüfen die Weitergabe von Scopes und optionalen Abhängigkeiten, Zyklen, Ausschlüsse und lokal verwaltete Angaben.
+TypeScript, Vite und `mvn clean verify` mit JDK 21 bestanden. Alle 125 Java-Tests liefen ohne Fehler oder ausgelassene Tests. Fünf [neue Tests](../jarbor-server/src/test/java/dev/jarbor/analysis/TransitiveUsageTest.java) prüfen die Weitergabe von Scopes und optionalen Abhängigkeiten, Zyklen, Ausschlüsse und lokal verwaltete Angaben.
 
 Der [HTTP-Test für indirekte Verweise](../qa/transitive.mjs) bestand im Windows-Paket 426 Prüfungen einschließlich Indexabfragen. Ein Projekt mit mehreren möglichen Wegen zählt einmal. Ein lokaler Ausschluss kann den kürzesten Pfad verhindern, während ein längerer Pfad gültig bleibt. Geprüft wurden auch die Abgrenzung direkter Treffer, unterschiedliche Fundorte und Classifier, zeitgestempelte Snapshots, Versionsunterschiede, Ersetzen, Löschen und Wiederherstellen. Bei fehlendem Leserecht auf ein Zwischenprojekt verschwand der Pfad aus Liste und Zähler. Die Suche nach dem Ausgangsprojekt blieb über die Zwischenstationen hinweg möglich.
 

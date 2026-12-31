@@ -214,7 +214,7 @@ async function measure() {
   assert(warm.every(r=>r.status==='fulfilled'),'Aufwärmrunde fehlgeschlagen.');
   await sleep(250);
   const first=await resources(), samples=[first];
-  const start=performance.now(), end=start+seconds*1000;
+  const startedAtMs=Date.now(), start=performance.now(), end=start+seconds*1000;
   let failure,delayed=0,window=0,starts=0;
   async function run(worker) {
     for (let step=0;!failure && performance.now()<end;step++) {
@@ -255,7 +255,7 @@ async function measure() {
   }
   const observer=observe();
   await Promise.all(Array.from({length:workers},(_,i)=>run(i)));
-  const wall=(performance.now()-start)/1000;
+  const wall=(performance.now()-start)/1000, endedAtMs=Date.now();
   await observer;
   if (failure) {
     console.error('Abbruch nach '+completed+' erfolgreichen von '+attempted+' begonnenen Anfragen.');
@@ -271,7 +271,7 @@ async function measure() {
   assert.equal(recovered.started,first.started);
   const io=[...recorded.values()].reduce((acc,r)=>acc+r.sentBytes+r.receivedBytes,0);
   const mib=n=>round(n/1048576);
-  console.log(JSON.stringify({version:first.version,transport:server.protocol.slice(0,-1),seconds:round(wall),
+  console.log(JSON.stringify({version:first.version,transport:server.protocol.slice(0,-1),startedAtMs,endedAtMs,seconds:round(wall),
     workers,peak,capPerSecond:maxRate,limited:delayed>0,requests:completed,errors:attempted-completed,
     requestsPerSecond:round(completed/wall),payloadMiB:mib(io),payloadMiBPerSecond:mib(io/wall),
     latencyMs:distribution(elapsed),byOperationMs:Object.fromEntries([...timings].map(([k,v])=>[k,distribution(v)])),

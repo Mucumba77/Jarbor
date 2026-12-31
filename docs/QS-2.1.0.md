@@ -27,7 +27,7 @@ Die [Übersicht](2.1/uebersicht.png) und die Aufnahmen oben stammen aus dem Wind
 
 ## Schnittstelle und Regression
 
-- TypeScript, Vite und Maven mit JDK 21 erfolgreich. 110 Java-Tests ohne Fehler oder ausgelassene Tests. Die [neuen Tests](../src/test/java/dev/depot/ModuleFilesTest.java) prüfen zusammengesetzte Endungen, Classifier, physische Pfade und unterschiedliche Snapshot-Builds.
+- TypeScript, Vite und Maven mit JDK 21 erfolgreich. 110 Java-Tests ohne Fehler oder ausgelassene Tests. Die [neuen Tests](../jarbor-server/src/test/java/dev/jarbor/artifacts/ModuleFilesTest.java) prüfen zusammengesetzte Endungen, Classifier, physische Pfade und unterschiedliche Snapshot-Builds.
 - Der [HTTP-Test](../qa/module-files.mjs) bestand im Paket 170 Prüfungen. Die Rechte und Pfadregeln wirken vor Trefferzahl und Seitenwahl. Auch der Widerruf von Rechten, unbekannte und doppelte Parameter, unterschiedliche Repository-Inhalte und Buildnummer 1 gegenüber 10 wurden geprüft.
 - Für die Testveröffentlichung mit 14 Dateien in der Ausgangsquelle und 16 über alle Quellen wurden Gesamtantwort und Seiten zu drei Einträgen gegen die OpenAPI-Schemas geprüft. Die aneinandergefügten Seiten stimmten mit der jeweiligen Gesamtantwort überein.
 - Abhängigkeiten (123 HTTP-Antworten), Vergleich (161) und Maven-Suche (167) bestanden. Die Browserprüfungen für Vergleich und Maven-Suche liefen bei drei Breiten.

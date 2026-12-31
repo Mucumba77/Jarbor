@@ -174,6 +174,13 @@ async function lists({target,copy,plain,alternate,raw,builds,poms}){
   await check(target,builds,poms,coverage)
   await check(copy,[alternate],poms,coverage)
   await check(plain,[raw],[],coverage)
+  // A file without Maven coordinates still has build evidence. Expanding it cannot produce a POM graph.
+  const graph={transitiveCount:0,truncated:false,transitive:[]}
+  assert.deepEqual(await usage(plain,{transitive:true}),{...expected([raw],[],coverage),...graph})
+  assert.deepEqual(await usage(plain,{view:'transitive'}),{...expected([raw],[],coverage,{view:'transitive'}),...graph})
+  // The text filter spans the repository and path, before sorting and pagination.
+  const prefix=(release+'/'+root+'/kompass-').toUpperCase()
+  await check(target,[],poms.slice(0,12),coverage,{view:'poms',q:'  '+prefix+'  ',offset:10,limit:2})
   for(const view of ['builds','poms']){
     for(const [offset,limit] of [[0,100],[0,1],[9,3],[10,10],[13,1],[99,100]])
       await check(target,builds,poms,coverage,{view,offset,limit})

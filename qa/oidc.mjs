@@ -1,4 +1,5 @@
 // Node 24, JDK 21, Chrome, playwright-core und axe-core. Nur auf isolierten QA-Instanzen.
+// Nur für die Testinstanz den lokalen Anbieter mit DEPOT_PRIVATE_HOSTS=localhost:18444 zulassen.
 // DEPOT_OIDC_ISSUER=https://localhost:18444/oidc, DEPOT_OIDC_ORIGIN=DEPOT_URL,
 // DEPOT_OIDC_CLIENT_ID=jarbor-qa, DEPOT_OIDC_CERTIFICATE=oidc.pem, DEPOT_OIDC_SECRET
 // als dediziertes Testgeheimnis. DEPOT_OIDC_GROUPS={"engineering":"qa-oidc"}.
@@ -115,7 +116,15 @@ async function provider(req,res){
     exchanges++
     const access=randomUUID()
     sensitive.push(access)
-    respond({token_type:'Bearer',access_token:access,expires_in:600,id_token:identity(params)})
+    const tokens={token_type:'Bearer',access_token:access,expires_in:600,id_token:identity(params)}
+    if(params.mode==='missing-access') delete tokens.access_token
+    if(params.mode==='missing-id') delete tokens.id_token
+    if(params.mode==='duplicate-token'){
+      const json=JSON.stringify(tokens)
+      return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'})
+        .end(json.slice(0,-1)+',"id_token":'+JSON.stringify(tokens.id_token)+'}')
+    }
+    respond(tokens)
   }catch(err){
     providerError??=err
     res.writeHead(400).end()
@@ -211,10 +220,36 @@ async function assertRevoked(ctx){
   await local(ctx,api+'overview',401)
   await local(ctx,asset,401)
 }
-async function loginAgain(ctx,name){
+async function rejectedCallback(ctx,dest){
+  const before=exchanges
+  const result=await local(ctx,dest,302,false)
+  assert.equal(new URL(result.headers().location,base).href,base+'/?oidc=error')
+  assert.equal(exchanges,before,'Ungebundener oder verbrauchter Callback darf keinen Code-Austausch starten')
+  await local(ctx,api+'overview',401)
+}
+
+async function loginAgain(ctx,name,other){
   const first=await local(ctx,start,302,false)
   const dest=authorize(new URL(first.headers().location),'login')
+  const loginCookie=async browser=>(await browser.cookies(base)).find(c=>c.name.endsWith('JarborLogin'))
+  const binding=await loginCookie(ctx)
+  assert(binding && binding.httpOnly && binding.sameSite==='Lax')
+  if(other){
+    assert.equal(await loginCookie(other),undefined)
+    await rejectedCallback(other,dest) // No binding cookie.
+    await local(other,start,302,false)
+    const foreign=await loginCookie(other)
+    assert(foreign && foreign.value!==binding.value)
+    await rejectedCallback(other,dest) // Binding belongs to a different flow.
+  }
   const response=await local(ctx,dest,302,false)
+  if(other){
+    // Even the original binding must be unusable after the callback succeeded.
+    await other.addCookies([binding])
+    await rejectedCallback(other,dest)
+    await other.clearCookies()
+    console.log('Fehlende, fremde und bereits verwendete Browserbindung abgewiesen.')
+  }
   assert(new URL(response.headers().location,base).href===base+'/')
   const me=await (await local(ctx,api+'overview',200)).json()
   assert.equal(me.name,name)
@@ -224,7 +259,7 @@ async function loginAgain(ctx,name){
 async function groupLifecycle(browser,name){
   const previous=await browser.newContext(),fresh=await browser.newContext()
   try{
-    await loginAgain(previous,name)
+    await loginAgain(previous,name,fresh)
     await deleteGroup()
     await assertRevoked(previous)
     await failedAuth(browser,'login') // IdP still sends engineering, but its local group is absent.
@@ -347,7 +382,7 @@ async function run(browser){
     await write(candidate.replace('/app/2/app-2.jar','/app/3/app-3.jar'),403)
     await local(active,candidate,200)
     console.log('Lesen, Ablage und Pfadgrenzen, Rechteentzug und Neuerteilung in der laufenden Sitzung OK.')
-    for(const mode of ['state','denied','issuer','audience','expired','nonce','signature']){
+    for(const mode of ['state','denied','issuer','audience','expired','nonce','signature','missing-access','missing-id','duplicate-token']){
       await failedAuth(browser,mode)
       // A rejected login may not change the groups of a valid session.
       await local(active,asset,200)

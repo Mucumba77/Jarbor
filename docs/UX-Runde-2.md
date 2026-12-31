@@ -1,6 +1,6 @@
 # Depot · Zweite Designrunde
 
-[Windows x64](../release/UX-Runde-2/Depot-1.2.0-UX2-windows-x64.zip) · [Linux x64](../release/UX-Runde-2/Depot-1.2.0-UX2-linux-x64.tar.gz) · [SHA-256](../release/UX-Runde-2/SHA256SUMS.txt) · [Prüfbericht](UX2-QS.md)
+Windows x64 (damals `release/UX-Runde-2/Depot-1.2.0-UX2-windows-x64.zip`) · Linux x64 (damals `release/UX-Runde-2/Depot-1.2.0-UX2-linux-x64.tar.gz`) · SHA-256 (damals `release/UX-Runde-2/SHA256SUMS.txt`) · [Prüfbericht](UX2-QS.md)
 
 Die Vorschau basiert auf 1.2.0 und ergänzt die [erste Designrunde](UX-Rundgang.md). Die Bilder zeigen eine lokale Testinstallation mit Beispieldaten. Ein neuer Datenordner startet ohne diese Dateien und Builds.
 

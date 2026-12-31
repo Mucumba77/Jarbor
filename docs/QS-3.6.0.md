@@ -30,7 +30,7 @@ Die erweiterte Suche und der [Modul-Explorer](../qa/explorer35.mjs) bestanden im
 
 ## Build und Regression
 
-TypeScript, Vite und Maven `clean verify` mit JDK 21 bestanden. Alle 165 Java-Tests liefen ohne Fehler oder Auslassungen. Die [neuen Java-Tests](../src/test/java/dev/depot/AdvancedSearchTest.java) prüfen Standardwerte, die UTC-Tagesgrenze, Parameterbindung und ungültige Auswahl. Die OpenAPI-Datei wurde mit `openapi-spec-validator` validiert.
+TypeScript, Vite und Maven `clean verify` mit JDK 21 bestanden. Alle 165 Java-Tests liefen ohne Fehler oder Auslassungen. Die [neuen Java-Tests](../jarbor-server/src/test/java/dev/jarbor/artifacts/internal/persistence/AdvancedSearchTest.java) prüfen Standardwerte, die UTC-Tagesgrenze, Parameterbindung und ungültige Auswahl. Die OpenAPI-Datei wurde mit `openapi-spec-validator` validiert.
 
 Die lokale Testfolge aus [Jarbor QA](../.github/workflows/qa.yml) deckte parallele Veröffentlichung, Remote-Cache, Monitoring, POM-Index, CI-Vertrag mit 14 Pflichtaufrufen, Auswirkungsanalyse, Webhooks, Freigaben, Konfigurationswechsel und zeitgesteuerte Wartung ab. Die Java-Klassen und Bibliotheken des lokalen Testlaufs stimmen mit beiden Paketen überein. Die abschließende Browserfolge lief auf dem finalen JAR mit separat angebundenem PostgreSQL.
 

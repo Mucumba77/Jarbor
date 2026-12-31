@@ -111,6 +111,8 @@ async function isolation() {
   redact(text);
   assert(/^depot_up\s+1(?:\.0+)?\s*$/m.test(text));
   const values = new Map(text.split('\n').filter(line => line.startsWith('depot_')).map(line => line.split(/\s+/)));
+  assert(Number(values.get('depot_database_connections_max')) > 0, 'Hikari-Poolgrenze fehlt');
+  assert(Number(values.get('depot_database_connection_acquire_count_total')) > 0, 'Keine gemessene Ausleihe');
   const expected = { http_requests_total:first.requests,http_errors_4xx_total:first.errors4xx,
     http_errors_5xx_total:first.errors5xx,downloads_total:first.downloads,uploads_total:first.uploads,
     sent_bytes_total:first.sentBytes,received_bytes_total:first.receivedBytes };

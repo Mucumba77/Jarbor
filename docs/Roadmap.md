@@ -1,8 +1,75 @@
 # Jarbor · Produktroadmap
 
-**Stand 3.9.0 · Teststand** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.9](QS-3.9.0.md)
+**[4.0.0 · Release](https://github.com/Mucumba77/Jarbor/releases/tag/v4.0.0) · [Wiki](wiki/Home.md)** · [Produktkonzept](../output/pdf/Maven-Produktkonzept.md) · [Funktionsabgleich 1.2](Funktionsabgleich-1.2.md) · [Bedienung](../README.md) · [Prüfbericht 3.9](QS-3.9.0.md)
 
 Das Ziel ist ein selbst betreibbarer Repository Manager für Maven und Gradle unter Windows und Linux. Ein Team soll nachvollziehen können, welche Version ein Projekt verwendet, woher die Datei kam und ob eine Änderung andere Projekte betrifft.
+
+## Architekturentscheidungen für 4.0
+
+### Spring-Plattform
+
+Jarbor 4.0.0 läuft mit Java 21 und [Spring Boot 4.2.1](QS-Spring-Boot-4.2.md). Das Parent-POM verwaltet die Versionen von Spring Framework, Tomcat und Jackson. Flyway ist integriert. Die Repository-Verwaltung, die Identitätsverwaltung, das [Audit-Modul](QS-JPA-Audit-4.0.md), die [Artefaktverwaltung](QS-JPA-Artifacts-4.0.md), das [Maven-Modul](QS-JPA-Maven-4.0.md), das [Build-Modul](QS-JPA-Builds-4.0.md), das [Analyse-Modul](QS-JPA-Analysis-4.0.md), das [Webhook-Modul](QS-JPA-Webhooks-4.0.md), die [Konfiguration](QS-JPA-Configuration-4.0.md) und [Betrieb und Wartung](QS-JPA-Operations-4.0.md) verwenden Hibernate und Spring Data JPA. [Spring Security 7.2.1](QS-Spring-Security-4.0.md) schützt die HTTP-Zugänge und Verwaltungsmethoden. Der OAuth2 Client verarbeitet die OIDC-Firmenanmeldung. Die zehn Fachmodule verwenden JPA. Die statische Prüfung der Modulgrenzen ist eingerichtet. Die Prüfung der modulübergreifenden Datenzugriffe ist dokumentiert. Die [Spring-Integration in Schritt 15](QS-Spring-Integration-4.0.md) ergänzt Actuator, Micrometer, Jakarta Bean Validation und typisierte Laufzeitkonfiguration. Die Paketprüfung des neuen Builds ist in Schritt 17 dokumentiert.
+
+| Bereich | Beschlossen |
+| --- | --- |
+| HTTP und Anmeldung | Spring Web MVC, Spring Security mit Method Security und OAuth2 Client für OpenID Connect. Benutzername und Passwort, CLI, Maven-Zugänge und Jarbor-Pfadrechte bleiben erhalten. |
+| Daten und Konfiguration | Spring Data JPA, Spring Transaction Management, Jakarta Bean Validation und typisierte Spring Boot Configuration Properties. |
+| Betrieb | Spring Boot Actuator, Micrometer und Spring Scheduling. Bestehende Monitoring-Schnittstellen und deren Zugriffsbeschränkungen bleiben erhalten. |
+| Architektur und QS | Spring Modulith zunächst für Modulprüfungen, ArchUnit für ergänzende Regeln, Spring Boot Test, Spring Security Test und Testcontainers für PostgreSQL-Integrationstests. Der installierte Server benötigt keine Container-Laufzeit. |
+
+### Schritt 16 · Hibernate-Abfragen
+
+[Einzelprüfung aller 48 Stellen](QS-Hibernate-4.0.md) mit 14 Umstellungen auf HQL und Criteria. 27 direkte SQL-Stellen und sieben eingebettete SQL-Ausdrücke bleiben unter Architekturkontrolle.
+
+### Schritt 17 · Release-Abnahme
+
+[Windows, Debian und Leistungsvergleich mit 3.9](QS-Release-4.0.md). Die Produktionsfreigabe bleibt wegen höherer CPU-Kosten, offener Windows-Dienstprüfung und fehlender Nachweise im Zielbetrieb ausstehend.
+
+### Schritt 18 · Performanceanalyse
+
+[Java Flight Recorder, Hibernate und PostgreSQL](QS-Profiling-4.0.md) zeigen Konkurrenz auf der Repository-Zeile bei parallelen Uploads und hohe Kosten der Abrufhistorie bei Downloads.
+
+### Schritt 19 · Gezielte Performanceoptimierung
+
+[Ergebnisse und Grenzen](QS-Optimierung-3-4.0.md) · Eine Quotenabfrage weniger je Upload und geringere Allokationen bei GET und PUT. Die Sperrhaltezeit bleibt offen.
+
+### Schritt 20 · Vorbereitung der ersten öffentlichen Version
+
+[Abnahme des Kandidaten und Kurzvergleich mit 3.9](QS-Kurzvergleich-4.0.md) · Jarbor 4.0 verwendet Apache-2.0. Der Kurzvergleich umfasst 100.000 Einträge unter Windows und 20.000 in der Debian-VM. Mehrstündige Last und Langzeitbeobachtung von Heap, GC und Datenbank sind zurückgestellt. Die Betriebsfreigabe bleibt offen.
+
+### Pakete und Maven-Module
+
+Jarbor 4.0 nutzt ein Maven-Multi-Modul-Projekt mit dem Java-Basispaket `dev.jarbor`. Das gemeinsame Artefaktmodell, die CLI, der Installer, das Web-Frontend und der Server bilden eigene Build-Module. Innerhalb des Servers gelten die zehn fachlichen Grenzen aus der [Modulstruktur für 4.0](Modulstruktur-4.0.md). Die Installation bleibt eine Einheit. Der 3.9-Prüfer kann die Signatur weiterhin prüfen. Der Programmwechsel erfordert den neuen Installer mit Datenbankprüfung.
+
+**Architekturabnahme** · [Schritte 1 und 2](QS-Architektur-4.0.md) sind umgesetzt. Die zehn Fachpakete sind zyklusfrei. Spring Modulith und ArchUnit prüfen bei jedem regulären Maven-Testlauf die Modulgrenzen und die erlaubten direkten Abhängigkeiten. Die separate Prüfung mit `jdeps` kontrolliert zusätzlich den Paketaufbau und das ausführbare JAR.
+
+**PostgreSQL-Integration** · [Schritt 3](QS-PostgreSQL-4.0.md) bindet Spring Boot Test und Testcontainers über Maven Failsafe ein. Der manuelle GitHub-Workflow verwendet unter Linux Container und unter Windows temporäre lokale PostgreSQL-Cluster. Der erfolgreiche Lauf mit Docker steht noch aus.
+
+**Service-Schichten und Transaktionen** · [Schritt 4](QS-Servicearchitektur-4.0.md) identifizierte Lücken beim Commit. [Schritt 5](QS-Transaktionen-4.0.md) sichert die Konfiguration und den Abschluss von Sicherungen und Bereinigungen ab. [Schritt 6](QS-Service-Schichten-4.0.md) trennt HTTP, Anwendungsdienste und Zeitsteuerung. [Schritt 7](QS-Datenzugriffe-4.0.md) trennt fachübergreifende Datenzugriffe und prüft die verbliebenen nativen Abfragen und drei Lesemodelle. [Schritt 8](QS-Installation-4.0.md) gleicht die Updateprüfung mit den Flyway-Voraussetzungen ab. Der direkte Wechsel setzt einen vollständig gestarteten 3.9.0-Bestand mit integriertem PostgreSQL 17 voraus.
+
+**Leistung unter Last** · [Schritt 9](QS-Performance-4.0.md) vergleicht den Entwicklungsstand mit dem ausgelieferten 3.9.0-Server. [Schritt 10](QS-Optimierung-4.0.md) senkt das Allokationsvolumen der Maven-Zugriffe und prüft beide Entwicklungsstände unter Windows und Linux. [Schritt 11](QS-Optimierung-2-4.0.md) reduziert die gemessene CPU-Zeit bei 20.000 und 100.000 Katalogeinträgen. Für die Leistungsfreigabe steht ein längerer Test mit getrenntem Lastgenerator auf reservierter Hardware aus.
+
+**Sicherheitsabnahme für 4.0**
+
+[Schritt 12](QS-Sicherheit-4.0.md) dokumentiert die Sicherheitsprüfungen des Server-Builds und die [Softwarestückliste](Jarbor-4.0-SBOM.cdx.json). Die Paketprüfung und die Abnahme in der Zielumgebung bleiben offen.
+
+**Codequalität für 4.0**
+
+[Schritt 13](QS-Codequalitaet-4.0.md) dokumentiert die Testabdeckung je Java-Modul, die neuen Qualitätsprüfungen und die verbleibenden Testlücken.
+
+### Datenzugriff
+
+**Hibernate ORM mit Spring Data JPA ist der Standard für den relationalen Datenzugriff in Jarbor 4.0.** Der erste umgestellte Bereich ist die [Repository-Verwaltung](QS-JPA-Repositories-4.0.md) mit den Tabellen `repos` und `deleted_repos`. Die [Identitätsverwaltung](QS-JPA-Identity-4.0.md) verwaltet sechs weitere Tabellen über JPA. Das [Audit-Modul](QS-JPA-Audit-4.0.md) verantwortet die Tabelle `events` einschließlich Suche, Export und Sammelprotokollierung. Die [Artefaktverwaltung](QS-JPA-Artifacts-4.0.md) verwaltet Dateien, Eigenschaften, Prüfsummenbelege, Papierkorb und reservierte Release-Pfade über JPA. Das [Maven-Modul](QS-JPA-Maven-4.0.md) verantwortet die Abrufdiagnose einschließlich der Kennzahlen für die Leistungsübersicht. Das [Build-Modul](QS-JPA-Builds-4.0.md) verwaltet Build-Berichte, ihre Dateien, Freigaben, Prüfrevisionen und Nachweise. Das [Analyse-Modul](QS-JPA-Analysis-4.0.md) steuert den POM-Indexer und liest die sichtbaren Abhängigkeiten über die Artefaktverwaltung. Das [Webhook-Modul](QS-JPA-Webhooks-4.0.md) verwaltet die Ziele und ihre Zustellwarteschlange einschließlich Wiederholungen und Bereinigung. Die [Konfiguration](QS-JPA-Configuration-4.0.md) prüft den Einrichtungsstand und die Abhängigkeiten von Gruppen, Quellen und Webhooks über JPA. [Betrieb und Wartung](QS-JPA-Operations-4.0.md) verwaltet die zwölf Tabellen für Speicher, Zeitpläne, Integrität, Sicherungsaufträge und Monitoring. Flyway, der nebenläufige Indexaufbau und PostgreSQL COPY sind in der technischen Datenbankinfrastruktur gekapselt.
+
+Neue fachliche Datenzugriffe gehören in Repositories. Anwendungsdienste steuern die Transaktionen. Controller verwenden die Dienste und geben eigene Antworttypen zurück. Für Listen und Suchergebnisse laden wir gezielt die benötigten Felder. Direktes SQL oder JDBC bleibt auf begründete Sonderfälle in der Persistenzschicht beschränkt, etwa den PostgreSQL-COPY-Import bei der Wiederherstellung.
+
+Für die Kontenverwaltung prüft die QS unter anderem die Sortierung, sichtbare Felder, konkurrierende Rollenwechsel, Rechteentzug während eines Uploads und den gemeinsamen Rollback mit Audit. Konten, Gruppen mit Mitgliedern und technische Zugänge werden pro Liste mit jeweils einer Hibernate-Abfrage geladen.
+
+### Datenbankmigrationen
+
+**Flyway Open Source übernimmt die Versionierung des PostgreSQL-Schemas in Jarbor 4.0.** Beim Start und bei der Wiederherstellung werden dieselben [versionierten Migrationen](QS-Flyway-4.0.md) verwendet. Der lokale Windows-Lauf deckt Neuinstallation, Übernahme des 3.9-Schemas und die Sicherungsformate 1 bis 6 ab. Die Linux-Abnahme steht aus. Hibernate prüft seine Zuordnungen beim Start mit `spring.jpa.hibernate.ddl-auto=validate`. Ausgelieferte Migrationen bleiben unverändert. Korrekturen erhalten eine neue Version.
+
+Die QS prüft auf Windows und Linux die Neuinstallation, das Upgrade einer geprüften 3.9-Datenbank und die Wiederherstellung der Sicherungsformate 1 bis 6. Vor dem Import muss das Zielschema zum Sicherungsformat passen. Erst nach erfolgreichem Import, den restlichen Migrationen und der Integritätsprüfung darf die wiederhergestellte Instanz in Betrieb gehen.
 
 ## Umgesetzte Funktionen
 

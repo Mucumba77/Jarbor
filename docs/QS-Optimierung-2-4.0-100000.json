@@ -1,0 +1,1590 @@
+{
+  "jars": {
+    "step10": "94061f20aacf9f153f759eb32337313db369b6d22e79c02ef01e8cf7cec774be",
+    "step11": "e15aaffe69d7475224516762eadec1dea1b67f88ad07552675bcb3aa5c93bc53"
+  },
+  "catalog": 100000,
+  "jvm": [
+    "-Xms256m",
+    "-Xmx768m",
+    "-XX:ActiveProcessorCount=4",
+    "-XX:+UseG1GC",
+    "-Dspring.datasource.hikari.maximum-pool-size=10",
+    "-Dspring.datasource.hikari.minimum-idle=10",
+    "-Dspring.datasource.hikari.register-mbeans=true"
+  ],
+  "runs": [
+    {
+      "version": "step10",
+      "readySeconds": 9.375,
+      "verifiedFiles": 394,
+      "phases": [
+        {
+          "name": "hot",
+          "workers": 1,
+          "elapsedMs": 984.19,
+          "requestsPerSecond": 520.22,
+          "n": 512,
+          "p50Ms": 1.78,
+          "p95Ms": 3.15,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 1.78,
+              "p95Ms": 3.15
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 8,
+          "elapsedMs": 245.75,
+          "requestsPerSecond": 2083.4,
+          "n": 512,
+          "p50Ms": 3.33,
+          "p95Ms": 7.16,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 3.33,
+              "p95Ms": 7.16
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 16,
+          "elapsedMs": 209.56,
+          "requestsPerSecond": 2443.18,
+          "n": 512,
+          "p50Ms": 5.89,
+          "p95Ms": 12.32,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 5.89,
+              "p95Ms": 12.32
+            }
+          }
+        },
+        {
+          "name": "put",
+          "workers": 8,
+          "elapsedMs": 202.83,
+          "requestsPerSecond": 315.53,
+          "n": 64,
+          "p50Ms": 24.15,
+          "p95Ms": 28.59,
+          "byOperation": {
+            "put": {
+              "n": 64,
+              "p50Ms": 24.15,
+              "p95Ms": 28.59
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 1,
+          "elapsedMs": 1505.02,
+          "requestsPerSecond": 265.78,
+          "n": 400,
+          "p50Ms": 2.53,
+          "p95Ms": 9,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 1.75,
+              "p95Ms": 3.07
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 8.9,
+              "p95Ms": 12.56
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 2.56,
+              "p95Ms": 4.34
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 5.69,
+              "p95Ms": 8.56
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 2.42,
+              "p95Ms": 3.86
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 2.25,
+              "p95Ms": 4.19
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 6.37,
+              "p95Ms": 7.68
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 8,
+          "elapsedMs": 375.53,
+          "requestsPerSecond": 1065.17,
+          "n": 400,
+          "p50Ms": 5.72,
+          "p95Ms": 16.23,
+          "byOperation": {
+            "get512": {
+              "n": 40,
+              "p50Ms": 4.52,
+              "p95Ms": 8.74
+            },
+            "get64": {
+              "n": 160,
+              "p50Ms": 4.33,
+              "p95Ms": 8.38
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 4.83,
+              "p95Ms": 10.22
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 5.72,
+              "p95Ms": 9.43
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 10.29,
+              "p95Ms": 13.42
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 15.11,
+              "p95Ms": 22.7
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 12.15,
+              "p95Ms": 16.4
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 16,
+          "elapsedMs": 360.09,
+          "requestsPerSecond": 1110.82,
+          "n": 400,
+          "p50Ms": 12.89,
+          "p95Ms": 23.78,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 10.56,
+              "p95Ms": 16.98
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 11.03,
+              "p95Ms": 19.36
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 12.26,
+              "p95Ms": 20.81
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 12.41,
+              "p95Ms": 17.87
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 16.55,
+              "p95Ms": 24.65
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 16.58,
+              "p95Ms": 23.66
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 23.02,
+              "p95Ms": 42.89
+            }
+          }
+        },
+        {
+          "name": "exact",
+          "workers": 1,
+          "elapsedMs": 85.86,
+          "requestsPerSecond": 279.52,
+          "n": 24,
+          "p50Ms": 3.1,
+          "p95Ms": 4.99,
+          "byOperation": {
+            "exact": {
+              "n": 24,
+              "p50Ms": 3.1,
+              "p95Ms": 4.99
+            }
+          }
+        },
+        {
+          "name": "fragment",
+          "workers": 1,
+          "elapsedMs": 209.06,
+          "requestsPerSecond": 114.8,
+          "n": 24,
+          "p50Ms": 8.02,
+          "p95Ms": 10.74,
+          "byOperation": {
+            "fragment": {
+              "n": 24,
+              "p50Ms": 8.02,
+              "p95Ms": 10.74
+            }
+          }
+        },
+        {
+          "name": "detail",
+          "workers": 1,
+          "elapsedMs": 127.29,
+          "requestsPerSecond": 188.55,
+          "n": 24,
+          "p50Ms": 4.9,
+          "p95Ms": 7.14,
+          "byOperation": {
+            "detail": {
+              "n": 24,
+              "p50Ms": 4.9,
+              "p95Ms": 7.14
+            }
+          }
+        }
+      ],
+      "fixedResources": {
+        "samples": 44,
+        "maxGapMs": 116,
+        "sparse": false,
+        "activeMax": 10,
+        "waitingMax": 4,
+        "waitingSamples": 2,
+        "heapUsedMaxMiB": 201.3,
+        "gcCount": 6,
+        "gcMs": 29,
+        "cpuSeconds": 13.375,
+        "cores": 3.11,
+        "poolTimings": {
+          "acquires": 10799,
+          "acquireNs": 165353500,
+          "returns": 10798,
+          "usageMs": 4054,
+          "timeouts": 0,
+          "transactions": 3049,
+          "transactionNs": 5423020600,
+          "windowMs": 4299,
+          "meanTransactionMs": 1.779,
+          "meanAcquireUs": 15.312,
+          "meanUsageMs": 0.375
+        }
+      },
+      "loadResources": {
+        "samples": 100,
+        "maxGapMs": 116,
+        "sparse": false,
+        "activeMax": 10,
+        "waitingMax": 4,
+        "waitingSamples": 2,
+        "heapUsedMaxMiB": 215.1,
+        "gcCount": 13,
+        "gcMs": 65,
+        "cpuSeconds": 31.672,
+        "cores": 3.2,
+        "poolTimings": {
+          "acquires": 53448,
+          "acquireNs": 1050882500,
+          "returns": 53444,
+          "usageMs": 7615,
+          "timeouts": 0,
+          "transactions": 10386,
+          "transactionNs": 13140020100,
+          "windowMs": 9899,
+          "meanTransactionMs": 1.265,
+          "meanAcquireUs": 19.662,
+          "meanUsageMs": 0.142
+        }
+      },
+      "load": {
+        "seconds": 10.01,
+        "workers": 16,
+        "peak": 16,
+        "limited": true,
+        "requests": 9984,
+        "errors": 0,
+        "requestsPerSecond": 997.63,
+        "payloadMiBPerSecond": 54.5,
+        "latencyMs": {
+          "n": 9984,
+          "p50": 9.84,
+          "p95": 20.35,
+          "p99": 26.12,
+          "max": 64.91
+        },
+        "byOperationMs": {
+          "GET-64KiB": {
+            "n": 4484,
+            "p50": 9.19,
+            "p95": 17.94,
+            "p99": 23.25,
+            "max": 34.82
+          },
+          "GET-POM": {
+            "n": 1003,
+            "p50": 8.6,
+            "p95": 18.28,
+            "p99": 22.29,
+            "max": 35.03
+          },
+          "GET-Snapshot": {
+            "n": 997,
+            "p50": 9.08,
+            "p95": 18.94,
+            "p99": 22.53,
+            "max": 32.38
+          },
+          "GET-512KiB": {
+            "n": 501,
+            "p50": 10.94,
+            "p95": 20.69,
+            "p99": 27.54,
+            "max": 31.51
+          },
+          "HEAD": {
+            "n": 1001,
+            "p50": 10.84,
+            "p95": 20.01,
+            "p99": 25.17,
+            "max": 36.38
+          },
+          "GET-SHA256": {
+            "n": 500,
+            "p50": 6.89,
+            "p95": 16.6,
+            "p99": 22.62,
+            "max": 35.53
+          },
+          "GET-304": {
+            "n": 500,
+            "p50": 10.16,
+            "p95": 19.21,
+            "p99": 23.39,
+            "max": 26.41
+          },
+          "Detail": {
+            "n": 501,
+            "p50": 13.61,
+            "p95": 23.03,
+            "p99": 27.97,
+            "max": 31.09
+          },
+          "PUT": {
+            "n": 497,
+            "p50": 17.91,
+            "p95": 28.8,
+            "p99": 45.06,
+            "max": 64.91
+          }
+        },
+        "readyAfter": true
+      },
+      "concurrentPublish": true
+    },
+    {
+      "version": "step11",
+      "readySeconds": 41.656,
+      "verifiedFiles": 394,
+      "phases": [
+        {
+          "name": "hot",
+          "workers": 1,
+          "elapsedMs": 4919.36,
+          "requestsPerSecond": 104.08,
+          "n": 512,
+          "p50Ms": 3.53,
+          "p95Ms": 28.31,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 3.53,
+              "p95Ms": 28.31
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 8,
+          "elapsedMs": 1889.62,
+          "requestsPerSecond": 270.95,
+          "n": 512,
+          "p50Ms": 21.2,
+          "p95Ms": 77.06,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 21.2,
+              "p95Ms": 77.06
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 16,
+          "elapsedMs": 740.18,
+          "requestsPerSecond": 691.73,
+          "n": 512,
+          "p50Ms": 21.44,
+          "p95Ms": 38.02,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 21.44,
+              "p95Ms": 38.02
+            }
+          }
+        },
+        {
+          "name": "put",
+          "workers": 8,
+          "elapsedMs": 386.98,
+          "requestsPerSecond": 165.38,
+          "n": 64,
+          "p50Ms": 44.13,
+          "p95Ms": 64.45,
+          "byOperation": {
+            "put": {
+              "n": 64,
+              "p50Ms": 44.13,
+              "p95Ms": 64.45
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 1,
+          "elapsedMs": 2188.95,
+          "requestsPerSecond": 182.74,
+          "n": 400,
+          "p50Ms": 3.28,
+          "p95Ms": 13.49,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 2.41,
+              "p95Ms": 4.27
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 13.01,
+              "p95Ms": 17
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 3.18,
+              "p95Ms": 4.43
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 8.76,
+              "p95Ms": 12.21
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 3.44,
+              "p95Ms": 6.2
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 3.21,
+              "p95Ms": 7.99
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 10.22,
+              "p95Ms": 14.47
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 8,
+          "elapsedMs": 1354.46,
+          "requestsPerSecond": 295.32,
+          "n": 400,
+          "p50Ms": 23.29,
+          "p95Ms": 58.06,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 14.98,
+              "p95Ms": 38.77
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 20.36,
+              "p95Ms": 41.36
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 20.66,
+              "p95Ms": 37.31
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 22.58,
+              "p95Ms": 38.17
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 33.85,
+              "p95Ms": 58.47
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 38.08,
+              "p95Ms": 65.52
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 49.27,
+              "p95Ms": 73.6
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 16,
+          "elapsedMs": 1422.79,
+          "requestsPerSecond": 281.14,
+          "n": 400,
+          "p50Ms": 48.75,
+          "p95Ms": 105.88,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 38.3,
+              "p95Ms": 78.06
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 40.5,
+              "p95Ms": 96.98
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 44.3,
+              "p95Ms": 75.15
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 69.94,
+              "p95Ms": 112.52
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 47.55,
+              "p95Ms": 75.01
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 61.47,
+              "p95Ms": 93.16
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 93.07,
+              "p95Ms": 238.35
+            }
+          }
+        },
+        {
+          "name": "exact",
+          "workers": 1,
+          "elapsedMs": 81.35,
+          "requestsPerSecond": 295.03,
+          "n": 24,
+          "p50Ms": 2.94,
+          "p95Ms": 6.02,
+          "byOperation": {
+            "exact": {
+              "n": 24,
+              "p50Ms": 2.94,
+              "p95Ms": 6.02
+            }
+          }
+        },
+        {
+          "name": "fragment",
+          "workers": 1,
+          "elapsedMs": 213.25,
+          "requestsPerSecond": 112.55,
+          "n": 24,
+          "p50Ms": 8.38,
+          "p95Ms": 11.03,
+          "byOperation": {
+            "fragment": {
+              "n": 24,
+              "p50Ms": 8.38,
+              "p95Ms": 11.03
+            }
+          }
+        },
+        {
+          "name": "detail",
+          "workers": 1,
+          "elapsedMs": 139.47,
+          "requestsPerSecond": 172.08,
+          "n": 24,
+          "p50Ms": 5.5,
+          "p95Ms": 8.15,
+          "byOperation": {
+            "detail": {
+              "n": 24,
+              "p50Ms": 5.5,
+              "p95Ms": 8.15
+            }
+          }
+        }
+      ],
+      "fixedResources": {
+        "samples": 134,
+        "maxGapMs": 152,
+        "sparse": false,
+        "activeMax": 10,
+        "waitingMax": 6,
+        "waitingSamples": 6,
+        "heapUsedMaxMiB": 211.6,
+        "gcCount": 6,
+        "gcMs": 35,
+        "cpuSeconds": 11.656,
+        "cores": 0.88,
+        "poolTimings": {
+          "acquires": 10822,
+          "acquireNs": 1829464900,
+          "returns": 10823,
+          "usageMs": 25174,
+          "timeouts": 0,
+          "transactions": 3045,
+          "transactionNs": 16873157300,
+          "windowMs": 13283,
+          "meanTransactionMs": 5.541,
+          "meanAcquireUs": 169.051,
+          "meanUsageMs": 2.326
+        }
+      },
+      "loadResources": {
+        "samples": 100,
+        "maxGapMs": 167,
+        "sparse": false,
+        "activeMax": 10,
+        "waitingMax": 6,
+        "waitingSamples": 8,
+        "heapUsedMaxMiB": 210.6,
+        "gcCount": 3,
+        "gcMs": 20,
+        "cpuSeconds": 15.406,
+        "cores": 1.55,
+        "poolTimings": {
+          "acquires": 15430,
+          "acquireNs": 3560074300,
+          "returns": 15425,
+          "usageMs": 31734,
+          "timeouts": 0,
+          "transactions": 2994,
+          "transactionNs": 16959409300,
+          "windowMs": 9911,
+          "meanTransactionMs": 5.664,
+          "meanAcquireUs": 230.724,
+          "meanUsageMs": 2.057
+        }
+      },
+      "load": {
+        "seconds": 10.03,
+        "workers": 16,
+        "peak": 16,
+        "limited": false,
+        "requests": 2890,
+        "errors": 0,
+        "requestsPerSecond": 288.1,
+        "payloadMiBPerSecond": 15.77,
+        "latencyMs": {
+          "n": 2890,
+          "p50": 48.41,
+          "p95": 108.34,
+          "p99": 178.18,
+          "max": 342.86
+        },
+        "byOperationMs": {
+          "GET-SHA256": {
+            "n": 143,
+            "p50": 47.63,
+            "p95": 108.34,
+            "p99": 180.5,
+            "max": 303.93
+          },
+          "GET-512KiB": {
+            "n": 145,
+            "p50": 54.17,
+            "p95": 129.74,
+            "p99": 170.47,
+            "max": 174.1
+          },
+          "GET-Snapshot": {
+            "n": 287,
+            "p50": 43.64,
+            "p95": 100.31,
+            "p99": 165.47,
+            "max": 304.95
+          },
+          "HEAD": {
+            "n": 289,
+            "p50": 50.01,
+            "p95": 114.36,
+            "p99": 203.36,
+            "max": 342.86
+          },
+          "GET-304": {
+            "n": 145,
+            "p50": 49.57,
+            "p95": 92.2,
+            "p99": 180.06,
+            "max": 341.89
+          },
+          "GET-64KiB": {
+            "n": 1303,
+            "p50": 45.48,
+            "p95": 96.37,
+            "p99": 161.42,
+            "max": 328.97
+          },
+          "GET-POM": {
+            "n": 289,
+            "p50": 41.39,
+            "p95": 92.26,
+            "p99": 141.62,
+            "max": 334.66
+          },
+          "Detail": {
+            "n": 145,
+            "p50": 68.61,
+            "p95": 148.78,
+            "p99": 256.5,
+            "max": 268.53
+          },
+          "PUT": {
+            "n": 144,
+            "p50": 75.72,
+            "p95": 144.93,
+            "p99": 195.9,
+            "max": 317.53
+          }
+        },
+        "readyAfter": true
+      },
+      "concurrentPublish": true
+    },
+    {
+      "version": "step11",
+      "readySeconds": 12.828,
+      "verifiedFiles": 394,
+      "phases": [
+        {
+          "name": "hot",
+          "workers": 1,
+          "elapsedMs": 852.72,
+          "requestsPerSecond": 600.43,
+          "n": 512,
+          "p50Ms": 1.54,
+          "p95Ms": 2.66,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 1.54,
+              "p95Ms": 2.66
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 8,
+          "elapsedMs": 243.42,
+          "requestsPerSecond": 2103.36,
+          "n": 512,
+          "p50Ms": 3.49,
+          "p95Ms": 6.89,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 3.49,
+              "p95Ms": 6.89
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 16,
+          "elapsedMs": 268.1,
+          "requestsPerSecond": 1909.75,
+          "n": 512,
+          "p50Ms": 7.53,
+          "p95Ms": 15.26,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 7.53,
+              "p95Ms": 15.26
+            }
+          }
+        },
+        {
+          "name": "put",
+          "workers": 8,
+          "elapsedMs": 227.35,
+          "requestsPerSecond": 281.51,
+          "n": 64,
+          "p50Ms": 26.93,
+          "p95Ms": 33.63,
+          "byOperation": {
+            "put": {
+              "n": 64,
+              "p50Ms": 26.93,
+              "p95Ms": 33.63
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 1,
+          "elapsedMs": 1338.52,
+          "requestsPerSecond": 298.84,
+          "n": 400,
+          "p50Ms": 2.02,
+          "p95Ms": 7.87,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 1.48,
+              "p95Ms": 2.13
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 7.82,
+              "p95Ms": 10.74
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 2.05,
+              "p95Ms": 2.8
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 5.53,
+              "p95Ms": 7.45
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 2.13,
+              "p95Ms": 2.68
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 2.06,
+              "p95Ms": 3.42
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 6.24,
+              "p95Ms": 7.68
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 8,
+          "elapsedMs": 358.92,
+          "requestsPerSecond": 1114.45,
+          "n": 400,
+          "p50Ms": 5.31,
+          "p95Ms": 14.95,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 4.1,
+              "p95Ms": 7.23
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 4.01,
+              "p95Ms": 8.07
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 5.02,
+              "p95Ms": 8.03
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 5.25,
+              "p95Ms": 8.74
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 9.48,
+              "p95Ms": 11.28
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 11.88,
+              "p95Ms": 14.86
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 14.85,
+              "p95Ms": 18.38
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 16,
+          "elapsedMs": 455.8,
+          "requestsPerSecond": 877.57,
+          "n": 400,
+          "p50Ms": 16.61,
+          "p95Ms": 33.9,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 12.93,
+              "p95Ms": 27.49
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 14.05,
+              "p95Ms": 28.69
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 14.97,
+              "p95Ms": 27.98
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 13.75,
+              "p95Ms": 25.97
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 20.02,
+              "p95Ms": 34.06
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 20.69,
+              "p95Ms": 38.8
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 29.23,
+              "p95Ms": 42.55
+            }
+          }
+        },
+        {
+          "name": "exact",
+          "workers": 1,
+          "elapsedMs": 65.28,
+          "requestsPerSecond": 367.62,
+          "n": 24,
+          "p50Ms": 2.83,
+          "p95Ms": 3.82,
+          "byOperation": {
+            "exact": {
+              "n": 24,
+              "p50Ms": 2.83,
+              "p95Ms": 3.82
+            }
+          }
+        },
+        {
+          "name": "fragment",
+          "workers": 1,
+          "elapsedMs": 148.02,
+          "requestsPerSecond": 162.14,
+          "n": 24,
+          "p50Ms": 6.03,
+          "p95Ms": 6.92,
+          "byOperation": {
+            "fragment": {
+              "n": 24,
+              "p50Ms": 6.03,
+              "p95Ms": 6.92
+            }
+          }
+        },
+        {
+          "name": "detail",
+          "workers": 1,
+          "elapsedMs": 119.16,
+          "requestsPerSecond": 201.41,
+          "n": 24,
+          "p50Ms": 4.92,
+          "p95Ms": 6.12,
+          "byOperation": {
+            "detail": {
+              "n": 24,
+              "p50Ms": 4.92,
+              "p95Ms": 6.12
+            }
+          }
+        }
+      ],
+      "fixedResources": {
+        "samples": 41,
+        "maxGapMs": 114,
+        "sparse": false,
+        "activeMax": 7,
+        "waitingMax": 0,
+        "waitingSamples": 0,
+        "heapUsedMaxMiB": 206.9,
+        "gcCount": 6,
+        "gcMs": 36,
+        "cpuSeconds": 12.953,
+        "cores": 3.24,
+        "poolTimings": {
+          "acquires": 10778,
+          "acquireNs": 100819900,
+          "returns": 10778,
+          "usageMs": 4234,
+          "timeouts": 0,
+          "transactions": 3037,
+          "transactionNs": 5464846200,
+          "windowMs": 4003,
+          "meanTransactionMs": 1.799,
+          "meanAcquireUs": 9.354,
+          "meanUsageMs": 0.393
+        }
+      },
+      "loadResources": {
+        "samples": 100,
+        "maxGapMs": 115,
+        "sparse": false,
+        "activeMax": 10,
+        "waitingMax": 1,
+        "waitingSamples": 1,
+        "heapUsedMaxMiB": 215.4,
+        "gcCount": 11,
+        "gcMs": 51,
+        "cpuSeconds": 30.703,
+        "cores": 3.1,
+        "poolTimings": {
+          "acquires": 53594,
+          "acquireNs": 899035800,
+          "returns": 53595,
+          "usageMs": 6446,
+          "timeouts": 0,
+          "transactions": 10421,
+          "transactionNs": 12086962600,
+          "windowMs": 9906,
+          "meanTransactionMs": 1.16,
+          "meanAcquireUs": 16.775,
+          "meanUsageMs": 0.12
+        }
+      },
+      "load": {
+        "seconds": 10,
+        "workers": 16,
+        "peak": 16,
+        "limited": true,
+        "requests": 9993,
+        "errors": 0,
+        "requestsPerSecond": 998.98,
+        "payloadMiBPerSecond": 54.62,
+        "latencyMs": {
+          "n": 9993,
+          "p50": 8.81,
+          "p95": 20.5,
+          "p99": 27.28,
+          "max": 58.08
+        },
+        "byOperationMs": {
+          "GET-SHA256": {
+            "n": 499,
+            "p50": 6.6,
+            "p95": 15.1,
+            "p99": 24.31,
+            "max": 38.07
+          },
+          "GET-Snapshot": {
+            "n": 997,
+            "p50": 7.86,
+            "p95": 18.77,
+            "p99": 23.95,
+            "max": 33.87
+          },
+          "GET-POM": {
+            "n": 1002,
+            "p50": 7.65,
+            "p95": 18.88,
+            "p99": 24.9,
+            "max": 37.37
+          },
+          "GET-512KiB": {
+            "n": 501,
+            "p50": 9.28,
+            "p95": 21.19,
+            "p99": 25.1,
+            "max": 31.56
+          },
+          "HEAD": {
+            "n": 999,
+            "p50": 9.71,
+            "p95": 20.27,
+            "p99": 24.86,
+            "max": 36.34
+          },
+          "GET-304": {
+            "n": 499,
+            "p50": 8.96,
+            "p95": 19.29,
+            "p99": 25.67,
+            "max": 35.47
+          },
+          "GET-64KiB": {
+            "n": 4498,
+            "p50": 8.24,
+            "p95": 19.1,
+            "p99": 24.37,
+            "max": 40.92
+          },
+          "Detail": {
+            "n": 500,
+            "p50": 12.42,
+            "p95": 23.65,
+            "p99": 27.99,
+            "max": 37.15
+          },
+          "PUT": {
+            "n": 498,
+            "p50": 15.73,
+            "p95": 29.94,
+            "p99": 47.58,
+            "max": 58.08
+          }
+        },
+        "readyAfter": true
+      },
+      "concurrentPublish": true
+    },
+    {
+      "version": "step10",
+      "readySeconds": 24.625,
+      "verifiedFiles": 394,
+      "phases": [
+        {
+          "name": "hot",
+          "workers": 1,
+          "elapsedMs": 1578.36,
+          "requestsPerSecond": 324.39,
+          "n": 512,
+          "p50Ms": 2.56,
+          "p95Ms": 4.65,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 2.56,
+              "p95Ms": 4.65
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 8,
+          "elapsedMs": 867.15,
+          "requestsPerSecond": 590.44,
+          "n": 512,
+          "p50Ms": 12.06,
+          "p95Ms": 24.53,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 12.06,
+              "p95Ms": 24.53
+            }
+          }
+        },
+        {
+          "name": "hot",
+          "workers": 16,
+          "elapsedMs": 832.56,
+          "requestsPerSecond": 614.97,
+          "n": 512,
+          "p50Ms": 24.97,
+          "p95Ms": 41.02,
+          "byOperation": {
+            "get64": {
+              "n": 512,
+              "p50Ms": 24.97,
+              "p95Ms": 41.02
+            }
+          }
+        },
+        {
+          "name": "put",
+          "workers": 8,
+          "elapsedMs": 438.3,
+          "requestsPerSecond": 146.02,
+          "n": 64,
+          "p50Ms": 53.37,
+          "p95Ms": 74.44,
+          "byOperation": {
+            "put": {
+              "n": 64,
+              "p50Ms": 53.37,
+              "p95Ms": 74.44
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 1,
+          "elapsedMs": 2216.79,
+          "requestsPerSecond": 180.44,
+          "n": 400,
+          "p50Ms": 3.22,
+          "p95Ms": 14.01,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 2.48,
+              "p95Ms": 5.26
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 13.42,
+              "p95Ms": 16.43
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 3,
+              "p95Ms": 4.83
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 7.88,
+              "p95Ms": 16.63
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 3.55,
+              "p95Ms": 8.12
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 3.04,
+              "p95Ms": 4.39
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 9.51,
+              "p95Ms": 14.48
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 8,
+          "elapsedMs": 1517.82,
+          "requestsPerSecond": 263.54,
+          "n": 400,
+          "p50Ms": 24.95,
+          "p95Ms": 64.74,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 19.31,
+              "p95Ms": 43.49
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 22.73,
+              "p95Ms": 40.23
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 22.07,
+              "p95Ms": 49.16
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 23,
+              "p95Ms": 48.22
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 37.75,
+              "p95Ms": 74.11
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 46.87,
+              "p95Ms": 92.47
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 46.3,
+              "p95Ms": 75.18
+            }
+          }
+        },
+        {
+          "name": "mixed",
+          "workers": 16,
+          "elapsedMs": 1762.74,
+          "requestsPerSecond": 226.92,
+          "n": 400,
+          "p50Ms": 59.88,
+          "p95Ms": 133.39,
+          "byOperation": {
+            "get64": {
+              "n": 160,
+              "p50Ms": 55.16,
+              "p95Ms": 114.92
+            },
+            "head": {
+              "n": 40,
+              "p50Ms": 52.57,
+              "p95Ms": 113.26
+            },
+            "exact": {
+              "n": 40,
+              "p50Ms": 56.48,
+              "p95Ms": 110.72
+            },
+            "get512": {
+              "n": 40,
+              "p50Ms": 54.66,
+              "p95Ms": 109.38
+            },
+            "detail": {
+              "n": 40,
+              "p50Ms": 72.79,
+              "p95Ms": 138.77
+            },
+            "put": {
+              "n": 40,
+              "p50Ms": 88.64,
+              "p95Ms": 195.72
+            },
+            "fragment": {
+              "n": 40,
+              "p50Ms": 70.45,
+              "p95Ms": 168.57
+            }
+          }
+        },
+        {
+          "name": "exact",
+          "workers": 1,
+          "elapsedMs": 57.06,
+          "requestsPerSecond": 420.6,
+          "n": 24,
+          "p50Ms": 2.36,
+          "p95Ms": 2.84,
+          "byOperation": {
+            "exact": {
+              "n": 24,
+              "p50Ms": 2.36,
+              "p95Ms": 2.84
+            }
+          }
+        },
+        {
+          "name": "fragment",
+          "workers": 1,
+          "elapsedMs": 220.73,
+          "requestsPerSecond": 108.73,
+          "n": 24,
+          "p50Ms": 9.22,
+          "p95Ms": 10.48,
+          "byOperation": {
+            "fragment": {
+              "n": 24,
+              "p50Ms": 9.22,
+              "p95Ms": 10.48
+            }
+          }
+        },
+        {
+          "name": "detail",
+          "workers": 1,
+          "elapsedMs": 231.19,
+          "requestsPerSecond": 103.81,
+          "n": 24,
+          "p50Ms": 8.18,
+          "p95Ms": 17.69,
+          "byOperation": {
+            "detail": {
+              "n": 24,
+              "p50Ms": 8.18,
+              "p95Ms": 17.69
+            }
+          }
+        }
+      ],
+      "fixedResources": {
+        "samples": 97,
+        "maxGapMs": 152,
+        "sparse": false,
+        "activeMax": 10,
+        "waitingMax": 4,
+        "waitingSamples": 3,
+        "heapUsedMaxMiB": 209.8,
+        "gcCount": 5,
+        "gcMs": 31,
+        "cpuSeconds": 14.641,
+        "cores": 1.52,
+        "poolTimings": {
+          "acquires": 10727,
+          "acquireNs": 343674100,
+          "returns": 10728,
+          "usageMs": 16238,
+          "timeouts": 0,
+          "transactions": 3025,
+          "transactionNs": 12847433300,
+          "windowMs": 9602,
+          "meanTransactionMs": 4.247,
+          "meanAcquireUs": 32.038,
+          "meanUsageMs": 1.514
+        }
+      },
+      "loadResources": {
+        "samples": 101,
+        "maxGapMs": 146,
+        "sparse": false,
+        "activeMax": 9,
+        "waitingMax": 7,
+        "waitingSamples": 1,
+        "heapUsedMaxMiB": 209.5,
+        "gcCount": 1,
+        "gcMs": 7,
+        "cpuSeconds": 7.031,
+        "cores": 0.71,
+        "poolTimings": {
+          "acquires": 5209,
+          "acquireNs": 658328900,
+          "returns": 5216,
+          "usageMs": 16285,
+          "timeouts": 0,
+          "transactions": 1013,
+          "transactionNs": 10377278500,
+          "windowMs": 9960,
+          "meanTransactionMs": 10.244,
+          "meanAcquireUs": 126.383,
+          "meanUsageMs": 3.122
+        }
+      },
+      "load": {
+        "seconds": 10.08,
+        "workers": 16,
+        "peak": 16,
+        "limited": false,
+        "requests": 971,
+        "errors": 0,
+        "requestsPerSecond": 96.33,
+        "payloadMiBPerSecond": 5.3,
+        "latencyMs": {
+          "n": 971,
+          "p50": 141.38,
+          "p95": 374.7,
+          "p99": 524.72,
+          "max": 564.38
+        },
+        "byOperationMs": {
+          "GET-Snapshot": {
+            "n": 97,
+            "p50": 121.64,
+            "p95": 367.95,
+            "p99": 530.68,
+            "max": 530.68
+          },
+          "GET-304": {
+            "n": 47,
+            "p50": 130.8,
+            "p95": 367.25,
+            "p99": 439.44,
+            "max": 439.44
+          },
+          "GET-SHA256": {
+            "n": 47,
+            "p50": 117.92,
+            "p95": 286.93,
+            "p99": 523.83,
+            "max": 523.83
+          },
+          "GET-POM": {
+            "n": 99,
+            "p50": 140.07,
+            "p95": 318.76,
+            "p99": 530.51,
+            "max": 530.51
+          },
+          "HEAD": {
+            "n": 96,
+            "p50": 135.34,
+            "p95": 375.78,
+            "p99": 488.01,
+            "max": 488.01
+          },
+          "GET-64KiB": {
+            "n": 438,
+            "p50": 140.38,
+            "p95": 398.2,
+            "p99": 524.72,
+            "max": 541.73
+          },
+          "GET-512KiB": {
+            "n": 49,
+            "p50": 174.19,
+            "p95": 432.2,
+            "p99": 564.38,
+            "max": 564.38
+          },
+          "PUT": {
+            "n": 49,
+            "p50": 171.69,
+            "p95": 441.83,
+            "p99": 560.09,
+            "max": 560.09
+          },
+          "Detail": {
+            "n": 49,
+            "p50": 189.42,
+            "p95": 364.38,
+            "p99": 497.65,
+            "max": 497.65
+          }
+        },
+        "readyAfter": true
+      },
+      "concurrentPublish": true
+    }
+  ]
+}

@@ -36,7 +36,7 @@ async function request(method,path,status,body,auth=admin,headers={}){
   checks++
   checkPrivate(bytes)
   if([204,304].includes(response.status)||method==='HEAD')assert.equal(bytes.length,0)
-  return {bytes,headers:response.headers,json:()=>JSON.parse(bytes.toString())}
+  return {status:response.status,bytes,headers:response.headers,json:()=>JSON.parse(bytes.toString())}
 }
 
 const get=async path=>(await request('GET',path,200)).json()
@@ -165,6 +165,8 @@ const find=(eventId,state,attempts,timeout)=>until(list=>list.some(d=>
 
 function verifyDelivery(entry,expected={},status=204){
   const {id,path,type,created}=entry
+  assert.deepEqual(Object.keys(entry).sort(),['attempts','created','error','id','nextAttempt','path','state','status','type'])
+  assert.equal(typeof created,'string')
   assert.match(id,uuid)
   assert.equal(entry.status,status)
   assert.equal(entry.nextAttempt,null)
@@ -185,6 +187,7 @@ async function redelivery(){
   assert.equal(pending.status,503)
   assert(Date.parse(pending.nextAttempt)>Date.now())
   await enabled(false)
+  await enabled(false)
   await request('POST',route()+'/test',409,{})
   await request('POST',route()+'/retry/'+first,409,{})
   await upload('org/example/pause/1/pause-1.jar',Buffer.from(id))
@@ -194,6 +197,7 @@ async function redelivery(){
   assert.equal(calls(first).length,1)
   assert.deepEqual(await log(),[pending])
   await enabled(true)
+  await enabled(true)
   verifyDelivery(await find(first,'delivered',2))
   assert.deepEqual(calls(first).map(c=>c.status),[503,204])
   assert(Number(calls(first)[1].stamp)>Number(calls(first)[0].stamp))
@@ -202,8 +206,12 @@ async function redelivery(){
   assert.notEqual(first,second)
   verifyDelivery(await find(second,'failed',1),{},307)
   await request('POST',route()+'/retry/'+second,403,{},bearer())
-  const sibling=await post(hooks,{...config,name:id+'-two',repo:other,url:receiver+'/two',secret:siblingKey})
+  const sibling=await post(hooks,{...config,name:id.replace(/^q/,'Q')+'-two',repo:other,url:receiver+'/two',secret:siblingKey})
   try{
+    const listed=(await get(hooks)).hooks.filter(h=>h.id===hook.id||h.id===sibling.id)
+    assert.deepEqual(listed.map(h=>h.id),[hook.id,sibling.id])
+    assert.deepEqual(listed[0].deliveries.map(d=>d.id),[second,first])
+    assert.deepEqual(listed[1].deliveries,[])
     await request('POST',hooks+'/'+sibling.id+'/retry/'+second,404,{})
     assert.equal(await enqueue('/retry/'+second),second)
     verifyDelivery(await find(second,'delivered',1))
@@ -214,6 +222,7 @@ async function redelivery(){
     assert.equal(await enqueue('/retry/'+first),first)
     verifyDelivery(await find(first,'delivered',1,6000))
     const blocked=(await get(hooks)).hooks.find(h=>h.id===sibling.id).deliveries[0]
+    assert.equal(blocked.id,waiting)
     assert.equal(blocked.state,'sending')
     release.resolve()
     assert.deepEqual(calls(first).map(c=>c.status),[503,204,204])
@@ -295,6 +304,38 @@ async function deployments(){
   console.log('Lokale Ablage, Prüfsummen-Deploy, Snapshot-Ersetzung und konkurrierende identische PUTs OK.')
 }
 
+async function concurrentLimit(){
+  assert.equal((await get(hooks)).hooks.length,0,'Der Grenztest erfordert eine leere Webhook-Liste.')
+  const targets=Array.from({length:21},(_,n)=>({...config,name:id+'-limit-'+n,url:receiver+'/limit/'+n}))
+  const own=h=>h.repo===repo&&targets.some(t=>t.url===h.url&&t.name===h.name)
+  try{
+    const created=[]
+    for(const target of targets.slice(0,19))created.push((await post(hooks,target)).id)
+    assert.equal((await get(hooks)).hooks.length,19)
+    // Beide Antworten abwarten, damit die Bereinigung auch im Fehlerfall erst danach beginnt.
+    const results=await Promise.allSettled(targets.slice(19).map(t=>request('POST',hooks,[201,409],t)))
+    const responses=results.map(result=>{
+      if(result.status==='rejected')throw result.reason
+      return result.value
+    })
+    assert.deepEqual(responses.map(r=>r.status).sort(),[201,409])
+    created.push(responses.find(r=>r.status===201).json().id)
+    const listed=(await get(hooks)).hooks
+    assert.deepEqual(listed.map(h=>h.id).sort(),created.sort())
+    assert(listed.every(h=>own(h)&&h.deliveries.length===0))
+  }finally{
+    const errors=[]
+    for(const h of (await get(hooks)).hooks.filter(own)){
+      try{await request('DELETE',hooks+'/'+h.id,204)}catch(error){errors.push(error)}
+    }
+    if(errors.length)throw new AggregateError(errors,'Test-Webhooks konnten nicht entfernt werden.')
+    assert.equal((await get(hooks)).hooks.length,0)
+  }
+  assert.equal(received.length,14)
+  if(failure)throw failure
+  console.log('Zwei gleichzeitige Anlagen bei 19 Webhooks belegen genau den letzten freien Platz.')
+}
+
 async function exercise(){
   try{
     await configure()
@@ -308,13 +349,16 @@ async function exercise(){
   }
   assert(!await live())
   await request('POST',route()+'/test',404,{})
+  await request('PUT',route(),404,{enabled:true})
+  await request('DELETE',route(),404)
   const audit=api+'activities?repo='+repo+'&limit=100'
   const actions=(await get(audit)).items.filter(e=>e.action.endsWith('_WEBHOOK'))
-  for(const action of ['CREATE','PAUSE','RESUME','TEST','RETRY','DELETE'])
-    assert(actions.some(e=>e.action===action+'_WEBHOOK'&&e.path.startsWith(hook.id)))
+  for(const [action,count] of Object.entries({CREATE:1,PAUSE:1,RESUME:1,TEST:3,RETRY:2,DELETE:1}))
+    assert.equal(actions.filter(e=>e.action===action+'_WEBHOOK'&&e.path.startsWith(hook.id)).length,count,action)
   const limited=await request('GET',audit,200,undefined,bearer())
   assert(!limited.bytes.includes(hook.id)&&!limited.bytes.includes('_WEBHOOK'))
   console.log('Webhook-Aktivitäten nur für die Administration sichtbar.')
+  await concurrentLimit()
 }
 
 try{
